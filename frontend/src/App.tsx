@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Orb, type OrbEventSignal, type OrbState } from "./components/Orb";
 import { useLayoutMode } from "./hooks/useLayoutMode";
 import { IronManShell } from "./components/IronManShell";
+import { OrbStatesDemo } from "./components/OrbStatesDemo";
 import { DashboardModules } from "./components/DashboardModules";
 import { DayStartCard } from "./components/DayStartCard";
 import { TodayScheduleCard } from "./components/TodayScheduleCard";
@@ -741,6 +742,10 @@ export function App() {
         }}
       />
     );
+  }
+
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orb-demo")) {
+    return <OrbStatesDemo />;
   }
 
   return (
