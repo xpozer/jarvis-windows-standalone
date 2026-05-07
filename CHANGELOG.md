@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.40] - 2026-05-03
+
+### Added
+
+- F4 Slash-Command-Palette (PR #65): Autocomplete-Dropdown mit Maus- und Tastatur-Steuerung (ArrowUp/Down, Tab/Enter, ESC).
+- Acht neue Slash-Commands: `/agents`, `/tools`, `/audit`, `/diag`, `/settings`, `/vde`, `/knowledge`, `/work`.
+- `frontend/src/hooks/useCommandHistory.ts` mit LocalStorage-Persistence (max 50 Eintraege) und Pfeil-Tasten-Navigation.
+- `frontend/src/components/CommandPalette.tsx` als wiederverwendbare Dropdown-Komponente.
+
+### Changed
+
+- `frontend/src/components/IronManShell.tsx` verkabelt Palette und History; Strg+K-Fokus bleibt erhalten.
+- `frontend/src/styles/iron-man.css` ergaenzt um Glasmorphism-Styles fuer die Palette.
+
 ## [B6.6.39] - 2026-05-03
 
 ### Added

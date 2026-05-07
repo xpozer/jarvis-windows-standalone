@@ -53,6 +53,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F4 Slash | erledigt | Autocomplete-Dropdown plus LocalStorage-History; acht neue Commands; ESC/Tab/Enter/Pfeile verkabelt |
 | Frontend F3 HUD-WS | erledigt | `/ws/telemetry` (500ms) und `/ws/audit` mit Reconnect; vier Iron-Man-Ecken zeigen Live-Daten |
 | Frontend F2 Orb | erledigt | 5. State `error`, Sizing 45vmin/50vh, Demo-Page `?orb-demo=1` |
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
@@ -62,6 +63,13 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### B6.6.40
+
+- F4 Slash-Command-Palette gemergt (PR #65).
+- Acht neue Slash-Commands (`/agents`, `/tools`, `/audit`, `/diag`, `/settings`, `/vde`, `/knowledge`, `/work`).
+- Persistent History via `useCommandHistory` mit LocalStorage und Pfeil-Tasten-Navigation.
+- Modal-Anzeige der angesteuerten Pages bleibt offen — ist Kernaufgabe von F6.
 
 ### B6.6.39
 
