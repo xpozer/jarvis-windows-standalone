@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Orb, type OrbEventSignal, type OrbState } from "./Orb";
 import { useCommandBus, type BusCommand } from "../hooks/useCommandBus";
+import {
+  CornerTopLeft,
+  CornerTopRight,
+  CornerBottomLeft,
+  CornerBottomRight,
+} from "./IronManCorners";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -62,22 +68,10 @@ export function IronManShell({
         Classic
       </button>
 
-      <div className="iron-man-corner tl" aria-label="System">
-        <span className="iron-man-corner-label">SYSTEM</span>
-        <span>F3 — Telemetrie folgt</span>
-      </div>
-      <div className="iron-man-corner tr" aria-label="Netzwerk">
-        <span className="iron-man-corner-label">NETZ &middot; ZEIT</span>
-        <span>F3 — Live-Kanal folgt</span>
-      </div>
-      <div className="iron-man-corner bl" aria-label="Audit-Stream">
-        <span className="iron-man-corner-label">AUDIT</span>
-        <span>F3 — Stream folgt</span>
-      </div>
-      <div className="iron-man-corner br" aria-label="Tools und Risiko">
-        <span className="iron-man-corner-label">TOOLS &middot; RISK</span>
-        <span>F3 — Live-Kanal folgt</span>
-      </div>
+      <CornerTopLeft />
+      <CornerTopRight />
+      <CornerBottomLeft />
+      <CornerBottomRight />
 
       <div className="iron-man-orb-area">
         <div className="iron-man-orb-frame">

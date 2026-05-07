@@ -60,6 +60,8 @@ TypeScript-Frontend (React + Vite), Three.js fuer Orb (bestehend), Python-Backen
 
 **Ziel:** Vier Corner-Components zeigen CPU/RAM/Latenz/Agent (TL), Netzwerk/Zeit (TR), AuditLog-Stream der letzten 5 Eintraege (BL), aktive Tools/RiskLevel (BR). Live via WebSocket.
 
+> **Anpassung B6.6.39:** `/ws/orb-state` wird auf F5 verschoben — der Orb-State ohne Voice-Logik hat in F3 keine sinnvolle Quelle. F3 liefert nur `/ws/telemetry` und `/ws/audit`.
+
 **Akzeptanzkriterien:**
 - Backend: drei WebSocket-Endpunkte
   - `/ws/telemetry` (Push alle 500ms)

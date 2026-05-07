@@ -61,6 +61,12 @@ def log_action(
     entries = _load()
     entries.append(entry)
     _save(entries)
+    # Realtime fanout (best effort, ignore failures so audit-write stays robust)
+    try:
+        from services import realtime_bus  # local import to avoid cycle
+        realtime_bus.publish_sync("audit", entry)
+    except Exception:
+        pass
     return entry
 
 

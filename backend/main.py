@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from contextlib import asynccontextmanager
 
@@ -41,6 +42,7 @@ from routes.system import router as system_router
 from routes.email import router as email_router
 from routes.export import router as export_router
 from routes.metrics import router as metrics_router
+from routes.realtime import router as realtime_router, telemetry_loop
 from routes.calendar import router as calendar_router
 from routes.day_start import router as day_start_router
 from routes.usejarvis import router as usejarvis_router
@@ -58,7 +60,17 @@ ollama_online = core.ollama_online
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await on_startup()
-    yield
+    from services import realtime_bus
+    realtime_bus.bind_loop(asyncio.get_running_loop())
+    telemetry_task = asyncio.create_task(telemetry_loop())
+    try:
+        yield
+    finally:
+        telemetry_task.cancel()
+        try:
+            await telemetry_task
+        except (asyncio.CancelledError, Exception):
+            pass
 
 
 app = FastAPI(title="JARVIS Windows Standalone API", version=core.app_version(), lifespan=lifespan)
@@ -139,6 +151,7 @@ app.include_router(system_router)
 app.include_router(email_router)
 app.include_router(export_router)
 app.include_router(metrics_router)
+app.include_router(realtime_router)
 app.include_router(calendar_router)
 app.include_router(day_start_router)
 app.include_router(usejarvis_router)
