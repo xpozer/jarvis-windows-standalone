@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Orb, type OrbEventSignal, type OrbState } from "./components/Orb";
 import { useLayoutMode } from "./hooks/useLayoutMode";
 import { IronManShell } from "./components/IronManShell";
+import type { StreamMessage } from "./components/ConversationStream";
 import { OrbStatesDemo } from "./components/OrbStatesDemo";
 import { DashboardModules } from "./components/DashboardModules";
 import { DayStartCard } from "./components/DayStartCard";
@@ -726,6 +727,17 @@ export function App() {
 
   const layoutMode = useLayoutMode();
   if (layoutMode.mode === "iron-man") {
+    const conversation: StreamMessage[] = messages
+      .filter((m) => m.role === "operator" || m.role === "jarvis")
+      .map((m) => ({
+        role: (m.role === "operator" ? "user" : "jarvis") as StreamMessage["role"],
+        text: m.text || (m.streaming ? "..." : ""),
+        time: m.time,
+        streaming: !!m.streaming,
+        meta: m.meta ? { agent: m.meta.agent, model: m.meta.model } : undefined,
+      }))
+      .slice(-20);
+
     return (
       <IronManShell
         orbState={orbState}
@@ -733,9 +745,8 @@ export function App() {
         typingActivity={typingActivity}
         thinking={thinking}
         onSwitchToClassic={() => layoutMode.setMode("classic")}
+        conversation={conversation}
         onSubmit={async (command) => {
-          // Naive Bridge fuer F1: Text-Eingaben gehen durch die bestehende sendMessage.
-          // F4 ersetzt das durch echtes Slash-Routing.
           if (typeof sendMessage === "function") {
             await sendMessage(command.raw);
           }

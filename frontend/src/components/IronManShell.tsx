@@ -11,7 +11,11 @@ import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
 import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
 import { useOrbStateChannel } from "../hooks/useOrbStateChannel";
-import type { SlashCommand } from "../hooks/useSlashCommands";
+import { SLASH_COMMANDS, type SlashCommand } from "../hooks/useSlashCommands";
+import { Modal } from "./Modal";
+import { useModalStack } from "../hooks/useModalStack";
+import { lookupPage } from "../data/pageRegistry";
+import { ConversationStream, type StreamMessage } from "./ConversationStream";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -21,6 +25,7 @@ export interface IronManShellProps {
   thinking: boolean;
   onSwitchToClassic: () => void;
   onSubmit?: (command: BusCommand) => void | Promise<void>;
+  conversation?: StreamMessage[];
 }
 
 export function IronManShell({
@@ -30,10 +35,44 @@ export function IronManShell({
   thinking,
   onSwitchToClassic,
   onSubmit,
+  conversation = [],
 }: IronManShellProps) {
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const modals = useModalStack();
+
+  function openSlashTarget(cmd: SlashCommand) {
+    const target = cmd.target ?? "";
+    const page = lookupPage(target);
+    if (!page) {
+      modals.open({
+        id: `stub-${cmd.trigger}`,
+        title: cmd.label,
+        body: (
+          <div style={{ padding: "12px 4px", color: "#8aa1bd", fontSize: 13, lineHeight: 1.5 }}>
+            <p style={{ margin: 0 }}>
+              Diese Page ist noch nicht im Iron-Man-Modal verfuegbar.
+            </p>
+            <p style={{ marginTop: 8, opacity: 0.7 }}>
+              Wechsel mit <code>?classic=1</code> ins klassische Layout, um diese Page zu nutzen.
+            </p>
+          </div>
+        ),
+      });
+      return;
+    }
+    modals.open({ id: page.id, title: page.title, body: page.render() });
+  }
+
   const bus = useCommandBus(async (command) => {
+    if (command.slash) {
+      const cmd = SLASH_COMMANDS.find((c) => c.trigger === `/${command.slash}`);
+      if (cmd?.action === "navigate") {
+        openSlashTarget(cmd);
+        return;
+      }
+    }
     if (onSubmit) await onSubmit(command);
   });
 
@@ -138,6 +177,31 @@ export function IronManShell({
         </div>
       </div>
 
+      <div className="iron-man-conversation-area">
+        <ConversationStream
+          messages={conversation}
+          thinking={thinking}
+          onExpand={() => {
+            modals.open({
+              id: "conversation-full",
+              title: "Gespraech",
+              body: (
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, maxHeight: "70vh", overflowY: "auto", paddingRight: 4 }}>
+                  {conversation.map((m, idx) => (
+                    <div key={`full-${idx}`} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                      <span style={{ minWidth: 64, fontSize: 11, letterSpacing: "0.1em", color: m.role === "user" ? "#ffb800" : "#00d4ff" }}>
+                        {m.role === "user" ? "DU" : m.role === "jarvis" ? "JARVIS" : "SYS"}
+                      </span>
+                      <span style={{ flex: 1, fontSize: 13, lineHeight: 1.55, color: "#e6f1ff", whiteSpace: "pre-wrap" }}>{m.text}</span>
+                    </div>
+                  ))}
+                </div>
+              ),
+            });
+          }}
+        />
+      </div>
+
       <div className="iron-man-input-area">
         <div className="iron-man-input-frame">
           <input
@@ -201,7 +265,7 @@ export function IronManShell({
                   ? `Letzter: ${lastCommand.raw}`
                   : `Strg+K fokussiert · ${history.history.length} Eintraege`}
             </span>
-            <span>F6 — Modal-Anzeige folgt</span>
+            <span>F6 — Modals aktiv</span>
           </div>
           <CommandPalette
             input={input}
@@ -212,6 +276,17 @@ export function IronManShell({
           />
         </div>
       </div>
+
+      {modals.stack.map((modal, idx) => (
+        <Modal
+          key={modal.id}
+          title={modal.title}
+          onClose={() => modals.close(modal.id)}
+          index={idx}
+        >
+          {modal.body}
+        </Modal>
+      ))}
     </div>
   );
 }
