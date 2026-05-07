@@ -25,6 +25,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: color 0.4s ease;
 }
 
 .iron-man-corner.tl { grid-area: tl; }
