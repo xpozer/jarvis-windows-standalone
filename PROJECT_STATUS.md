@@ -53,6 +53,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F2 Orb | erledigt | 5. State `error`, Sizing 45vmin/50vh, Demo-Page `?orb-demo=1` |
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
@@ -60,6 +61,14 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### B6.6.38
+
+- F2 Orb-Komponente gemergt (PR #63).
+- 5. State `error` mit roter Palette ergaenzt; `NEURAL_CONTENT` um den Eintrag erweitert.
+- Iron-Man-Frame nutzt `min(45vmin, 50vh, 720px)` mit Hochformat-Fallback (60vh) und Mobile-Fallback (78vmin).
+- Demo-Page `OrbStatesDemo` aktivierbar via `?orb-demo=1` mit Auto-Cycle durch alle 5 States.
+- DPR-Handling im Three.js-Renderer geprueft: bereits via `renderer.setPixelRatio(window.devicePixelRatio)` vorhanden.
 
 ### B6.6.37
 

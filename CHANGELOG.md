@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.38] - 2026-05-03
+
+### Added
+
+- F2 Orb-Komponente: 5. State `error` mit roter Palette (PR #63).
+- Iron-Man-Shell: Orb-Frame skaliert via `min(45vmin, 50vh, 720px)` mit Hochformat- und Mobile-Fallback.
+- Demo-Page `OrbStatesDemo` aktivierbar via `?orb-demo=1`, zeigt alle 5 States mit Auto-Cycle.
+
+### Changed
+
+- `NeuralLog.tsx` und `TopBar.tsx` um den `error`-State erweitert (TypeScript-Erfordernis durch `Record<OrbState, ...>`).
+- `frontend/src/styles/iron-man.css` Mobile-Fallback nutzt `vmin` statt `vw`.
+
 ## [B6.6.37] - 2026-05-03
 
 ### Added
