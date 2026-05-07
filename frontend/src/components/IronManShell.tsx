@@ -7,6 +7,9 @@ import {
   CornerBottomLeft,
   CornerBottomRight,
 } from "./IronManCorners";
+import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
+import { useCommandHistory } from "../hooks/useCommandHistory";
+import type { SlashCommand } from "../hooks/useSlashCommands";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -32,12 +35,28 @@ export function IronManShell({
     if (onSubmit) await onSubmit(command);
   });
 
+  const history = useCommandHistory();
+  const [paletteIndex, setPaletteIndex] = useState(0);
+  const matches = useCommandPaletteMatches(input);
+  const paletteOpen = matches.length > 0 && input.startsWith("/");
+
+  useEffect(() => {
+    setPaletteIndex(0);
+  }, [input]);
+
+  function applyCommand(command: SlashCommand) {
+    setInput("");
+    history.add(command.trigger);
+    void bus.dispatch(command.trigger, "text");
+  }
+
   const submit = useCallback(async () => {
     const value = input.trim();
     if (!value) return;
     setInput("");
+    history.add(value);
     await bus.dispatch(value, "text");
-  }, [input, bus]);
+  }, [input, bus, history]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -91,16 +110,65 @@ export function IronManShell({
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") void submit();
+              if (paletteOpen) {
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  setPaletteIndex((idx) => Math.min(matches.length - 1, idx + 1));
+                  return;
+                }
+                if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  setPaletteIndex((idx) => Math.max(0, idx - 1));
+                  return;
+                }
+                if (event.key === "Tab" || (event.key === "Enter" && matches[paletteIndex])) {
+                  event.preventDefault();
+                  applyCommand(matches[paletteIndex]);
+                  return;
+                }
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setInput("");
+                  return;
+                }
+              }
+              if (!paletteOpen) {
+                if (event.key === "ArrowUp" && (event.target as HTMLInputElement).selectionStart === 0) {
+                  event.preventDefault();
+                  const prev = history.navigate("older");
+                  if (prev !== null) setInput(prev);
+                  return;
+                }
+                if (event.key === "ArrowDown") {
+                  const target = event.target as HTMLInputElement;
+                  if (target.selectionStart === target.value.length) {
+                    event.preventDefault();
+                    const next = history.navigate("newer");
+                    if (next !== null) setInput(next);
+                    return;
+                  }
+                }
+              }
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void submit();
+              }
             }}
             placeholder="Befehl oder /slash eingeben..."
             spellCheck={false}
             autoFocus
           />
           <div className="iron-man-input-meta">
-            <span>{lastCommand ? `Letzter: ${lastCommand.raw}` : "Strg+K fokussiert"}</span>
-            <span>F4 — Slash-Autocomplete folgt</span>
+            <span>{lastCommand ? `Letzter: ${lastCommand.raw}` : `Strg+K fokussiert · ${history.history.length} Eintraege`}</span>
+            <span>F6 — Modal-Anzeige folgt</span>
           </div>
+          <CommandPalette
+            input={input}
+            open={paletteOpen}
+            selectedIndex={paletteIndex}
+            onPick={applyCommand}
+            onSelectIndex={setPaletteIndex}
+          />
         </div>
       </div>
     </div>

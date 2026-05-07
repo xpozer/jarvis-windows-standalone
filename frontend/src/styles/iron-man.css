@@ -138,3 +138,65 @@
   }
   .iron-man-orb-frame { width: 78vmin; height: 78vmin; }
 }
+
+/* F4 Command Palette */
+.iron-man-input-frame {
+  position: relative;
+}
+
+.command-palette {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 6px;
+  border: 1px solid rgba(0, 212, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(8, 12, 18, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.command-palette-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--jv-text, #e6f1ff);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.command-palette-item.active {
+  background: rgba(0, 212, 255, 0.14);
+  color: var(--jv-cyan, #00d4ff);
+}
+
+.command-palette-trigger {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.command-palette-description {
+  color: var(--jv-text-mute, #5b6b82);
+  font-size: 11px;
+}
+
+.command-palette-item.active .command-palette-description {
+  color: var(--jv-text-dim, #8aa1bd);
+}
+
+.command-palette-hint {
+  padding: 6px 12px 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jv-text-mute, #5b6b82);
+  border-top: 1px solid rgba(0, 212, 255, 0.08);
+  margin-top: 4px;
+}
