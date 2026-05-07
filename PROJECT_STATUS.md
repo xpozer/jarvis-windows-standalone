@@ -53,6 +53,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F5a Voice | erledigt | Whisper-STT lokal via `faster-whisper` (Modell `base`, lazy); Push-to-Talk auf rechter Strg; Mic-Pille und Orb-State synchron |
 | Frontend F4 Slash | erledigt | Autocomplete-Dropdown plus LocalStorage-History; acht neue Commands; ESC/Tab/Enter/Pfeile verkabelt |
 | Frontend F3 HUD-WS | erledigt | `/ws/telemetry` (500ms) und `/ws/audit` mit Reconnect; vier Iron-Man-Ecken zeigen Live-Daten |
 | Frontend F2 Orb | erledigt | 5. State `error`, Sizing 45vmin/50vh, Demo-Page `?orb-demo=1` |
@@ -63,6 +64,13 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### B6.6.41
+
+- F5a Whisper-STT lokal gemergt (PR #66).
+- `services/whisper_stt.py` mit Lazy-Load des `base`-Modells; `routes/voice.py` ergaenzt um `POST /voice/whisper`.
+- Frontend `useWhisperRecorder` mit Push-to-Talk auf rechter Strg-Taste; Mic-Pille mittig oben; Orb-State wechselt automatisch.
+- F5b (Orb-State via WebSocket plus Wake-Word-Stub) folgt im naechsten PR.
 
 ### B6.6.40
 

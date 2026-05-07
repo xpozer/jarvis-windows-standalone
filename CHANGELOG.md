@@ -4,6 +4,24 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.41] - 2026-05-03
+
+### Added
+
+- F5a Whisper-STT lokal (PR #66): neuer Endpoint `POST /voice/whisper` akzeptiert WebM/Opus aus dem Browser und transkribiert lokal via `faster-whisper`.
+- Backend `services/whisper_stt.py` mit Lazy-Load des `base`-Modells, Thread-Lock und robuster Optional-Dependency (503 wenn nicht installiert).
+- Frontend `hooks/useWhisperRecorder.ts`: MediaRecorder mit Push-to-Talk auf rechter Strg-Taste, Permission-Check, State-Maschine.
+- Mic-Status-Pille mittig oben in der Iron-Man-Shell (`MIC OFF` / `MIC LIVE` / `TRANSKRIBIERE` / `MIC BLOCKED` / `MIC FEHLER`).
+- Orb-State wird waehrend Aufnahme automatisch auf `listening`, waehrend Transkription auf `thinking`, bei Mic-Fehler auf `error` gesetzt.
+
+### Changed
+
+- `backend/requirements.txt` ergaenzt um `faster-whisper>=1.1.0` und `av>=11.0.0`.
+
+### Security
+
+- Mikrofon bleibt OFF, bis der Nutzer die rechte Strg-Taste aktiv haelt; keine Daueraufnahme, keine Cloud-API.
+
 ## [B6.6.40] - 2026-05-03
 
 ### Added
