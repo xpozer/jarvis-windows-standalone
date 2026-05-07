@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.39] - 2026-05-03
+
+### Added
+
+- F3 HUD-Telemetrie via WebSocket (PR #64): zwei neue Kanaele `/ws/telemetry` (Broadcast alle 500ms) und `/ws/audit` (Snapshot + Live-Entries).
+- `backend/services/realtime_bus.py` als leichtgewichtiges in-process pub/sub mit `asyncio.Queue` je Kanal und thread-sicherem `publish_sync`.
+- `backend/routes/realtime.py` mit Background-Task im FastAPI `lifespan` der die Telemetrie-Frames broadcastet.
+- Frontend-Hooks `useWebSocket`, `useTelemetry`, `useAuditStream` mit Reconnect (1s/2s/4s/8s exponential backoff).
+- `frontend/src/components/IronManCorners.tsx` ersetzt die vier Eck-Stubs durch Live-Komponenten.
+
+### Changed
+
+- `backend/audit_log.log_action` publiziert jeden neuen Eintrag auf den `audit`-Kanal (best effort, audit-write bleibt robust bei Fanout-Fehlern).
+- F-Roadmap-Dokument: `/ws/orb-state` ist auf F5 verschoben, weil der Orb-State ohne Voice-Logik keine sinnvolle Quelle hat.
+
 ## [B6.6.38] - 2026-05-03
 
 ### Added
