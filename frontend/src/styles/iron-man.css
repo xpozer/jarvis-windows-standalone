@@ -47,10 +47,18 @@
 }
 
 .iron-man-orb-frame {
-  width: clamp(280px, 50vh, 720px);
+  width: min(45vmin, 50vh, 720px);
+  height: min(45vmin, 50vh, 720px);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .iron-man-orb-frame {
+    width: min(78vw, 60vh);
+    height: min(78vw, 60vh);
+  }
 }
 
 .iron-man-input-area {
@@ -127,5 +135,5 @@
       "bl    br"
       "input input";
   }
-  .iron-man-orb-frame { width: 80vw; }
+  .iron-man-orb-frame { width: 78vmin; height: 78vmin; }
 }
