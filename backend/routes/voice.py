@@ -55,3 +55,51 @@ def api_voice_settings():
 @router.post("/voice/settings")
 async def api_voice_settings_save(req: Request):
     return await voice_service.api_voice_settings_save(req=req)
+
+
+@router.post("/voice/whisper")
+async def api_voice_whisper(
+    audio: UploadFile = File(...),
+    language: str = "de",
+):
+    from services import whisper_stt
+
+    if not whisper_stt.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "faster-whisper not installed",
+                "hint": "pip install faster-whisper av",
+            },
+        )
+
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="empty audio body")
+
+    try:
+        result = whisper_stt.transcribe(data, language=language or None)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": "transcription failed",
+                "message": str(exc),
+                "load_error": whisper_stt.get_load_error(),
+            },
+        )
+
+    # best-effort audit entry
+    try:
+        import audit_log
+        audit_log.log_action(
+            action="voice.transcribe",
+            agent="voice",
+            tool="whisper",
+            risk_level="low",
+            result=result.get("text", "")[:120],
+        )
+    except Exception:
+        pass
+
+    return result
