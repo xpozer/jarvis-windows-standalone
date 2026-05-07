@@ -200,3 +200,60 @@
   border-top: 1px solid rgba(0, 212, 255, 0.08);
   margin-top: 4px;
 }
+
+/* F5a Mic Indicator Pill */
+.iron-man-mic-pill {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(10, 14, 20, 0.7);
+  border: 1px solid rgba(0, 212, 255, 0.18);
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jv-text-mute, #5b6b82);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.iron-man-mic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.iron-man-mic-pill.state-recording {
+  color: #ff3b5c;
+  border-color: rgba(255, 59, 92, 0.4);
+  background: rgba(40, 8, 14, 0.8);
+}
+
+.iron-man-mic-pill.state-recording .iron-man-mic-dot {
+  animation: iron-man-mic-pulse 0.9s ease-in-out infinite;
+}
+
+.iron-man-mic-pill.state-processing {
+  color: #00d4ff;
+  border-color: rgba(0, 212, 255, 0.4);
+}
+
+.iron-man-mic-pill.state-permission-denied,
+.iron-man-mic-pill.state-error {
+  color: #ffb800;
+  border-color: rgba(255, 184, 0, 0.4);
+}
+
+@keyframes iron-man-mic-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.8); }
+}

@@ -9,6 +9,7 @@ import {
 } from "./IronManCorners";
 import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
+import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
 import type { SlashCommand } from "../hooks/useSlashCommands";
 import "../styles/iron-man.css";
 
@@ -36,6 +37,15 @@ export function IronManShell({
   });
 
   const history = useCommandHistory();
+
+  const recorder = useWhisperRecorder({
+    onResult: (result) => {
+      if (!result.text) return;
+      history.add(result.text);
+      void bus.dispatch(result.text, "voice");
+    },
+  });
+
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
   const paletteOpen = matches.length > 0 && input.startsWith("/");
@@ -87,6 +97,18 @@ export function IronManShell({
         Classic
       </button>
 
+      <div className={`iron-man-mic-pill state-${recorder.state}`} title={recorder.errorMessage || "Rechte Strg halten zum Sprechen"}>
+        <span className="iron-man-mic-dot" />
+        <span className="iron-man-mic-label">
+          {recorder.state === "recording" && "MIC LIVE"}
+          {recorder.state === "processing" && "TRANSKRIBIERE"}
+          {recorder.state === "permission-pending" && "MIC..."}
+          {recorder.state === "permission-denied" && "MIC BLOCKED"}
+          {recorder.state === "error" && "MIC FEHLER"}
+          {recorder.state === "idle" && (recorder.supported ? "MIC OFF" : "MIC N/A")}
+        </span>
+      </div>
+
       <CornerTopLeft />
       <CornerTopRight />
       <CornerBottomLeft />
@@ -95,9 +117,17 @@ export function IronManShell({
       <div className="iron-man-orb-area">
         <div className="iron-man-orb-frame">
           <Orb
-            state={orbState}
+            state={
+              recorder.state === "recording"
+                ? "listening"
+                : recorder.state === "processing"
+                  ? "thinking"
+                  : recorder.state === "error" || recorder.state === "permission-denied"
+                    ? "error"
+                    : orbState
+            }
             typingActivity={typingActivity}
-            heatmapActive={thinking || orbState === "speaking"}
+            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording}
             eventSignal={orbSignal}
           />
         </div>
