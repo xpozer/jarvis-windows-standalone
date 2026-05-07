@@ -93,6 +93,62 @@ export const SLASH_COMMANDS: SlashCommand[] = [
     action: "skill",
     template: "__SKILL_RELOAD__",
   },
+  {
+    trigger: "/agents",
+    label: "/agents",
+    description: "Agenten-Registry oeffnen",
+    action: "navigate",
+    target: "Agentennetz",
+  },
+  {
+    trigger: "/tools",
+    label: "/tools",
+    description: "Werkzeug-Registry oeffnen",
+    action: "navigate",
+    target: "Code-Werkzeuge",
+  },
+  {
+    trigger: "/audit",
+    label: "/audit",
+    description: "Audit-Log anzeigen",
+    action: "navigate",
+    target: "AuditLog",
+  },
+  {
+    trigger: "/diag",
+    label: "/diag",
+    description: "DiagCenter oeffnen",
+    action: "navigate",
+    target: "Diagnose",
+  },
+  {
+    trigger: "/settings",
+    label: "/settings",
+    description: "Einstellungen oeffnen",
+    action: "navigate",
+    target: "Optionen / Updates",
+  },
+  {
+    trigger: "/vde",
+    label: "/vde",
+    description: "VDE-Pruefkatalog oeffnen",
+    action: "navigate",
+    target: "VDE",
+  },
+  {
+    trigger: "/knowledge",
+    label: "/knowledge",
+    description: "Wissensbasis durchsuchen",
+    action: "navigate",
+    target: "Wissensbasis",
+  },
+  {
+    trigger: "/work",
+    label: "/work",
+    description: "Work-Agent oeffnen",
+    action: "navigate",
+    target: "Aufgaben & Automationen",
+  },
 ];
 
 export function getMatchingCommands(input: string): SlashCommand[] {
