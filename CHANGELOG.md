@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.37] - 2026-05-03
+
+### Added
+
+- F1 Iron-Man-Shell-Skelett: neues Layout mit Orb zentriert, Input unten und vier HUD-Eck-Stubs (PR #55).
+- Hook `useCommandBus` als zentraler Dispatcher fuer Text-, Voice- und Hotkey-Eingaben mit History und Slash-Parser.
+- Hook `useLayoutMode` mit Switch zwischen `classic` und `iron-man` via URL-Query (`?iron=1`, `?classic=1`) und LocalStorage (`jarvis.layoutMode`).
+- Stylesheet `frontend/src/styles/iron-man.css` mit CSS-Grid, Mobile-Fallback und Glasmorphism-Input-Frame.
+
+### Changed
+
+- `frontend/src/App.tsx` rendert das Iron-Man-Layout, sobald der Layout-Modus auf `iron-man` steht; das klassische Layout bleibt Default.
+- Strg+K fokussiert das Iron-Man-Eingabefeld, ESC blurrt den Input. Voller Slash-Routing-Stack folgt in F4.
+
 ## [B6.6.36] - 2026-05-03
 
 ### Added

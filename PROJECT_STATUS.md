@@ -53,12 +53,19 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### B6.6.37
+
+- F1 Iron-Man-Shell-Skelett gemergt (PR #55).
+- `useCommandBus` und `useLayoutMode` Hooks neu, vier HUD-Eck-Stubs vorbereitet fuer F3.
+- Default-Layout bleibt `classic`; Iron-Man via `?iron=1` oder LocalStorage. Default-Flip erst nach F6.
 
 ### B6.6.36
 
@@ -165,6 +172,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 Naechster sinnvoller Struktur-Schnitt: `backend/services/_runtime.py` weiter entflechten, aber nur blockweise. Gute Kandidaten sind Voice Runtime, Tool-Ausfuehrung oder Automation.
 Auto-Update setzt `JARVIS_GITHUB_OWNER`, `JARVIS_GITHUB_REPO` und `JARVIS_GITHUB_TOKEN` als User-Env voraus. Ohne Token startet JARVIS weiterhin lokal, aktualisiert sich aber nicht selbststaendig.
+F2 Orb-Komponente: 5. State `error`, 40-50% Viewport-Sizing und DPR-Scaling testen. Branch `feat/frontend-f2-orb-states`, eigener PR.
 
 ## Pflege Ablauf
 
