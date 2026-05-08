@@ -5,9 +5,11 @@ const STORAGE_KEY = "jarvis.ttsMuted";
 const VOICE_KEY = "jarvis.ttsVoice";
 const RATE_KEY = "jarvis.ttsRate";
 const PITCH_KEY = "jarvis.ttsPitch";
+const ENGINE_KEY = "jarvis.ttsEngine";
 const DEFAULT_VOICE = "de-DE-KatjaNeural";
 const DEFAULT_RATE = "+0%";
 const DEFAULT_PITCH = "+0Hz";
+const DEFAULT_ENGINE = "edge";
 
 const MIN_CHUNK_CHARS = 8; // Schnipsel kleiner als 8 Zeichen werden an nächsten Satz angehängt
 
@@ -26,6 +28,10 @@ function loadRate(): string {
 function loadPitch(): string {
   if (typeof window === "undefined") return DEFAULT_PITCH;
   try { return window.localStorage.getItem(PITCH_KEY) || DEFAULT_PITCH; } catch { return DEFAULT_PITCH; }
+}
+function loadEngine(): string {
+  if (typeof window === "undefined") return DEFAULT_ENGINE;
+  try { return window.localStorage.getItem(ENGINE_KEY) || DEFAULT_ENGINE; } catch { return DEFAULT_ENGINE; }
 }
 
 function stripMarkdown(text: string): string {
@@ -110,6 +116,8 @@ export interface UseReplyTtsResult {
   setRate: (next: string) => void;
   pitch: string;
   setPitch: (next: string) => void;
+  engine: string;
+  setEngine: (next: string) => void;
   testVoice: (voice?: string, rate?: string, pitch?: string) => Promise<void>;
 }
 
@@ -118,6 +126,7 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
   const [voice, setVoiceState] = useState<string>(loadVoice);
   const [rate, setRateState] = useState<string>(loadRate);
   const [pitch, setPitchState] = useState<string>(loadPitch);
+  const [engine, setEngineState] = useState<string>(loadEngine);
   const [speaking, setSpeaking] = useState(false);
   const [supported] = useState(() => typeof window !== "undefined" && typeof Audio !== "undefined");
 
@@ -137,10 +146,10 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
   const chainRef = useRef<Promise<unknown>>(Promise.resolve());
 
   // Snapshot of TTS settings at message start (so settings change mid-message uses the new value for following sentences but doesn't break already-queued ones)
-  const settingsRef = useRef({ voice, rate, pitch });
+  const settingsRef = useRef({ voice, rate, pitch, engine });
   useEffect(() => {
-    settingsRef.current = { voice, rate, pitch };
-  }, [voice, rate, pitch]);
+    settingsRef.current = { voice, rate, pitch, engine };
+  }, [voice, rate, pitch, engine]);
 
   function stopAndClear() {
     // Abort any in-flight fetches
@@ -205,7 +214,7 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
         const res = await fetch("/voice/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, voice: settings.voice, rate: settings.rate, pitch: settings.pitch }),
+          body: JSON.stringify({ text: clean, voice: settings.voice, rate: settings.rate, pitch: settings.pitch, engine: settings.engine }),
           signal: controller.signal,
         });
         if (!res.ok) return;
@@ -315,6 +324,11 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
     try { window.localStorage.setItem(PITCH_KEY, next); } catch { /* ignore */ }
   };
 
+  const setEngine = (next: string) => {
+    setEngineState(next);
+    try { window.localStorage.setItem(ENGINE_KEY, next); } catch { /* ignore */ }
+  };
+
   const testVoice = async (testVoiceParam?: string, testRate?: string, testPitch?: string): Promise<void> => {
     if (!supported) return;
     stopAndClear();
@@ -329,7 +343,7 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
       const res = await fetch("/voice/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: sampleText, voice: useVoice, rate: useRate, pitch: usePitch }),
+        body: JSON.stringify({ text: sampleText, voice: useVoice, rate: useRate, pitch: usePitch, engine }),
         signal: controller.signal,
       });
       if (!res.ok) {
@@ -360,6 +374,8 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
     setRate,
     pitch,
     setPitch,
+    engine,
+    setEngine,
     testVoice,
   };
 }
