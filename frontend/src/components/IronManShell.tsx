@@ -11,6 +11,8 @@ import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
 import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
 import type { SlashCommand } from "../hooks/useSlashCommands";
+import { useReplyTts } from "../hooks/useReplyTts";
+import type { StreamMessage } from "../hooks/useReplyTts";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -20,6 +22,7 @@ export interface IronManShellProps {
   thinking: boolean;
   onSwitchToClassic: () => void;
   onSubmit?: (command: BusCommand) => void | Promise<void>;
+  conversation?: StreamMessage[];
 }
 
 export function IronManShell({
@@ -29,6 +32,7 @@ export function IronManShell({
   thinking,
   onSwitchToClassic,
   onSubmit,
+  conversation = [],
 }: IronManShellProps) {
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -45,6 +49,8 @@ export function IronManShell({
       void bus.dispatch(result.text, "voice");
     },
   });
+
+  const tts = useReplyTts(conversation);
 
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
@@ -97,6 +103,18 @@ export function IronManShell({
         Classic
       </button>
 
+      {tts.supported && (
+        <button
+          type="button"
+          className={`iron-man-tts-toggle ${tts.muted ? "muted" : "active"}`}
+          onClick={() => tts.toggle()}
+          title={tts.muted ? "Sprachausgabe aus — klicken zum Aktivieren" : "Sprachausgabe an — klicken zum Stummschalten"}
+          aria-pressed={!tts.muted}
+        >
+          {tts.muted ? "TTS OFF" : tts.speaking ? "TTS LIVE" : "TTS ON"}
+        </button>
+      )}
+
       <div className={`iron-man-mic-pill state-${recorder.state}`} title={recorder.errorMessage || "Rechte Strg halten zum Sprechen"}>
         <span className="iron-man-mic-dot" />
         <span className="iron-man-mic-label">
@@ -124,10 +142,12 @@ export function IronManShell({
                   ? "thinking"
                   : recorder.state === "error" || recorder.state === "permission-denied"
                     ? "error"
-                    : orbState
+                    : tts.speaking
+                      ? "speaking"
+                      : orbState
             }
             typingActivity={typingActivity}
-            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording}
+            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording || tts.speaking}
             eventSignal={orbSignal}
           />
         </div>

@@ -733,6 +733,7 @@ export function App() {
         typingActivity={typingActivity}
         thinking={thinking}
         onSwitchToClassic={() => layoutMode.setMode("classic")}
+        conversation={messages}
         onSubmit={async (command) => {
           // Naive Bridge fuer F1: Text-Eingaben gehen durch die bestehende sendMessage.
           // F4 ersetzt das durch echtes Slash-Routing.
