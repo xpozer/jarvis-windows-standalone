@@ -481,3 +481,160 @@
   color: var(--jv-cyan, #00d4ff);
   border-color: rgba(0, 212, 255, 0.4);
 }
+
+/* ========== F7 Settings Modal ========== */
+.iron-man-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 4px 2px;
+  min-width: 420px;
+  max-width: 560px;
+  color: #e6f1ff;
+}
+
+.iron-man-settings-section h3 {
+  margin: 0 0 14px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #00d4ff;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.16);
+  padding-bottom: 8px;
+}
+
+.iron-man-settings-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.iron-man-settings-label {
+  color: #8aa1bd;
+  letter-spacing: 0.05em;
+}
+
+.iron-man-settings-label code {
+  color: #00d4ff;
+  font-size: 11px;
+  margin-left: 6px;
+  background: rgba(0, 212, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.iron-man-settings-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iron-man-select {
+  background: rgba(15, 20, 28, 0.92);
+  color: #e6f1ff;
+  border: 1px solid rgba(0, 212, 255, 0.28);
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 13px;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.iron-man-select:hover,
+.iron-man-select:focus {
+  border-color: #00d4ff;
+  outline: none;
+}
+
+.iron-man-range {
+  width: 100%;
+  accent-color: #00d4ff;
+}
+
+.iron-man-toggle-btn {
+  background: rgba(15, 20, 28, 0.92);
+  color: #e6f1ff;
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.iron-man-toggle-btn.on {
+  background: rgba(0, 212, 255, 0.18);
+  border-color: #00d4ff;
+  color: #00d4ff;
+  box-shadow: 0 0 14px rgba(0, 212, 255, 0.3);
+}
+
+.iron-man-toggle-btn.off {
+  opacity: 0.55;
+}
+
+.iron-man-toggle-btn:hover {
+  opacity: 1;
+}
+
+.iron-man-action-btn {
+  background: rgba(15, 20, 28, 0.92);
+  color: #e6f1ff;
+  border: 1px solid rgba(138, 161, 189, 0.3);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.iron-man-action-btn:hover {
+  border-color: #00d4ff;
+  color: #00d4ff;
+}
+
+.iron-man-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.iron-man-action-btn.primary {
+  border-color: rgba(0, 212, 255, 0.5);
+  color: #00d4ff;
+}
+
+.iron-man-action-btn.primary:hover {
+  background: rgba(0, 212, 255, 0.12);
+}
+
+.iron-man-settings-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.iron-man-settings-error {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 59, 92, 0.08);
+  border: 1px solid rgba(255, 59, 92, 0.3);
+  border-radius: 4px;
+  color: #ff7a8e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.iron-man-settings-hint {
+  color: #8aa1bd;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0;
+}

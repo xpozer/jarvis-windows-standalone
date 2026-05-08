@@ -36,7 +36,9 @@ logs/
 audit/
 knowledge_index/
 local_data/
-data/
+backend/data/
+runtime_data/
+!frontend/src/data/
 runtime/
 cache/
 

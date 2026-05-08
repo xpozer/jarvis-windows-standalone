@@ -17,6 +17,7 @@ import { useModalStack } from "../hooks/useModalStack";
 import { lookupPage } from "../data/pageRegistry";
 import { ConversationStream, type StreamMessage } from "./ConversationStream";
 import { useReplyTts } from "../hooks/useReplyTts";
+import { SettingsModalBody } from "./SettingsModal";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -43,7 +44,19 @@ export function IronManShell({
 
   const modals = useModalStack();
 
+  const orbChannel = useOrbStateChannel();
+  const tts = useReplyTts(conversation);
+
   function openSlashTarget(cmd: SlashCommand) {
+    // Special case: /settings opens the in-shell SettingsModal
+    if (cmd.trigger === "/settings") {
+      modals.open({
+        id: "settings",
+        title: "Einstellungen",
+        body: <SettingsModalBody tts={tts} />,
+      });
+      return;
+    }
     const target = cmd.target ?? "";
     const page = lookupPage(target);
     if (!page) {
@@ -86,9 +99,6 @@ export function IronManShell({
       void bus.dispatch(result.text, "voice");
     },
   });
-
-  const orbChannel = useOrbStateChannel();
-  const tts = useReplyTts(conversation);
 
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
