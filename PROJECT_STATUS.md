@@ -64,10 +64,17 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
+| Operator Roadmap | vorbereitet | `docs/OPERATOR_ROADMAP.md` definiert O1-O9 fuer Memory, Tool Execution und Ambient Mode |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### Unreleased
+
+- Operator Roadmap als naechste Entwicklungsphase dokumentiert.
+- O1 Session Memory MVP als naechster sinnvoller Einstieg festgelegt.
+- Reihenfolge fixiert: Memory zuerst, dann Tool-Safety, dann Ambient Mode.
 
 ### B6.6.43
 
@@ -209,6 +216,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 | `docs/real-assist-roadmap.md` | Archivierte Real Assist Produktlinie mit Privacy Regeln und Testplan |
 | `docs/FRONTEND_LIVING_UI_VISION.md` | Living UI Vision mit Leitsatz, DO/DONT-Prinzipien, 10 LU-Tracks, Tabu-Liste und Performance-Budget fuer Frontend-Iterationen |
 | `docs/FRONTEND_F_ROADMAP.md` | Master-Plan fuer den Frontend-Redesign in sechs Bloecken (F1-F6) mit Akzeptanzkriterien und Mapping zu den frueheren Tracks |
+| `docs/OPERATOR_ROADMAP.md` | Naechste Operator-Phase mit Persistent Memory, Tool Execution, Ambient Mode und PR-Reihenfolge O1-O9 |
 | `CHANGELOG.md` | Versionierte Änderungen |
 | `PROJECT_STATUS.md` | Projektstand, offene Todos, Risiken und nächster sinnvoller Schritt |
 
@@ -224,9 +232,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Struktur-Schnitt: `backend/services/_runtime.py` weiter entflechten, aber nur blockweise. Gute Kandidaten sind Voice Runtime, Tool-Ausfuehrung oder Automation.
-Auto-Update setzt `JARVIS_GITHUB_OWNER`, `JARVIS_GITHUB_REPO` und `JARVIS_GITHUB_TOKEN` als User-Env voraus. Ohne Token startet JARVIS weiterhin lokal, aktualisiert sich aber nicht selbststaendig.
-F2 Orb-Komponente: 5. State `error`, 40-50% Viewport-Sizing und DPR-Scaling testen. Branch `feat/frontend-f2-orb-states`, eigener PR.
+Naechster sinnvoller Produktschritt: O1 Session Memory MVP aus `docs/OPERATOR_ROADMAP.md`.
 
 ## Pflege Ablauf
 

@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [Unreleased]
+
+### Added
+
+- Operator Roadmap unter `docs/OPERATOR_ROADMAP.md` ergaenzt.
+- Die naechste Entwicklungsphase ist in drei Linien gegliedert: Persistent Memory, Tool Execution und Ambient Mode.
+- Konkrete PR-Reihenfolge O1-O9 definiert; empfohlener Einstieg ist O1 Session Memory MVP.
+
 ## [B6.6.43] - 2026-05-08
 
 ### Added
