@@ -66,6 +66,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
 | Operator Roadmap | vorbereitet | `docs/OPERATOR_ROADMAP.md` definiert O1-O9 fuer Memory, Tool Execution und Ambient Mode |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
+| O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -77,6 +78,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 - O1 Session Memory MVP als naechster sinnvoller Einstieg festgelegt.
 - Reihenfolge fixiert: Memory zuerst, dann Tool-Safety, dann Ambient Mode.
 - O1 Session Memory MVP umgesetzt: SQLite-Store, Memory-API, History-Injektion und Frontend-Session-Anbindung.
+- O2 Tool Engine MVP umgesetzt: ToolCall Envelope, Read-only Engine-Tools, `/tools/run`-Anbindung und Audit-Eintraege.
 
 ### B6.6.43
 
@@ -234,7 +236,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: O2 Tool Engine MVP aus `docs/OPERATOR_ROADMAP.md`.
+Naechster sinnvoller Produktschritt: O3 Ambient Frontend aus `docs/OPERATOR_ROADMAP.md`.
 
 ## Pflege Ablauf
 

@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O1 Session Memory MVP** sein.
+Der naechste PR sollte **O3 Ambient Frontend** sein.
 
 Warum:
 
-- kleinster Schritt mit hohem Nutzen
-- kein Mikrofon-Risiko
-- keine Schreib-/Tool-Gefahr
-- baut Grundlage fuer Tool-Plans und Ambient-Kontext
+- O1 und O2 legen Memory und sichere Tool-Ausfuehrung als Basis.
+- O3 bleibt bewusst Frontend-only und default OFF.
+- MIC OFF/MIC LIVE, Kill-Switch und Audit machen Ambient Mode sichtbar kontrollierbar.
+- Always-on Daemon, Wakeword-Engine und proaktive Trigger bleiben fuer O6/O9 getrennt.
 
 Branch:
 
 ```text
-feat/operator-o1-session-memory
+feat/operator-o3-ambient-frontend
 ```
 
 Nicht jetzt starten:

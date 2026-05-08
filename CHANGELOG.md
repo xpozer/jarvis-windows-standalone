@@ -12,11 +12,15 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Die naechste Entwicklungsphase ist in drei Linien gegliedert: Persistent Memory, Tool Execution und Ambient Mode.
 - Konkrete PR-Reihenfolge O1-O9 definiert; empfohlener Einstieg ist O1 Session Memory MVP.
 - O1 Session Memory MVP: neue SQLite-Conversation-Schicht und Memory-API fuer Sessions.
+- O2 Tool Engine MVP: provider-neutrale Read-only Tool-Engine mit Envelope-Schema.
+- O2 Tools: `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check` laufen ueber `/tools/run`.
+- O2 Audit: Tool-Engine schreibt Start-, Success- und Error-Eintraege in den Audit-Stream.
 
 ### Changed
 
 - Chat schreibt neue Turns zusaetzlich in die persistente Runtime-Datenbank.
 - Frontend laedt, oeffnet und loescht Sessions ueber `/memory/...`.
+- `/tools/registry` zeigt zusaetzlich das O2 ToolCall Envelope und die neuen Engine-Tools.
 
 ## [B6.6.43] - 2026-05-08
 
