@@ -68,6 +68,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
+| O4 Memory Search | erledigt | `/memory/search?q=` findet relevante Conversation-Messages lokal; Chat injiziert Treffer als frueheren Gespraechskontext |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -81,6 +82,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 - O1 Session Memory MVP umgesetzt: SQLite-Store, Memory-API, History-Injektion und Frontend-Session-Anbindung.
 - O2 Tool Engine MVP umgesetzt: ToolCall Envelope, Read-only Engine-Tools, `/tools/run`-Anbindung und Audit-Eintraege.
 - O3 Ambient Frontend umgesetzt: sichtbarer MIC-LIVE-Modus, Settings-Toggle, Kill-Switch, Orb-Listening-State und Audit-Logging.
+- O4 Memory Search umgesetzt: lokale Conversation-Suche, `/memory/search` Endpoint und Retrieval-Kontext im Chat-Prompt.
 
 ### B6.6.43
 
@@ -238,7 +240,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: O4 Vector Search ueber Conversations aus `docs/OPERATOR_ROADMAP.md`.
+Naechster sinnvoller Produktschritt: O5 Approval Flow fuer Write Tools aus `docs/OPERATOR_ROADMAP.md`.
 
 ## Pflege Ablauf
 

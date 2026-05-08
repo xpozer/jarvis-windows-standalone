@@ -18,6 +18,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O3 Ambient Frontend: Ambient Listening ist als sichtbarer, default-off Frontend-Modus eingebunden.
 - O3 Settings: Ambient Toggle mit MIC-LIVE-Anzeige und Kill-Switch im Iron-Man-Settings-Modal.
 - O3 Audit: Ambient Start/Stop schreibt UI-Audit-Eintraege ueber `/audit/log`.
+- O4 Memory Search: `GET /memory/search?q=` durchsucht persistierte Conversation-Messages lokal.
+- O4 Prompt Context: Chat injiziert maximal fuenf relevante fruehere Gespraeche als Memory-Kontext.
 
 ### Changed
 
@@ -25,6 +27,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Frontend laedt, oeffnet und loescht Sessions ueber `/memory/...`.
 - `/tools/registry` zeigt zusaetzlich das O2 ToolCall Envelope und die neuen Engine-Tools.
 - Der Orb wechselt bei aktivem Ambient-Stub sichtbar in `listening`, ohne bereits eine Always-on-Wakeword-Engine zu starten.
+- Memory Retrieval laeuft zunaechst im lokalen Keyword-Modus und bleibt damit ohne neue Runtime-Abhaengigkeit nutzbar.
 
 ## [B6.6.43] - 2026-05-08
 

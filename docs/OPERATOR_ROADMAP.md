@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O4 Vector Search ueber Conversations** sein.
+Der naechste PR sollte **O5 Approval Flow fuer Write Tools** sein.
 
 Warum:
 
-- O1 speichert Sessions bereits persistent.
-- O2 und O3 sind als sichere Operator-Basis vorhanden.
-- Vector Search macht die gespeicherten Gespraeche wirklich nutzbar.
-- O4 bleibt lokal-first und faellt ohne Embedding-Modell auf Keyword-Suche zurueck.
+- O1 bis O4 liefern Memory, sichere Read-only-Tools und sichtbaren Ambient-Modus.
+- Jetzt fehlt der naechste echte Operator-Schritt: kontrollierte Schreibaktionen.
+- HIGH-Tools muessen immer ueber Pending Action, Confirm/Reject und Audit laufen.
+- Delete/Shell bleiben weiterhin nicht Teil dieses Slices.
 
 Branch:
 
 ```text
-feat/operator-o4-memory-vector-search
+feat/operator-o5-approval-write-tools
 ```
 
 Nicht jetzt starten:

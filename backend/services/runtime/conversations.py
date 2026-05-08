@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -181,6 +182,71 @@ def get_session(session_id: str) -> dict[str, Any] | None:
     data["messages"] = [_message_from_row(row) for row in messages]
     data["message_count"] = len(messages)
     return data
+
+
+def _tokens(query: str) -> list[str]:
+    return [token.casefold() for token in re.findall(r"[\wäöüÄÖÜß]{2,}", query)]
+
+
+def _snippet(text: str, tokens: list[str], width: int = 220) -> str:
+    clean = " ".join(text.split())
+    lowered = clean.casefold()
+    first = min((lowered.find(token) for token in tokens if token in lowered), default=0)
+    start = max(0, first - 70)
+    end = min(len(clean), start + width)
+    prefix = "..." if start > 0 else ""
+    suffix = "..." if end < len(clean) else ""
+    return f"{prefix}{clean[start:end]}{suffix}"
+
+
+def search_messages(query: str, limit: int = 6) -> list[dict[str, Any]]:
+    init_conversations()
+    terms = _tokens(query)
+    if not terms:
+        return []
+    with connect() as db:
+        rows = db.execute(
+            """
+            SELECT m.id,
+                   m.session_id,
+                   m.role,
+                   m.text,
+                   m.created_at,
+                   s.title,
+                   s.agent,
+                   s.model,
+                   s.provider
+            FROM chat_messages m
+            JOIN chat_sessions s ON s.id = m.session_id
+            ORDER BY m.created_at DESC
+            LIMIT 500
+            """
+        ).fetchall()
+    scored = []
+    for row in rows:
+        text = str(row["text"] or "")
+        haystack = text.casefold()
+        score = sum(2 if token in haystack else 0 for token in terms)
+        score += sum(haystack.count(token) for token in terms)
+        if score <= 0:
+            continue
+        scored.append(
+            {
+                "source": "conversation",
+                "message_id": row["id"],
+                "session_id": row["session_id"],
+                "session_title": row["title"],
+                "role": row["role"],
+                "time": row["created_at"],
+                "snippet": _snippet(text, terms),
+                "score": score,
+                "agent": row["agent"],
+                "model": row["model"],
+                "provider": row["provider"],
+            }
+        )
+    scored.sort(key=lambda item: (item["score"], item["time"]), reverse=True)
+    return scored[: max(1, min(limit, 20))]
 
 
 def recent_history(session_id: str | None, limit: int = 10) -> list[dict[str, str]]:
