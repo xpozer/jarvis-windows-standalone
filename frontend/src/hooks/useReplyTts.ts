@@ -4,6 +4,10 @@ import type { StreamMessage } from "../components/ConversationStream";
 const STORAGE_KEY = "jarvis.ttsMuted";
 const VOICE_KEY = "jarvis.ttsVoice";
 const DEFAULT_VOICE = "de-DE-KatjaNeural";
+const RATE_KEY = "jarvis.ttsRate";
+const PITCH_KEY = "jarvis.ttsPitch";
+const DEFAULT_RATE = "+0%";
+const DEFAULT_PITCH = "+0Hz";
 
 function loadMuted(): boolean {
   if (typeof window === "undefined") return false;
@@ -20,6 +24,24 @@ function loadVoice(): string {
     return window.localStorage.getItem(VOICE_KEY) || DEFAULT_VOICE;
   } catch {
     return DEFAULT_VOICE;
+  }
+}
+
+function loadRate(): string {
+  if (typeof window === "undefined") return DEFAULT_RATE;
+  try {
+    return window.localStorage.getItem(RATE_KEY) || DEFAULT_RATE;
+  } catch {
+    return DEFAULT_RATE;
+  }
+}
+
+function loadPitch(): string {
+  if (typeof window === "undefined") return DEFAULT_PITCH;
+  try {
+    return window.localStorage.getItem(PITCH_KEY) || DEFAULT_PITCH;
+  } catch {
+    return DEFAULT_PITCH;
   }
 }
 
@@ -45,11 +67,18 @@ export interface UseReplyTtsResult {
   speaking: boolean;
   voice: string;
   setVoice: (next: string) => void;
+  rate: string;
+  setRate: (next: string) => void;
+  pitch: string;
+  setPitch: (next: string) => void;
+  testVoice: (voice?: string, rate?: string, pitch?: string) => Promise<void>;
 }
 
 export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
   const [muted, setMutedState] = useState<boolean>(loadMuted);
   const [voice, setVoiceState] = useState<string>(loadVoice);
+  const [rate, setRateState] = useState<string>(loadRate);
+  const [pitch, setPitchState] = useState<string>(loadPitch);
   const [speaking, setSpeaking] = useState(false);
   const [supported] = useState(() => typeof window !== "undefined" && typeof Audio !== "undefined");
   const lastSpokenRef = useRef<string>("");
@@ -106,7 +135,7 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
         const res = await fetch("/voice/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean, voice }),
+          body: JSON.stringify({ text: clean, voice, rate, pitch }),
           signal: controller.signal,
         });
         if (!res.ok) {
@@ -136,7 +165,7 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
         }
       }
     })();
-  }, [messages, supported, muted, voice]);
+  }, [messages, supported, muted, voice, rate, pitch]);
 
   const setMuted = (next: boolean) => {
     setMutedState(next);
@@ -153,6 +182,62 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
     } catch { /* ignore */ }
   };
 
+  const setRate = (next: string) => {
+    setRateState(next);
+    try {
+      window.localStorage.setItem(RATE_KEY, next);
+    } catch { /* ignore */ }
+  };
+
+  const setPitch = (next: string) => {
+    setPitchState(next);
+    try {
+      window.localStorage.setItem(PITCH_KEY, next);
+    } catch { /* ignore */ }
+  };
+
+  const testVoice = async (testVoiceParam?: string, testRate?: string, testPitch?: string): Promise<void> => {
+    if (!supported) return;
+    // Stop running playback before test
+    stop();
+    const useVoice = testVoiceParam || voice;
+    const useRate = testRate || rate;
+    const usePitch = testPitch || pitch;
+    const sampleText = "Hallo, ich bin Jarvis. So klinge ich jetzt.";
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      setSpeaking(true);
+      const res = await fetch("/voice/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: sampleText, voice: useVoice, rate: useRate, pitch: usePitch }),
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        setSpeaking(false);
+        return;
+      }
+      const blob = await res.blob();
+      if (controller.signal.aborted) return;
+      const url = URL.createObjectURL(blob);
+      objectUrlRef.current = url;
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (objectUrlRef.current) {
+          try { URL.revokeObjectURL(objectUrlRef.current); } catch { /* ignore */ }
+          objectUrlRef.current = null;
+        }
+        setSpeaking(false);
+      };
+      audio.onerror = () => setSpeaking(false);
+      await audio.play().catch(() => setSpeaking(false));
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") setSpeaking(false);
+    }
+  };
+
   return {
     muted,
     setMuted,
@@ -161,5 +246,10 @@ export function useReplyTts(messages: StreamMessage[]): UseReplyTtsResult {
     speaking,
     voice,
     setVoice,
+    rate,
+    setRate,
+    pitch,
+    setPitch,
+    testVoice,
   };
 }
