@@ -4,6 +4,29 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.43] - 2026-05-08
+
+### Added
+
+- F5c Browser-TTS (PR #71): JARVIS-Antworten werden im Iron-Man-Layout vorgelesen, sobald die `streaming`-Flag der letzten `jarvis`-Message faellt.
+- F5d edge-tts Neural Voice (PR #72): Browser SpeechSynthesis ist durch Microsoft Edge Azure Neural Voices ersetzt; Default `de-DE-KatjaNeural`, 17 deutsche Stimmen verfuegbar.
+- Backend `services/edge_tts.py` mit Lazy-Verfuegbarkeitscheck, `synthesize_stream()`-Generator und `synthesize_full()`-Helper.
+- Backend-Routen `POST /voice/tts` (StreamingResponse, audio/mpeg) und `GET /voice/tts/voices` (Liste der 17 dt. Stimmen).
+- Frontend-Hook `useReplyTts` faehrt Audio-Element-Player; Mute-Toggle und Voice-Auswahl werden in LocalStorage (`jarvis.ttsMuted`, `jarvis.ttsVoice`) persistiert.
+- TTS-Toggle-Button rechts oben in der Iron-Man-Shell mit Status `TTS OFF` / `TTS ON` / `TTS LIVE`.
+- Audit-Log-Eintrag und 1.5-8s `speaking`-Pulse je TTS-Aufruf.
+
+### Changed
+
+- `backend/requirements.txt` ergaenzt um `edge-tts>=6.1.0`.
+- AbortController stoppt laufende TTS-Requests, wenn die Message zwischendurch wechselt.
+- Markdown-Stripping (Code-Bloecke, Headings, Listenmarker) bleibt erhalten und gilt jetzt fuer beide TTS-Pfade.
+
+### Note
+
+- edge-tts nutzt Microsofts kostenlosen Azure-Voice-Endpunkt — kein API-Key, kein Account, keine Einrichtung.
+- Erste TTS-Anfrage nach Backend-Start dauert ~500ms (Connection-Setup), weitere Anfragen sind in der Regel unter 300ms First-Byte.
+
 ## [B6.6.42] - 2026-05-03
 
 ### Added
