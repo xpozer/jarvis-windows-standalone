@@ -66,10 +66,10 @@ def test_tools_run_executes_o2_diagnostics_run_check(client):
     assert "checks" in data["result"]
 
 
-def test_o2_tool_engine_blocks_unregistered_write_tools(client):
+def test_o2_tool_engine_blocks_unregistered_dangerous_tools(client):
     response = client.post(
         "/tools/run",
-        json={"tool": "filesystem.write_text", "args": {"path": "data/o2.txt", "content": "nope"}},
+        json={"tool": "filesystem.delete_file", "args": {"path": "data/o2.txt"}},
     )
 
     assert response.status_code == 403

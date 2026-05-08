@@ -20,6 +20,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O3 Audit: Ambient Start/Stop schreibt UI-Audit-Eintraege ueber `/audit/log`.
 - O4 Memory Search: `GET /memory/search?q=` durchsucht persistierte Conversation-Messages lokal.
 - O4 Prompt Context: Chat injiziert maximal fuenf relevante fruehere Gespraeche als Memory-Kontext.
+- O5 Approval Write Tools: `filesystem.write_text`, `email.create_draft` und `calendar.create_draft` erzeugen Pending Actions.
+- O5 Confirmation Flow: `/actions/confirm` fuehrt freigegebene Runtime-Aktionen aus, `/actions/cancel` verwirft sie ohne Nebenwirkung.
 
 ### Changed
 
@@ -28,6 +30,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `/tools/registry` zeigt zusaetzlich das O2 ToolCall Envelope und die neuen Engine-Tools.
 - Der Orb wechselt bei aktivem Ambient-Stub sichtbar in `listening`, ohne bereits eine Always-on-Wakeword-Engine zu starten.
 - Memory Retrieval laeuft zunaechst im lokalen Keyword-Modus und bleibt damit ohne neue Runtime-Abhaengigkeit nutzbar.
+- Moderne Write-Tools laufen nie direkt aus `/tools/run`, sondern erst nach expliziter Freigabe.
 
 ## [B6.6.43] - 2026-05-08
 

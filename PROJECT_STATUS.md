@@ -69,6 +69,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
 | O4 Memory Search | erledigt | `/memory/search?q=` findet relevante Conversation-Messages lokal; Chat injiziert Treffer als frueheren Gespraechskontext |
+| O5 Approval Write Tools | erledigt | Moderne HIGH-Tools erzeugen Pending Actions; Confirm fuehrt `filesystem.write_text`, `email.create_draft` und `calendar.create_draft` kontrolliert aus |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -83,6 +84,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 - O2 Tool Engine MVP umgesetzt: ToolCall Envelope, Read-only Engine-Tools, `/tools/run`-Anbindung und Audit-Eintraege.
 - O3 Ambient Frontend umgesetzt: sichtbarer MIC-LIVE-Modus, Settings-Toggle, Kill-Switch, Orb-Listening-State und Audit-Logging.
 - O4 Memory Search umgesetzt: lokale Conversation-Suche, `/memory/search` Endpoint und Retrieval-Kontext im Chat-Prompt.
+- O5 Approval Write Tools umgesetzt: Pending Actions fuer moderne Write-Tools, Confirm-Ausfuehrung, Reject ohne Nebenwirkung.
 
 ### B6.6.43
 
@@ -240,7 +242,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: O5 Approval Flow fuer Write Tools aus `docs/OPERATOR_ROADMAP.md`.
+Naechster sinnvoller Produktschritt: O6 Tray Daemon aus `docs/OPERATOR_ROADMAP.md`.
 
 ## Pflege Ablauf
 
