@@ -53,6 +53,8 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F6 Modals | erledigt | Glasmorphism-Modale (ESC, Click-Outside, Stack); Slash-Routing fuer 8 Pages; ConversationStream zeigt Antworten live |
+| Frontend F5b Orb-Sync | erledigt | `/ws/orb-state` mit Pulse-Channel; High-Risk-Audit und Whisper-Transcript triggern Server-Pulse |
 | Frontend F5a Voice | erledigt | Whisper-STT lokal via `faster-whisper` (Modell `base`, lazy); Push-to-Talk auf rechter Strg; Mic-Pille und Orb-State synchron |
 | Frontend F4 Slash | erledigt | Autocomplete-Dropdown plus LocalStorage-History; acht neue Commands; ESC/Tab/Enter/Pfeile verkabelt |
 | Frontend F3 HUD-WS | erledigt | `/ws/telemetry` (500ms) und `/ws/audit` mit Reconnect; vier Iron-Man-Ecken zeigen Live-Daten |
@@ -64,6 +66,14 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
 ## Erledigte Updates
+
+### B6.6.42
+
+- F5b Orb-State-Sync und F6 Modal-System gemergt (PR #68 und #69).
+- Neuer WebSocket-Kanal `/ws/orb-state` mit Server-Pulse fuer High-Risk-Audit und Voice-Transcript.
+- Glasmorphism-Modale mit ESC und Click-Outside; Slash-Routing fuer acht Pages aktiv.
+- ConversationStream loest die "keine Antwort sichtbar"-Luecke aus F5; Antworten streamen live oberhalb des Eingabefelds.
+- Wake-Word-Stub und LocalStorage-Toggle vorbereitet; reale Engine bleibt fuer spaeter offen.
 
 ### B6.6.41
 

@@ -4,6 +4,23 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.6.42] - 2026-05-03
+
+### Added
+
+- F5b Orb-State-Sync (PR #68): WebSocket-Kanal `/ws/orb-state` liefert kurze Server-Pulse (`{state, duration_ms, reason}`).
+- High-Risk-Audit-Eintraege publizieren einen 2.5s `error`-Pulse, erfolgreiche Whisper-Transkription publiziert einen 1.2s `speaking`-Pulse.
+- Wake-Word-Hook `useWakeWord` als Stub mit LocalStorage-Toggle (Default OFF); reale Hotword-Engine bleibt fuer spaeter offen.
+- F6 Modal-System (PR #69): Glasmorphism-Modale mit ESC- und Click-Outside-Handler, Stack-faehig.
+- `ConversationStream` als persistente Bottom-Card im Iron-Man-Layout zeigt User- und Jarvis-Messages live; Klick oeffnet Voll-History als Modal.
+- Page-Registry mappt Slash-Targets auf Pages: `/agents`, `/tools`, `/audit`, `/diag`, `/sap`, `/vde`, `/knowledge`, `/work`. `/settings` zeigt einen Stub-Modal mit Hinweis aufs klassische Layout.
+
+### Changed
+
+- IronManShell-Layout-Grid um eine `conv`-Reihe oberhalb des Eingabefelds erweitert.
+- Server-Pulse haben Vorrang vor dem lokalen Orb-State-Override aus F5a.
+- App.tsx reicht `messages` als `conversation`-Prop in IronManShell.
+
 ## [B6.6.41] - 2026-05-03
 
 ### Added
