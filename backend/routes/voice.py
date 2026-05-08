@@ -116,3 +116,106 @@ async def api_voice_whisper(
         pass
 
     return result
+
+
+@router.get("/voice/tts/voices")
+def api_voice_tts_voices():
+    """List available edge-tts voices."""
+    from services import edge_tts as edge_tts_svc
+    return {
+        "available": edge_tts_svc.is_available(),
+        "default": edge_tts_svc.DEFAULT_VOICE,
+        "voices": edge_tts_svc.AVAILABLE_VOICES,
+        "load_error": edge_tts_svc.get_load_error(),
+    }
+
+
+@router.post("/voice/tts")
+async def api_voice_tts(req: Request):
+    """Synthesize text to MP3 audio stream using edge-tts.
+
+    Body: {"text": "...", "voice": "de-DE-KatjaNeural", "rate": "+0%", "pitch": "+0Hz"}
+    Returns: audio/mpeg streaming response.
+    """
+    from services import edge_tts as edge_tts_svc
+    from fastapi.responses import StreamingResponse
+
+    if not edge_tts_svc.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "edge-tts not installed",
+                "hint": "pip install edge-tts",
+                "load_error": edge_tts_svc.get_load_error(),
+            },
+        )
+
+    try:
+        payload = await req.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="invalid JSON body")
+
+    text = (payload.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="empty text")
+    if len(text) > 4000:
+        text = text[:4000]
+
+    voice = payload.get("voice") or edge_tts_svc.DEFAULT_VOICE
+    rate = payload.get("rate") or "+0%"
+    pitch = payload.get("pitch") or "+0Hz"
+
+    async def gen():
+        try:
+            async for chunk in edge_tts_svc.synthesize_stream(
+                text=text, voice=voice, rate=rate, pitch=pitch
+            ):
+                yield chunk
+        except Exception as exc:
+            # Log but stop stream silently — client gets truncated audio
+            try:
+                import audit_log
+                audit_log.log_action(
+                    action="voice.tts.error",
+                    agent="voice",
+                    tool="edge-tts",
+                    risk_level="low",
+                    result=str(exc)[:160],
+                )
+            except Exception:
+                pass
+
+    # best-effort audit + orb pulse
+    try:
+        import audit_log
+        audit_log.log_action(
+            action="voice.tts",
+            agent="voice",
+            tool="edge-tts",
+            risk_level="low",
+            result=f"{voice}: {text[:80]}",
+        )
+    except Exception:
+        pass
+
+    try:
+        from services import realtime_bus
+        realtime_bus.publish_sync(
+            "orb-state",
+            {
+                "state": "speaking",
+                "duration_ms": min(8000, max(1500, len(text) * 60)),
+                "reason": "voice:tts",
+            },
+        )
+    except Exception:
+        pass
+
+    return StreamingResponse(
+        gen(),
+        media_type="audio/mpeg",
+        headers={
+            "Cache-Control": "no-store",
+            "X-TTS-Voice": voice,
+        },
+    )
