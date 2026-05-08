@@ -8,6 +8,18 @@ interface VoicesPayload {
   load_error?: string | null;
 }
 
+interface EnginesPayload {
+  edge: { available: boolean; needs_internet: boolean; default_voice: string };
+  piper: {
+    pip_installed: boolean;
+    load_error?: string | null;
+    default_voice: string;
+    voice_files_present: boolean;
+    runtime_dir: string;
+    needs_internet: boolean;
+  };
+}
+
 interface SettingsModalBodyProps {
   tts: UseReplyTtsResult;
 }
@@ -59,6 +71,9 @@ export function SettingsModalBody({ tts }: SettingsModalBodyProps) {
   const [loading, setLoading] = useState(true);
   const [rateNum, setRateNum] = useState<number>(parseRatePercent(tts.rate));
   const [pitchNum, setPitchNum] = useState<number>(parsePitchHz(tts.pitch));
+  const [engines, setEngines] = useState<EnginesPayload | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadResult, setDownloadResult] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +97,35 @@ export function SettingsModalBody({ tts }: SettingsModalBodyProps) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/voice/tts/engines")
+      .then((r) => r.json() as Promise<EnginesPayload>)
+      .then((data) => { if (!cancelled) setEngines(data); })
+      .catch(() => { /* ignore */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  const handleDownloadPiper = async () => {
+    setDownloading(true);
+    setDownloadResult(null);
+    try {
+      const res = await fetch("/voice/piper/download", { method: "POST" });
+      const data = await res.json();
+      if (data.ok) {
+        setDownloadResult("Modell heruntergeladen — du kannst Piper jetzt nutzen.");
+        // refresh engines status
+        fetch("/voice/tts/engines").then((r) => r.json()).then(setEngines).catch(() => {});
+      } else {
+        setDownloadResult(`Download fehlgeschlagen: ${data.detail?.error || data.error || "unbekannt"}`);
+      }
+    } catch (err) {
+      setDownloadResult(`Fehler: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const handleRateChange = (next: number) => {
     setRateNum(next);
@@ -125,6 +169,56 @@ export function SettingsModalBody({ tts }: SettingsModalBodyProps) {
             </button>
           </span>
         </label>
+
+        <label className="iron-man-settings-row">
+          <span className="iron-man-settings-label">Engine</span>
+          <span className="iron-man-settings-control">
+            <select
+              value={tts.engine}
+              onChange={(e) => tts.setEngine(e.target.value)}
+              className="iron-man-select"
+            >
+              <option value="edge">
+                Edge (Online, Neural) {engines?.edge?.available ? "✓" : "—"}
+              </option>
+              <option value="piper" disabled={!engines?.piper?.pip_installed}>
+                Piper (Offline, lokal) {engines?.piper?.pip_installed
+                  ? engines?.piper?.voice_files_present ? "✓" : "(Modell nötig)"
+                  : "(nicht installiert)"}
+              </option>
+            </select>
+          </span>
+        </label>
+
+        {tts.engine === "piper" && engines?.piper && !engines.piper.pip_installed && (
+          <div className="iron-man-settings-error" style={{ marginBottom: 14 }}>
+            Piper ist nicht installiert. Im Backend-venv ausführen:
+            <pre style={{ margin: "6px 0 0", fontSize: 11, color: "#00d4ff" }}>pip install piper-tts</pre>
+            {engines.piper.load_error && <div style={{ marginTop: 6, fontSize: 11, opacity: 0.8 }}>Letzter Fehler: {engines.piper.load_error}</div>}
+          </div>
+        )}
+
+        {tts.engine === "piper" && engines?.piper?.pip_installed && !engines.piper.voice_files_present && (
+          <div className="iron-man-settings-row" style={{ marginBottom: 14 }}>
+            <span className="iron-man-settings-label">Modell</span>
+            <span className="iron-man-settings-control">
+              <button
+                type="button"
+                className="iron-man-action-btn primary"
+                onClick={handleDownloadPiper}
+                disabled={downloading}
+              >
+                {downloading ? "Lade…" : "Thorsten-Modell laden (~60 MB)"}
+              </button>
+            </span>
+          </div>
+        )}
+
+        {downloadResult && (
+          <div className="iron-man-settings-hint" style={{ marginBottom: 14, color: downloadResult.includes("fehl") ? "#ff7a8e" : "#00ff88" }}>
+            {downloadResult}
+          </div>
+        )}
 
         <label className="iron-man-settings-row">
           <span className="iron-man-settings-label">Stimme</span>
