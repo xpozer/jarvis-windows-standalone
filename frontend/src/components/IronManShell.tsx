@@ -16,6 +16,7 @@ import { Modal } from "./Modal";
 import { useModalStack } from "../hooks/useModalStack";
 import { lookupPage } from "../data/pageRegistry";
 import { ConversationStream, type StreamMessage } from "./ConversationStream";
+import { useReplyTts } from "../hooks/useReplyTts";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -87,6 +88,7 @@ export function IronManShell({
   });
 
   const orbChannel = useOrbStateChannel();
+  const tts = useReplyTts(conversation);
 
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
@@ -139,6 +141,18 @@ export function IronManShell({
         Classic
       </button>
 
+      {tts.supported && (
+        <button
+          type="button"
+          className={`iron-man-tts-toggle ${tts.muted ? "muted" : "active"}`}
+          onClick={() => tts.toggle()}
+          title={tts.muted ? "Sprachausgabe aus — klicken zum Aktivieren" : "Sprachausgabe an — klicken zum Stummschalten"}
+          aria-pressed={!tts.muted}
+        >
+          {tts.muted ? "TTS OFF" : tts.speaking ? "TTS LIVE" : "TTS ON"}
+        </button>
+      )}
+
       <div className={`iron-man-mic-pill state-${recorder.state}`} title={recorder.errorMessage || "Rechte Strg halten zum Sprechen"}>
         <span className="iron-man-mic-dot" />
         <span className="iron-man-mic-label">
@@ -168,10 +182,12 @@ export function IronManShell({
                     ? "thinking"
                     : recorder.state === "error" || recorder.state === "permission-denied"
                       ? "error"
-                      : orbState
+                      : tts.speaking
+                        ? "speaking"
+                        : orbState
             }
             typingActivity={typingActivity}
-            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording}
+            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording || tts.speaking}
             eventSignal={orbSignal}
           />
         </div>
