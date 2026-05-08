@@ -102,4 +102,17 @@ async def api_voice_whisper(
     except Exception:
         pass
 
+    try:
+        from services import realtime_bus
+        realtime_bus.publish_sync(
+            "orb-state",
+            {
+                "state": "speaking",
+                "duration_ms": 1200,
+                "reason": "voice:transcript",
+            },
+        )
+    except Exception:
+        pass
+
     return result

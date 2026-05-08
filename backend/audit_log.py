@@ -65,6 +65,16 @@ def log_action(
     try:
         from services import realtime_bus  # local import to avoid cycle
         realtime_bus.publish_sync("audit", entry)
+        risk = (risk_level or "").lower()
+        if risk in ("high", "critical") or error:
+            realtime_bus.publish_sync(
+                "orb-state",
+                {
+                    "state": "error",
+                    "duration_ms": 2500,
+                    "reason": f"audit:{risk or 'error'}",
+                },
+            )
     except Exception:
         pass
     return entry

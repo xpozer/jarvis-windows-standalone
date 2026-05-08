@@ -59,6 +59,25 @@ async def ws_audit(websocket: WebSocket) -> None:
         realtime_bus.unsubscribe("audit", queue)
 
 
+@router.websocket("/ws/orb-state")
+async def ws_orb_state(websocket: WebSocket) -> None:
+    await websocket.accept()
+    queue = realtime_bus.subscribe("orb-state")
+    try:
+        # send a baseline so the client immediately knows the channel works
+        await websocket.send_json({"state": "idle", "duration_ms": 0, "reason": "init"})
+        while True:
+            try:
+                pulse = await asyncio.wait_for(queue.get(), timeout=1.0)
+            except asyncio.TimeoutError:
+                continue
+            await websocket.send_json(pulse)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        realtime_bus.unsubscribe("orb-state", queue)
+
+
 def _telemetry_frame() -> dict:
     try:
         m = system_metrics()

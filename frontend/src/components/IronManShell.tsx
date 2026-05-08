@@ -10,6 +10,7 @@ import {
 import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
 import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
+import { useOrbStateChannel } from "../hooks/useOrbStateChannel";
 import type { SlashCommand } from "../hooks/useSlashCommands";
 import "../styles/iron-man.css";
 
@@ -45,6 +46,8 @@ export function IronManShell({
       void bus.dispatch(result.text, "voice");
     },
   });
+
+  const orbChannel = useOrbStateChannel();
 
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
@@ -118,13 +121,15 @@ export function IronManShell({
         <div className="iron-man-orb-frame">
           <Orb
             state={
-              recorder.state === "recording"
-                ? "listening"
-                : recorder.state === "processing"
-                  ? "thinking"
-                  : recorder.state === "error" || recorder.state === "permission-denied"
-                    ? "error"
-                    : orbState
+              orbChannel.pulse
+                ? orbChannel.pulse
+                : recorder.state === "recording"
+                  ? "listening"
+                  : recorder.state === "processing"
+                    ? "thinking"
+                    : recorder.state === "error" || recorder.state === "permission-denied"
+                      ? "error"
+                      : orbState
             }
             typingActivity={typingActivity}
             heatmapActive={thinking || orbState === "speaking" || recorder.isRecording}
@@ -189,7 +194,13 @@ export function IronManShell({
             autoFocus
           />
           <div className="iron-man-input-meta">
-            <span>{lastCommand ? `Letzter: ${lastCommand.raw}` : `Strg+K fokussiert · ${history.history.length} Eintraege`}</span>
+            <span>
+              {orbChannel.pulse
+                ? `Pulse: ${orbChannel.pulse} (${orbChannel.reason || "—"})`
+                : lastCommand
+                  ? `Letzter: ${lastCommand.raw}`
+                  : `Strg+K fokussiert · ${history.history.length} Eintraege`}
+            </span>
             <span>F6 — Modal-Anzeige folgt</span>
           </div>
           <CommandPalette
