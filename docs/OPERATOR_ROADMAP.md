@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O3 Ambient Frontend** sein.
+Der naechste PR sollte **O4 Vector Search ueber Conversations** sein.
 
 Warum:
 
-- O1 und O2 legen Memory und sichere Tool-Ausfuehrung als Basis.
-- O3 bleibt bewusst Frontend-only und default OFF.
-- MIC OFF/MIC LIVE, Kill-Switch und Audit machen Ambient Mode sichtbar kontrollierbar.
-- Always-on Daemon, Wakeword-Engine und proaktive Trigger bleiben fuer O6/O9 getrennt.
+- O1 speichert Sessions bereits persistent.
+- O2 und O3 sind als sichere Operator-Basis vorhanden.
+- Vector Search macht die gespeicherten Gespraeche wirklich nutzbar.
+- O4 bleibt lokal-first und faellt ohne Embedding-Modell auf Keyword-Suche zurueck.
 
 Branch:
 
 ```text
-feat/operator-o3-ambient-frontend
+feat/operator-o4-memory-vector-search
 ```
 
 Nicht jetzt starten:

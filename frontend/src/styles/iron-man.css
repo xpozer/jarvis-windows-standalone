@@ -238,8 +238,20 @@
   background: rgba(40, 8, 14, 0.8);
 }
 
+.iron-man-mic-pill.state-ambient {
+  color: #00ff88;
+  border-color: rgba(0, 255, 136, 0.42);
+  background: rgba(0, 36, 24, 0.82);
+  box-shadow: 0 0 18px rgba(0, 255, 136, 0.18);
+}
+
 .iron-man-mic-pill.state-recording .iron-man-mic-dot {
   animation: iron-man-mic-pulse 0.9s ease-in-out infinite;
+}
+
+.iron-man-mic-pill.state-ambient .iron-man-mic-dot {
+  background: #00ff88;
+  animation: iron-man-mic-pulse 1.4s ease-in-out infinite;
 }
 
 .iron-man-mic-pill.state-processing {
@@ -482,6 +494,28 @@
   border-color: rgba(0, 212, 255, 0.4);
 }
 
+.iron-man-ambient-kill {
+  position: fixed;
+  top: 12px;
+  left: calc(50% + 92px);
+  z-index: 11;
+  background: rgba(38, 8, 14, 0.82);
+  color: #ff7a8e;
+  border: 1px solid rgba(255, 59, 92, 0.45);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.iron-man-ambient-kill:hover {
+  background: rgba(255, 59, 92, 0.15);
+}
+
 /* ========== F7 Settings Modal ========== */
 .iron-man-settings {
   display: flex;
@@ -609,6 +643,11 @@
 .iron-man-action-btn.primary {
   border-color: rgba(0, 212, 255, 0.5);
   color: #00d4ff;
+}
+
+.iron-man-action-btn.danger {
+  border-color: rgba(255, 59, 92, 0.5);
+  color: #ff7a8e;
 }
 
 .iron-man-action-btn.primary:hover {

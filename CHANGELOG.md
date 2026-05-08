@@ -15,12 +15,16 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O2 Tool Engine MVP: provider-neutrale Read-only Tool-Engine mit Envelope-Schema.
 - O2 Tools: `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check` laufen ueber `/tools/run`.
 - O2 Audit: Tool-Engine schreibt Start-, Success- und Error-Eintraege in den Audit-Stream.
+- O3 Ambient Frontend: Ambient Listening ist als sichtbarer, default-off Frontend-Modus eingebunden.
+- O3 Settings: Ambient Toggle mit MIC-LIVE-Anzeige und Kill-Switch im Iron-Man-Settings-Modal.
+- O3 Audit: Ambient Start/Stop schreibt UI-Audit-Eintraege ueber `/audit/log`.
 
 ### Changed
 
 - Chat schreibt neue Turns zusaetzlich in die persistente Runtime-Datenbank.
 - Frontend laedt, oeffnet und loescht Sessions ueber `/memory/...`.
 - `/tools/registry` zeigt zusaetzlich das O2 ToolCall Envelope und die neuen Engine-Tools.
+- Der Orb wechselt bei aktivem Ambient-Stub sichtbar in `listening`, ohne bereits eine Always-on-Wakeword-Engine zu starten.
 
 ## [B6.6.43] - 2026-05-08
 
