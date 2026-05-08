@@ -45,6 +45,7 @@ from routes.metrics import router as metrics_router
 from routes.realtime import router as realtime_router, telemetry_loop
 from routes.calendar import router as calendar_router
 from routes.day_start import router as day_start_router
+from routes.memory import router as memory_router
 from routes.usejarvis import router as usejarvis_router
 from routes.updates import router as updates_router
 from routes.lifeos import router as lifeos_router
@@ -154,6 +155,7 @@ app.include_router(metrics_router)
 app.include_router(realtime_router)
 app.include_router(calendar_router)
 app.include_router(day_start_router)
+app.include_router(memory_router)
 app.include_router(usejarvis_router)
 app.include_router(updates_router)
 app.include_router(lifeos_router)

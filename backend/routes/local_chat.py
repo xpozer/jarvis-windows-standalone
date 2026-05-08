@@ -16,6 +16,7 @@ from config import CHAT_SESSIONS_FILE, DEFAULT_MODEL, JARVIS_PROVIDER, OLLAMA_BA
 from services import _runtime as core
 from services import usejarvis_runtime
 from services.llm_client import call_llm
+from services.runtime import conversations
 from utils import log, read_json, write_json
 
 router = APIRouter(prefix="/api", tags=["local-chat"])
@@ -119,6 +120,15 @@ def _append_session_turn(
         })
         sessions.sort(key=lambda item: str(item.get("updated_at") or ""), reverse=True)
         _save_sessions(sessions[:80])
+        conversations.append_turn(
+            str(session["id"]),
+            user_text,
+            answer,
+            agent=agent_id,
+            model=model,
+            provider=provider,
+            meta=meta,
+        )
         return str(session["id"])
 
 
@@ -130,6 +140,13 @@ def _normalize_history(history: list[ChatMessage]) -> list[dict[str, str]]:
         if content:
             out.append({"role": role, "content": content})
     return out
+
+
+def _request_history(req: ChatRequest) -> list[dict[str, str]]:
+    normalized = _normalize_history(req.history)
+    if normalized:
+        return normalized
+    return conversations.recent_history(req.session_id, limit=10)
 
 
 def _memory_system_block(user_text: str) -> list[dict[str, str]]:
@@ -174,7 +191,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
     memory_messages = _memory_system_block(user_text)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
-        history=_normalize_history(req.history),
+        history=_request_history(req),
         memory_facts=[],
         agent=agent_id,
     )
@@ -250,7 +267,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
     memory_messages = _memory_system_block(user_text)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
-        history=_normalize_history(req.history),
+        history=_request_history(req),
         memory_facts=[],
         agent=agent_id,
     )

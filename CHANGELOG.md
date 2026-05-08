@@ -11,6 +11,12 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Operator Roadmap unter `docs/OPERATOR_ROADMAP.md` ergaenzt.
 - Die naechste Entwicklungsphase ist in drei Linien gegliedert: Persistent Memory, Tool Execution und Ambient Mode.
 - Konkrete PR-Reihenfolge O1-O9 definiert; empfohlener Einstieg ist O1 Session Memory MVP.
+- O1 Session Memory MVP: neue SQLite-Conversation-Schicht und Memory-API fuer Sessions.
+
+### Changed
+
+- Chat schreibt neue Turns zusaetzlich in die persistente Runtime-Datenbank.
+- Frontend laedt, oeffnet und loescht Sessions ueber `/memory/...`.
 
 ## [B6.6.43] - 2026-05-08
 

@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from config import DATA_DIR
+
+DB_PATH = DATA_DIR / "jarvis_runtime.db"
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def connect() -> sqlite3.Connection:
+    DATA_DIR.mkdir(exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def init_conversations() -> None:
+    with connect() as db:
+        db.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS chat_sessions (
+              id TEXT PRIMARY KEY,
+              title TEXT NOT NULL,
+              agent TEXT,
+              model TEXT,
+              provider TEXT,
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS chat_messages (
+              id TEXT PRIMARY KEY,
+              session_id TEXT NOT NULL,
+              role TEXT NOT NULL,
+              text TEXT NOT NULL,
+              meta_json TEXT NOT NULL DEFAULT '{}',
+              created_at TEXT NOT NULL,
+              FOREIGN KEY(session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE
+            );
+            """
+        )
+
+
+def safe_title(text: str) -> str:
+    clean = " ".join(text.strip().split())
+    return (clean or "Neuer Chat")[:80]
+
+
+def ensure_session(
+    session_id: str | None,
+    title_seed: str,
+    *,
+    agent: str | None = None,
+    model: str | None = None,
+    provider: str | None = None,
+) -> str:
+    init_conversations()
+    ts = now_iso()
+    with connect() as db:
+        if session_id:
+            found = db.execute(
+                "SELECT id FROM chat_sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+            if found:
+                return str(found["id"])
+        new_id = session_id or f"chat_{uuid.uuid4().hex}"
+        db.execute(
+            """
+            INSERT INTO chat_sessions (id, title, agent, model, provider, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (new_id, safe_title(title_seed), agent, model, provider, ts, ts),
+        )
+        return new_id
+
+
+def append_message(
+    session_id: str, role: str, text: str, meta: dict[str, Any] | None = None
+) -> None:
+    init_conversations()
+    ts = now_iso()
+    with connect() as db:
+        db.execute(
+            """
+            INSERT INTO chat_messages (id, session_id, role, text, meta_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                f"msg_{uuid.uuid4().hex}",
+                session_id,
+                role,
+                text,
+                json.dumps(meta or {}, ensure_ascii=False),
+                ts,
+            ),
+        )
+        db.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (ts, session_id))
+
+
+def append_turn(
+    session_id: str | None,
+    user_text: str,
+    answer: str,
+    *,
+    agent: str,
+    model: str,
+    provider: str,
+    meta: dict[str, Any],
+) -> str:
+    sid = ensure_session(session_id, user_text, agent=agent, model=model, provider=provider)
+    append_message(sid, "operator", user_text)
+    append_message(sid, "jarvis", answer, meta)
+    with connect() as db:
+        db.execute(
+            "UPDATE chat_sessions SET agent = ?, model = ?, provider = ?, updated_at = ? WHERE id = ?",
+            (agent, model, provider, now_iso(), sid),
+        )
+    return sid
+
+
+def _message_from_row(row: sqlite3.Row) -> dict[str, Any]:
+    try:
+        meta = json.loads(row["meta_json"] or "{}")
+    except Exception:
+        meta = {}
+    item = {
+        "role": row["role"],
+        "time": row["created_at"],
+        "text": row["text"],
+    }
+    if meta:
+        item["meta"] = meta
+    return item
+
+
+def list_sessions(limit: int = 80) -> list[dict[str, Any]]:
+    init_conversations()
+    with connect() as db:
+        rows = db.execute(
+            """
+            SELECT s.*,
+                   COUNT(m.id) AS message_count,
+                   (
+                     SELECT text FROM chat_messages
+                     WHERE session_id = s.id
+                     ORDER BY created_at DESC
+                     LIMIT 1
+                   ) AS last_message
+            FROM chat_sessions s
+            LEFT JOIN chat_messages m ON m.session_id = s.id
+            GROUP BY s.id
+            ORDER BY s.updated_at DESC
+            LIMIT ?
+            """,
+            (max(1, min(limit, 200)),),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_session(session_id: str) -> dict[str, Any] | None:
+    init_conversations()
+    with connect() as db:
+        session = db.execute("SELECT * FROM chat_sessions WHERE id = ?", (session_id,)).fetchone()
+        if not session:
+            return None
+        messages = db.execute(
+            "SELECT * FROM chat_messages WHERE session_id = ? ORDER BY created_at ASC",
+            (session_id,),
+        ).fetchall()
+    data = dict(session)
+    data["messages"] = [_message_from_row(row) for row in messages]
+    data["message_count"] = len(messages)
+    return data
+
+
+def recent_history(session_id: str | None, limit: int = 10) -> list[dict[str, str]]:
+    if not session_id:
+        return []
+    init_conversations()
+    with connect() as db:
+        rows = db.execute(
+            """
+            SELECT role, text FROM chat_messages
+            WHERE session_id = ?
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (session_id, max(1, min(limit, 30))),
+        ).fetchall()
+    out = []
+    for row in reversed(rows):
+        role = "assistant" if row["role"] == "jarvis" else "user"
+        out.append({"role": role, "content": row["text"]})
+    return out
+
+
+def delete_session(session_id: str) -> bool:
+    init_conversations()
+    with connect() as db:
+        result = db.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,))
+        return result.rowcount > 0

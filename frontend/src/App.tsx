@@ -495,7 +495,7 @@ export function App() {
 
   async function loadSessions() {
     try {
-      const response = await fetch("/api/chat/sessions", { cache: "no-store" });
+      const response = await fetch("/memory/sessions", { cache: "no-store" });
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json().catch(() => ({}));
       setSessions(Array.isArray(data.sessions) ? data.sessions : []);
@@ -507,7 +507,7 @@ export function App() {
   async function loadSession(sessionId: string) {
     setSessionLoading(true);
     try {
-      const response = await fetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, { cache: "no-store" });
+      const response = await fetch(`/memory/session/${encodeURIComponent(sessionId)}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({})) as ChatSessionDetail;
       if (!response.ok) throw new Error(typeof (data as any).detail === "string" ? (data as any).detail : `HTTP ${response.status}`);
       const loaded = Array.isArray(data.messages) ? data.messages : [];
@@ -532,7 +532,7 @@ export function App() {
 
   async function deleteSession(sessionId: string) {
     try {
-      const response = await fetch(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
+      const response = await fetch(`/memory/session/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
       if (!response.ok) throw new Error(String(response.status));
       if (activeSessionId === sessionId) {
         setActiveSessionId(null);
