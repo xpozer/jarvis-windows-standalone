@@ -7,17 +7,32 @@ from datetime import datetime, timezone
 from typing import Any
 
 
+def _get_process_name(pid: int, kernel32: Any) -> str:
+    try:
+        PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+        h_process = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not h_process:
+            return ""
+        path_buf = ctypes.create_unicode_buffer(1024)
+        size = ctypes.wintypes.DWORD(1024)
+        if kernel32.QueryFullProcessImageNameW(h_process, 0, path_buf, ctypes.byref(size)):
+            name = os.path.basename(path_buf.value)
+        else:
+            name = ""
+        kernel32.CloseHandle(h_process)
+        return name
+    except Exception:
+        return ""
+
+
 def list_windows(limit: int = 50) -> list[dict[str, Any]]:
-    """Listet sichtbare Fenster mit Titel, PID und Prozessname (read-only)."""
     try:
         user32 = ctypes.windll.user32
-        psapi = ctypes.windll.psapi
         kernel32 = ctypes.windll.kernel32
     except AttributeError:
         return []
 
     results: list[dict[str, Any]] = []
-
     EnumWindowsProc = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
 
     def _callback(hwnd: int, lparam: int) -> bool:
@@ -38,24 +53,11 @@ def list_windows(limit: int = 50) -> list[dict[str, Any]]:
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         pid_val = pid.value
 
-        process_name = ""
-        try:
-            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-            h_process = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid_val)
-            if h_process:
-                path_buf = ctypes.create_unicode_buffer(1024)
-                size = ctypes.wintypes.DWORD(1024)
-                if kernel32.QueryFullProcessImageNameW(h_process, 0, path_buf, ctypes.byref(size)):
-                    process_name = os.path.basename(path_buf.value)
-                kernel32.CloseHandle(h_process)
-        except Exception:
-            pass
-
         results.append({
             "hwnd": hwnd,
             "title": title,
             "pid": pid_val,
-            "process": process_name,
+            "process": _get_process_name(pid_val, kernel32),
         })
         return True
 
@@ -68,7 +70,6 @@ def list_windows(limit: int = 50) -> list[dict[str, Any]]:
 
 
 def active_window() -> dict[str, Any]:
-    """Gibt das aktuell aktive Vordergrund-Fenster zurück (read-only)."""
     try:
         user32 = ctypes.windll.user32
         kernel32 = ctypes.windll.kernel32
@@ -89,35 +90,21 @@ def active_window() -> dict[str, Any]:
         user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
         pid_val = pid.value
 
-        process_name = ""
-        try:
-            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-            h_process = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid_val)
-            if h_process:
-                path_buf = ctypes.create_unicode_buffer(1024)
-                size = ctypes.wintypes.DWORD(1024)
-                if kernel32.QueryFullProcessImageNameW(h_process, 0, path_buf, ctypes.byref(size)):
-                    process_name = os.path.basename(path_buf.value)
-                kernel32.CloseHandle(h_process)
-        except Exception:
-            pass
-
         return {
             "hwnd": hwnd,
             "title": title,
             "pid": pid_val,
-            "process": process_name,
+            "process": _get_process_name(pid_val, kernel32),
         }
     except Exception:
         return {}
 
 
 def screenshot_meta() -> dict[str, Any]:
-    """Liefert Bildschirmgröße und Zeitstempel. Kein Screenshot-Inhalt."""
+    SM_CXSCREEN = 0
+    SM_CYSCREEN = 1
     try:
         user32 = ctypes.windll.user32
-        SM_CXSCREEN = 0
-        SM_CYSCREEN = 1
         width = user32.GetSystemMetrics(SM_CXSCREEN)
         height = user32.GetSystemMetrics(SM_CYSCREEN)
     except AttributeError:
