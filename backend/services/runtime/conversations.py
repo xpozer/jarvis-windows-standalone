@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -134,6 +135,7 @@ def _message_from_row(row: sqlite3.Row) -> dict[str, Any]:
     except Exception:
         meta = {}
     item = {
+        "id": row["id"],
         "role": row["role"],
         "time": row["created_at"],
         "text": row["text"],
@@ -167,6 +169,32 @@ def list_sessions(limit: int = 80) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def list_sessions_with_messages(
+    limit: int = 20, messages_per_session: int = 12
+) -> list[dict[str, Any]]:
+    sessions = list_sessions(limit=limit)
+    out = []
+    for session in sessions:
+        detail = get_session(str(session["id"]))
+        if not detail:
+            continue
+        messages = detail.get("messages", [])
+        detail["messages"] = messages[-max(1, min(messages_per_session, 50)) :]
+        out.append(detail)
+    return out
+
+
+def memory_stats() -> dict[str, int]:
+    init_conversations()
+    with connect() as db:
+        sessions = db.execute("SELECT COUNT(*) AS count FROM chat_sessions").fetchone()
+        messages = db.execute("SELECT COUNT(*) AS count FROM chat_messages").fetchone()
+    return {
+        "total_sessions": int(sessions["count"] if sessions else 0),
+        "total_messages": int(messages["count"] if messages else 0),
+    }
+
+
 def get_session(session_id: str) -> dict[str, Any] | None:
     init_conversations()
     with connect() as db:
@@ -181,6 +209,84 @@ def get_session(session_id: str) -> dict[str, Any] | None:
     data["messages"] = [_message_from_row(row) for row in messages]
     data["message_count"] = len(messages)
     return data
+
+
+def rename_session(session_id: str, title: str) -> dict[str, Any] | None:
+    clean_title = safe_title(title)
+    init_conversations()
+    with connect() as db:
+        result = db.execute(
+            "UPDATE chat_sessions SET title = ?, updated_at = ? WHERE id = ?",
+            (clean_title, now_iso(), session_id),
+        )
+        if result.rowcount <= 0:
+            return None
+    return get_session(session_id)
+
+
+def _tokens(query: str) -> list[str]:
+    return [token.casefold() for token in re.findall(r"[\wäöüÄÖÜß]{2,}", query)]
+
+
+def _snippet(text: str, tokens: list[str], width: int = 220) -> str:
+    clean = " ".join(text.split())
+    lowered = clean.casefold()
+    first = min((lowered.find(token) for token in tokens if token in lowered), default=0)
+    start = max(0, first - 70)
+    end = min(len(clean), start + width)
+    prefix = "..." if start > 0 else ""
+    suffix = "..." if end < len(clean) else ""
+    return f"{prefix}{clean[start:end]}{suffix}"
+
+
+def search_messages(query: str, limit: int = 6) -> list[dict[str, Any]]:
+    init_conversations()
+    terms = _tokens(query)
+    if not terms:
+        return []
+    with connect() as db:
+        rows = db.execute(
+            """
+            SELECT m.id,
+                   m.session_id,
+                   m.role,
+                   m.text,
+                   m.created_at,
+                   s.title,
+                   s.agent,
+                   s.model,
+                   s.provider
+            FROM chat_messages m
+            JOIN chat_sessions s ON s.id = m.session_id
+            ORDER BY m.created_at DESC
+            LIMIT 500
+            """
+        ).fetchall()
+    scored = []
+    for row in rows:
+        text = str(row["text"] or "")
+        haystack = text.casefold()
+        score = sum(2 if token in haystack else 0 for token in terms)
+        score += sum(haystack.count(token) for token in terms)
+        if score <= 0:
+            continue
+        scored.append(
+            {
+                "source": "conversation",
+                "message_id": row["id"],
+                "session_id": row["session_id"],
+                "session_title": row["title"],
+                "role": row["role"],
+                "time": row["created_at"],
+                "snippet": _snippet(text, terms),
+                "score": score,
+                "agent": row["agent"],
+                "model": row["model"],
+                "provider": row["provider"],
+            }
+        )
+    scored.sort(key=lambda item: (item["score"], item["time"]), reverse=True)
+    return scored[: max(1, min(limit, 20))]
 
 
 def recent_history(session_id: str | None, limit: int = 10) -> list[dict[str, str]]:
@@ -209,3 +315,19 @@ def delete_session(session_id: str) -> bool:
     with connect() as db:
         result = db.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,))
         return result.rowcount > 0
+
+
+def delete_message(message_id: str) -> dict[str, str] | None:
+    init_conversations()
+    with connect() as db:
+        row = db.execute(
+            "SELECT session_id FROM chat_messages WHERE id = ?", (message_id,)
+        ).fetchone()
+        if not row:
+            return None
+        session_id = str(row["session_id"])
+        result = db.execute("DELETE FROM chat_messages WHERE id = ?", (message_id,))
+        if result.rowcount <= 0:
+            return None
+        db.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (now_iso(), session_id))
+    return {"message_id": message_id, "session_id": session_id}

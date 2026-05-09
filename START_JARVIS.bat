@@ -14,6 +14,16 @@ if /I "%~1"=="-SkipUpdate" (
   shift
   goto parse_args
 )
+if /I "%~1"=="--tray" (
+  set "JARVIS_EXTRA_ARGS=%JARVIS_EXTRA_ARGS% -Tray"
+  shift
+  goto parse_args
+)
+if /I "%~1"=="-Tray" (
+  set "JARVIS_EXTRA_ARGS=%JARVIS_EXTRA_ARGS% -Tray"
+  shift
+  goto parse_args
+)
 shift
 goto parse_args
 :run

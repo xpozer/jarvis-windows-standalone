@@ -10,6 +10,7 @@ import {
 import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
 import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
+import { useWakeWord } from "../hooks/useWakeWord";
 import { useOrbStateChannel } from "../hooks/useOrbStateChannel";
 import { SLASH_COMMANDS, type SlashCommand } from "../hooks/useSlashCommands";
 import { Modal } from "./Modal";
@@ -46,6 +47,8 @@ export function IronManShell({
 
   const orbChannel = useOrbStateChannel();
   const tts = useReplyTts(conversation);
+  const ambient = useWakeWord();
+  const ambientAuditReady = useRef(false);
 
   function openSlashTarget(cmd: SlashCommand) {
     // Special case: /settings opens the in-shell SettingsModal
@@ -53,7 +56,7 @@ export function IronManShell({
       modals.open({
         id: "settings",
         title: "Einstellungen",
-        body: <SettingsModalBody tts={tts} />,
+        body: <SettingsModalBody tts={tts} wakeWord={ambient} />,
       });
       return;
     }
@@ -99,6 +102,25 @@ export function IronManShell({
       void bus.dispatch(result.text, "voice");
     },
   });
+
+  useEffect(() => {
+    if (!ambientAuditReady.current) {
+      ambientAuditReady.current = true;
+      return;
+    }
+    void fetch("/audit/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: ambient.enabled ? "ambient_listening_enabled" : "ambient_listening_disabled",
+        agent: "ui",
+        tool: "ambient-toggle",
+        risk_level: "low",
+        result: ambient.enabled ? "MIC LIVE sichtbar aktiviert" : "Ambient Listening abgeschaltet",
+        ui_page: "iron-man-shell",
+      }),
+    }).catch(() => {});
+  }, [ambient.enabled]);
 
   const [paletteIndex, setPaletteIndex] = useState(0);
   const matches = useCommandPaletteMatches(input);
@@ -163,7 +185,15 @@ export function IronManShell({
         </button>
       )}
 
-      <div className={`iron-man-mic-pill state-${recorder.state}`} title={recorder.errorMessage || "Rechte Strg halten zum Sprechen"}>
+      <div
+        className={`iron-man-mic-pill state-${ambient.enabled && recorder.state === "idle" ? "ambient" : recorder.state}`}
+        title={
+          recorder.errorMessage ||
+          (ambient.enabled
+            ? "Ambient Listening abschalten: Settings oeffnen oder Kill-Switch nutzen"
+            : "Rechte Strg halten zum Sprechen")
+        }
+      >
         <span className="iron-man-mic-dot" />
         <span className="iron-man-mic-label">
           {recorder.state === "recording" && "MIC LIVE"}
@@ -171,9 +201,21 @@ export function IronManShell({
           {recorder.state === "permission-pending" && "MIC..."}
           {recorder.state === "permission-denied" && "MIC BLOCKED"}
           {recorder.state === "error" && "MIC FEHLER"}
-          {recorder.state === "idle" && (recorder.supported ? "MIC OFF" : "MIC N/A")}
+          {recorder.state === "idle" && ambient.status === "armed" && "MIC LIVE"}
+          {recorder.state === "idle" && ambient.status !== "armed" && (recorder.supported ? "MIC OFF" : "MIC N/A")}
         </span>
       </div>
+
+      {ambient.enabled && (
+        <button
+          type="button"
+          className="iron-man-ambient-kill"
+          onClick={() => ambient.setEnabled(false)}
+          title="Ambient Listening abschalten"
+        >
+          Kill-Switch
+        </button>
+      )}
 
       <CornerTopLeft />
       <CornerTopRight />
@@ -192,12 +234,14 @@ export function IronManShell({
                     ? "thinking"
                     : recorder.state === "error" || recorder.state === "permission-denied"
                       ? "error"
-                      : tts.speaking
-                        ? "speaking"
-                        : orbState
+                      : ambient.status === "armed"
+                        ? "listening"
+                        : tts.speaking
+                          ? "speaking"
+                          : orbState
             }
             typingActivity={typingActivity}
-            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording || tts.speaking}
+            heatmapActive={thinking || orbState === "speaking" || recorder.isRecording || tts.speaking || ambient.enabled}
             eventSignal={orbSignal}
           />
         </div>
