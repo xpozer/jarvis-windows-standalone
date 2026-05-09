@@ -79,6 +79,9 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | O9 Proaktive Trigger | erledigt | Whitelisted Trigger mit Quiet Hours, Rate Limit, Audit und UI-Testflaeche unter Aufgaben & Automationen |
 | W1 Workspace Wiring | erledigt | Iron-Man-Chat sendet `workspace_id`; Chat-Meta, Sessions und Memory-Fakten bleiben workspace-scoped |
 | W11 Context Assembly | erledigt | Strukturierter Kontextblock filtert Workspace, Memory-Fakten und Conversation-Treffer passend zum aktiven Workspace |
+| W1 Workspace Layer | erledigt | PR #86: Workspaces, DB-Migration, workspace_id in Chat/Memory |
+| W11 Context Assembly Engine | erledigt | PR #87: Context Bundle vor Antworten und Tool-Plaenen |
+| W2 Runbook Runner | erledigt | Runbooks speichern, laden, ausführen, retry/skip/abort, Report-Export |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
