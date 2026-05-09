@@ -1,5 +1,12 @@
 # JARVIS Operator Roadmap
 
+Pflicht fuer Coding-KIs:
+
+```text
+Lies zuerst docs/AI_OPERATOR_BRIEFING.md.
+Diese Datei erklaert Zielbild, Benchmark-Impulse, Sicherheitsgrenzen und die richtige Implementierungsreihenfolge.
+```
+
 Diese Roadmap ist der naechste verbindliche Arbeitsplan nach der Iron-Man-Frontend-Serie. JARVIS sieht jetzt nach Operator-Console aus und kann per Voice antworten. Die naechste Stufe ist nicht mehr Oberflaeche, sondern echte Operator-Faehigkeit:
 
 1. erinnern

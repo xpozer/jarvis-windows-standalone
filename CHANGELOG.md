@@ -37,6 +37,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O9 Proaktive Trigger: `/proactive/triggers` und `/proactive/trigger` fuer whitelisted HUD-Hinweise mit Quiet Hours und Rate Limit.
 - O9 UI: Aufgaben & Automationen zeigt proaktive Trigger, letzte Hinweise und sichere Test-Ausloesung.
 - Operator Benchmark Roadmap: Upgrade-Linie W1-W8 aus Vergleich mit lokalen AI-Assistant-/Operator-Projekten ergaenzt.
+- AI Operator Briefing: neue Pflichtdatei fuer Coding-KIs mit Zielbild, Regeln, Benchmark-Impulsen und W1-W8 Umsetzungslinie.
 
 ### Changed
 
