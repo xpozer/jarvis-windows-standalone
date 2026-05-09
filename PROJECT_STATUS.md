@@ -65,6 +65,15 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
 | Operator Roadmap | vorbereitet | `docs/OPERATOR_ROADMAP.md` definiert O1-O9 fuer Memory, Tool Execution und Ambient Mode |
+| O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
+| O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
+| O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
+| O4 Memory Search | erledigt | `/memory/search?q=` findet relevante Conversation-Messages lokal; Chat injiziert Treffer als frueheren Gespraechskontext |
+| O5 Approval Write Tools | erledigt | Moderne HIGH-Tools erzeugen Pending Actions; Confirm fuehrt `filesystem.write_text`, `email.create_draft` und `calendar.create_draft` kontrolliert aus |
+| O6 Tray Daemon | erledigt | Optionaler Tray/Headless-Daemon mit `/tray/status`, Pause, Mic-Off, Open-JARVIS und Launcher-Schalter `--tray` |
+| O7 Memory Editor | erledigt | Speicherbanken zeigt gespeicherte Sessions, Nachrichten, Suche, Umbenennen und gezieltes Vergessen einzelner Nachrichten |
+| O8 Multi-Step Plans | erledigt | `/plans/run` fuehrt Tool-Schritte mit Status aus; Chat zeigt `plan_step` Events live in der Antwortkarte |
+| O9 Proaktive Trigger | erledigt | Whitelisted Trigger mit Quiet Hours, Rate Limit, Audit und UI-Testflaeche unter Aufgaben & Automationen |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -75,6 +84,15 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 - Operator Roadmap als naechste Entwicklungsphase dokumentiert.
 - O1 Session Memory MVP als naechster sinnvoller Einstieg festgelegt.
 - Reihenfolge fixiert: Memory zuerst, dann Tool-Safety, dann Ambient Mode.
+- O1 Session Memory MVP umgesetzt: SQLite-Store, Memory-API, History-Injektion und Frontend-Session-Anbindung.
+- O2 Tool Engine MVP umgesetzt: ToolCall Envelope, Read-only Engine-Tools, `/tools/run`-Anbindung und Audit-Eintraege.
+- O3 Ambient Frontend umgesetzt: sichtbarer MIC-LIVE-Modus, Settings-Toggle, Kill-Switch, Orb-Listening-State und Audit-Logging.
+- O4 Memory Search umgesetzt: lokale Conversation-Suche, `/memory/search` Endpoint und Retrieval-Kontext im Chat-Prompt.
+- O5 Approval Write Tools umgesetzt: Pending Actions fuer moderne Write-Tools, Confirm-Ausfuehrung, Reject ohne Nebenwirkung.
+- O6 Tray Daemon umgesetzt: `/tray/status`, Pause, Mic-Off, Headless-Fallback und optionaler Launcher-Start per `--tray`.
+- O7 Memory Editor umgesetzt: `/memory/editor`, Session-Rename, Message-Delete und Speicherbanken-UI.
+- O8 Multi-Step Plans umgesetzt: sequenzielle Plan-Engine, Approval-Block, Fehlerstopp, Max-Step-Limit und Chat-HUD-Schritte.
+- O9 Proaktive Trigger umgesetzt: Trigger-Registry, manuelle Ausloesung, Quiet Hours, Rate Limit, Audit und UI-Kontrolle.
 
 ### B6.6.43
 
@@ -232,7 +250,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: O1 Session Memory MVP aus `docs/OPERATOR_ROADMAP.md`.
+Naechster sinnvoller Produktschritt: Operator-Stack O1-O9 reviewen und die gestapelten PRs nacheinander mergen.
 
 ## Pflege Ablauf
 

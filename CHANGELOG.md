@@ -11,6 +11,39 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Operator Roadmap unter `docs/OPERATOR_ROADMAP.md` ergaenzt.
 - Die naechste Entwicklungsphase ist in drei Linien gegliedert: Persistent Memory, Tool Execution und Ambient Mode.
 - Konkrete PR-Reihenfolge O1-O9 definiert; empfohlener Einstieg ist O1 Session Memory MVP.
+- O1 Session Memory MVP: neue SQLite-Conversation-Schicht und Memory-API fuer Sessions.
+- O2 Tool Engine MVP: provider-neutrale Read-only Tool-Engine mit Envelope-Schema.
+- O2 Tools: `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check` laufen ueber `/tools/run`.
+- O2 Audit: Tool-Engine schreibt Start-, Success- und Error-Eintraege in den Audit-Stream.
+- O3 Ambient Frontend: Ambient Listening ist als sichtbarer, default-off Frontend-Modus eingebunden.
+- O3 Settings: Ambient Toggle mit MIC-LIVE-Anzeige und Kill-Switch im Iron-Man-Settings-Modal.
+- O3 Audit: Ambient Start/Stop schreibt UI-Audit-Eintraege ueber `/audit/log`.
+- O4 Memory Search: `GET /memory/search?q=` durchsucht persistierte Conversation-Messages lokal.
+- O4 Prompt Context: Chat injiziert maximal fuenf relevante fruehere Gespraeche als Memory-Kontext.
+- O5 Approval Write Tools: `filesystem.write_text`, `email.create_draft` und `calendar.create_draft` erzeugen Pending Actions.
+- O5 Confirmation Flow: `/actions/confirm` fuehrt freigegebene Runtime-Aktionen aus, `/actions/cancel` verwirft sie ohne Nebenwirkung.
+- O6 Tray Daemon: optionaler Tray/Headless-Daemon mit `/tray/status`, Pause, Mic-Off und Open-JARVIS Steuerung.
+- O6 Launcher: `START_JARVIS.bat --tray` startet den Tray-Daemon versteckt neben Backend und Frontend.
+- O7 Memory Editor: `/memory/editor` liefert gespeicherte Sessions mit Nachrichten, Summen und Editor-Daten.
+- O7 Memory Kontrolle: Sessions koennen umbenannt und einzelne Nachrichten gezielt vergessen werden.
+- O7 UI: Speicherbanken zeigt eine echte Memory-Editor-Flaeche statt generischer Endpoint-Karten.
+- O8 Multi-Step Plans: `/plans/run` fuehrt Tool-Plans sequenziell aus und stoppt bei Fehlern oder Freigabe-Gates.
+- O8 Live-HUD: Chat-Stream sendet `plan_step` Events, die in der Antwortkarte als sichtbarer Planfortschritt erscheinen.
+- O9 Proaktive Trigger: `/proactive/triggers` und `/proactive/trigger` fuer whitelisted HUD-Hinweise mit Quiet Hours und Rate Limit.
+- O9 UI: Aufgaben & Automationen zeigt proaktive Trigger, letzte Hinweise und sichere Test-Ausloesung.
+
+### Changed
+
+- Chat schreibt neue Turns zusaetzlich in die persistente Runtime-Datenbank.
+- Frontend laedt, oeffnet und loescht Sessions ueber `/memory/...`.
+- `/tools/registry` zeigt zusaetzlich das O2 ToolCall Envelope und die neuen Engine-Tools.
+- Der Orb wechselt bei aktivem Ambient-Stub sichtbar in `listening`, ohne bereits eine Always-on-Wakeword-Engine zu starten.
+- Memory Retrieval laeuft zunaechst im lokalen Keyword-Modus und bleibt damit ohne neue Runtime-Abhaengigkeit nutzbar.
+- Moderne Write-Tools laufen nie direkt aus `/tools/run`, sondern erst nach expliziter Freigabe.
+- Tray bleibt privacy-schonend default-off: kein Always-on-Audio, kein Roh-Audio, Mic-Off als Standardzustand.
+- Memory bleibt inspizierbar: neue Editor-Aktionen veraendern nur lokale Conversation-Daten.
+- Plan-Ausfuehrung bleibt begrenzt: maximal acht Schritte, High-Risk-Tools blockieren bis zur Freigabe.
+- Proaktive Hinweise sind default-kontrolliert: nur erlaubte Trigger, keine automatische Aktion, jeder Hinweis landet im Audit.
 
 ## [B6.6.43] - 2026-05-08
 

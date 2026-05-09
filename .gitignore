@@ -34,12 +34,15 @@ logs/
 
 # Projekt spezifisch
 audit/
+data/
 knowledge_index/
 local_data/
 backend/data/
 runtime_data/
 !frontend/src/data/
 runtime/
+!backend/services/runtime/
+!backend/services/runtime/*.py
 cache/
 
 # Lokale Konfiguration und Secrets

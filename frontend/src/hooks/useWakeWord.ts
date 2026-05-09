@@ -1,18 +1,18 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 /** Kept for backward-compat with TopBar.tsx; new code uses WakeWordView.status instead. */
 export type WakeWordStatus = "inactive" | "listening" | "detected" | "unsupported";
 
 export interface WakeWordView {
-  /** future: real hotword engine like Picovoice Porcupine */
+  /** O3 Frontend-Ambient-Stub; echte Engine folgt spaeter in O6. */
   enabled: boolean;
   setEnabled: (next: boolean) => void;
   suggestedHotword: string;
-  status: "disabled" | "engine-not-loaded" | "armed";
+  status: "disabled" | "armed";
   hint: string;
 }
 
-const STORAGE_KEY = "jarvis.wakeWordEnabled";
+const STORAGE_KEY = "jarvis.ambientListening";
 
 function loadEnabled(): boolean {
   if (typeof window === "undefined") return false;
@@ -26,25 +26,22 @@ function loadEnabled(): boolean {
 export function useWakeWord(): WakeWordView {
   const [enabled, setEnabledState] = useState<boolean>(loadEnabled);
 
-  const setEnabled = (next: boolean) => {
+  const setEnabled = useCallback((next: boolean) => {
     setEnabledState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
     } catch {
       // ignore quota errors
     }
-  };
+  }, []);
 
-  // F5b ships the toggle and persistence only. The actual hotword engine
-  // (e.g. Picovoice Porcupine running in a Web Worker) is intentionally
-  // out of scope until a privacy-friendly licence path is decided.
   return {
     enabled,
     setEnabled,
     suggestedHotword: "JARVIS",
-    status: enabled ? "engine-not-loaded" : "disabled",
+    status: enabled ? "armed" : "disabled",
     hint: enabled
-      ? "Wake-Word ist aktiviert, aber die Engine ist noch nicht ausgerollt."
-      : "Wake-Word ist deaktiviert (Default). Push-to-Talk via rechter Strg bleibt der Standardweg.",
+      ? "Ambient Listening ist sichtbar aktiv. Die Wake-Word-Engine ist ein Stub; es wird noch kein Always-on-Audio gestreamt."
+      : "Ambient Listening ist deaktiviert (Default). Push-to-Talk via rechter Strg bleibt der Standardweg.",
   };
 }

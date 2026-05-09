@@ -1,7 +1,8 @@
 param(
   [switch]$DevFrontend,
   [switch]$NoBrowser,
-  [switch]$SkipUpdate
+  [switch]$SkipUpdate,
+  [switch]$Tray
 )
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -480,4 +481,14 @@ if($DevFrontend){
 }
 
 Jv-Ok "JARVIS bereit: $url"
+if($Tray){
+  $trayScript = Join-Path $Root "scripts\tray\JARVIS_TRAY.py"
+  if(Test-Path $trayScript){
+    Jv-Step "Starte Tray Daemon"
+    Start-Process -FilePath $VenvPython -ArgumentList "`"$trayScript`" --base-url `"$url`"" -WorkingDirectory $Root -WindowStyle Hidden
+    Jv-Ok "Tray Daemon gestartet"
+  } else {
+    Jv-Warn "Tray Daemon nicht gefunden: $trayScript"
+  }
+}
 if(-not $NoBrowser){ Start-Process $url }

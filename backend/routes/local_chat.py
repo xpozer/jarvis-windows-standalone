@@ -14,8 +14,10 @@ from pydantic import BaseModel, Field
 import agent_registry
 from config import CHAT_SESSIONS_FILE, DEFAULT_MODEL, JARVIS_PROVIDER, OLLAMA_BASE, PROVIDER_CONFIG
 from services import _runtime as core
+from services import plan_engine
 from services import usejarvis_runtime
 from services.llm_client import call_llm
+from services.runtime import conversations
 from utils import log, read_json, write_json
 
 router = APIRouter(prefix="/api", tags=["local-chat"])
@@ -111,14 +113,25 @@ def _append_session_turn(
         }
         messages.append({"role": "operator", "time": ts, "text": user_text})
         messages.append({"role": "jarvis", "time": ts, "text": answer, "meta": meta})
-        session.update({
-            "updated_at": ts,
-            "agent": agent_id,
-            "model": model,
-            "provider": provider,
-        })
+        session.update(
+            {
+                "updated_at": ts,
+                "agent": agent_id,
+                "model": model,
+                "provider": provider,
+            }
+        )
         sessions.sort(key=lambda item: str(item.get("updated_at") or ""), reverse=True)
         _save_sessions(sessions[:80])
+        conversations.append_turn(
+            str(session["id"]),
+            user_text,
+            answer,
+            agent=agent_id,
+            model=model,
+            provider=provider,
+            meta=meta,
+        )
         return str(session["id"])
 
 
@@ -132,15 +145,36 @@ def _normalize_history(history: list[ChatMessage]) -> list[dict[str, str]]:
     return out
 
 
+def _request_history(req: ChatRequest) -> list[dict[str, str]]:
+    normalized = _normalize_history(req.history)
+    if normalized:
+        return normalized
+    return conversations.recent_history(req.session_id, limit=10)
+
+
 def _memory_system_block(user_text: str) -> list[dict[str, str]]:
     facts = usejarvis_runtime.memory_context(user_text, limit=6)
-    if not facts:
+    conversation_hits = conversations.search_messages(user_text, limit=5)
+    if not facts and not conversation_hits:
         return []
-    compact = "\n".join(f"- {fact}" for fact in facts)
-    return [{
-        "role": "system",
-        "content": "Relevanter lokaler JARVIS Memory Kontext:\n" + compact + "\nNutze diesen Kontext nur, wenn er zur Nutzerfrage passt.",
-    }]
+    blocks = []
+    if facts:
+        blocks.append("Lokale Fakten:\n" + "\n".join(f"- {fact}" for fact in facts))
+    if conversation_hits:
+        lines = [
+            f"- [{hit['time']}] {hit['role']} in {hit['session_title']}: {hit['snippet']}"
+            for hit in conversation_hits
+        ]
+        blocks.append("Relevante fruehere Gespraeche:\n" + "\n".join(lines))
+    compact = "\n\n".join(blocks)
+    return [
+        {
+            "role": "system",
+            "content": "Relevanter lokaler JARVIS Memory Kontext:\n"
+            + compact
+            + "\nNutze diesen Kontext nur, wenn er zur Nutzerfrage passt.",
+        }
+    ]
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -152,12 +186,15 @@ def _phase(step: str, label: str, detail: str = "") -> str:
 
 
 def _orb_event(kind: str, label: str, detail: str = "", intensity: float = 0.65) -> str:
-    return _sse("orb", {
-        "kind": kind,
-        "label": label,
-        "detail": detail,
-        "intensity": max(0.0, min(1.0, intensity)),
-    })
+    return _sse(
+        "orb",
+        {
+            "kind": kind,
+            "label": label,
+            "detail": detail,
+            "intensity": max(0.0, min(1.0, intensity)),
+        },
+    )
 
 
 @router.post("/chat")
@@ -174,7 +211,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
     memory_messages = _memory_system_block(user_text)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
-        history=_normalize_history(req.history),
+        history=_request_history(req),
         memory_facts=[],
         agent=agent_id,
     )
@@ -203,7 +240,14 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             "chat.completed",
             user_text[:180],
             "low",
-            {"agent": agent_id, "model": model, "provider": JARVIS_PROVIDER, "memory_facts_used": memory["facts_used"], "facts_extracted": memory["facts_extracted"], "duration_ms": duration_ms},
+            {
+                "agent": agent_id,
+                "model": model,
+                "provider": JARVIS_PROVIDER,
+                "memory_facts_used": memory["facts_used"],
+                "facts_extracted": memory["facts_extracted"],
+                "duration_ms": duration_ms,
+            },
         )
         session_id = _append_session_turn(
             req.session_id,
@@ -250,7 +294,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
     memory_messages = _memory_system_block(user_text)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
-        history=_normalize_history(req.history),
+        history=_request_history(req),
         memory_facts=[],
         agent=agent_id,
     )
@@ -259,27 +303,56 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
         answer_parts: list[str] = []
         agent_registry.update_status(agent_id, "running", last_action=user_text[:160])
         try:
-            yield _phase("context", "Kontext wird geladen", "Lokale Historie und Laufzeitdaten werden vorbereitet.")
-            yield _sse("meta", {
-                "agent": agent_id,
-                "reason": reason,
-                "confidence": confidence,
-                "model": model,
-                "provider": JARVIS_PROVIDER,
-            })
+            yield _phase(
+                "context",
+                "Kontext wird geladen",
+                "Lokale Historie und Laufzeitdaten werden vorbereitet.",
+            )
+            yield _sse(
+                "meta",
+                {
+                    "agent": agent_id,
+                    "reason": reason,
+                    "confidence": confidence,
+                    "model": model,
+                    "provider": JARVIS_PROVIDER,
+                },
+            )
             yield _orb_event("agent_route", f"Agent {agent_id}", reason, 0.7)
             yield _phase("agent", f"Agent aktiv: {agent_id}", reason)
-            yield _phase("memory", "Gedächtnis wird geprüft", f"{len(memory_messages)} relevante Memory-Bloecke gefunden.")
+            yield _phase(
+                "memory",
+                "Gedächtnis wird geprüft",
+                f"{len(memory_messages)} relevante Memory-Bloecke gefunden.",
+            )
             yield _sse("memory", {"facts_used": len(memory_messages)})
+            for plan_step in plan_engine.chat_plan_steps(user_text, len(memory_messages)):
+                yield _sse("plan_step", plan_step)
             if memory_messages:
-                yield _orb_event("memory_hit", "Memory Treffer", f"{len(memory_messages)} relevante Bloecke geladen.", 0.85)
+                yield _orb_event(
+                    "memory_hit",
+                    "Memory Treffer",
+                    f"{len(memory_messages)} relevante Bloecke geladen.",
+                    0.85,
+                )
             else:
-                yield _orb_event("memory_scan", "Memory Scan", "Keine passenden Memory-Bloecke gefunden.", 0.45)
+                yield _orb_event(
+                    "memory_scan", "Memory Scan", "Keine passenden Memory-Bloecke gefunden.", 0.45
+                )
             yield _phase("model", f"Provider verbunden: {JARVIS_PROVIDER}", f"Modell {model}")
-            yield _orb_event("provider_contact", f"Provider {JARVIS_PROVIDER}", f"Modell {model}", 0.55)
+            yield _orb_event(
+                "provider_contact", f"Provider {JARVIS_PROVIDER}", f"Modell {model}", 0.55
+            )
 
-            yield _phase("answer", "Antwort wird formuliert", "JARVIS schreibt live in den Verlauf.")
-            yield _orb_event("speech_start", "Antwort startet", "Ausgabe wird live in den Verlauf geschrieben.", 0.75)
+            yield _phase(
+                "answer", "Antwort wird formuliert", "JARVIS schreibt live in den Verlauf."
+            )
+            yield _orb_event(
+                "speech_start",
+                "Antwort startet",
+                "Ausgabe wird live in den Verlauf geschrieben.",
+                0.75,
+            )
             stream_result = call_llm(messages, model, temperature=0.35, stream=True)
             chunks = [stream_result] if isinstance(stream_result, str) else stream_result
             for chunk in chunks:
@@ -322,23 +395,33 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 "chat.stream.completed",
                 user_text[:180],
                 "low",
-                {"agent": agent_id, "model": model, "provider": JARVIS_PROVIDER, "memory_facts_used": memory["facts_used"], "facts_extracted": memory["facts_extracted"], "duration_ms": duration_ms},
+                {
+                    "agent": agent_id,
+                    "model": model,
+                    "provider": JARVIS_PROVIDER,
+                    "memory_facts_used": memory["facts_used"],
+                    "facts_extracted": memory["facts_extracted"],
+                    "duration_ms": duration_ms,
+                },
             )
             agent_registry.update_status(agent_id, "idle", last_action="Antwort erstellt")
             yield _phase("done", "Antwort abgeschlossen", f"Dauer {duration_ms} ms")
-            yield _sse("done", {
-                "ok": True,
-                "session_id": session_id,
-                "agent": agent_id,
-                "reason": reason,
-                "confidence": confidence,
-                "model": model,
-                "provider": JARVIS_PROVIDER,
-                "duration_ms": duration_ms,
-                "memory": memory,
-                "meta": meta,
-                "response": answer,
-            })
+            yield _sse(
+                "done",
+                {
+                    "ok": True,
+                    "session_id": session_id,
+                    "agent": agent_id,
+                    "reason": reason,
+                    "confidence": confidence,
+                    "model": model,
+                    "provider": JARVIS_PROVIDER,
+                    "duration_ms": duration_ms,
+                    "memory": memory,
+                    "meta": meta,
+                    "response": answer,
+                },
+            )
         except Exception as exc:
             log("ERROR", "Lokaler Chat Stream fehlgeschlagen", error=str(exc), agent=agent_id)
             agent_registry.update_status(agent_id, "error", last_action=str(exc)[:160], error=True)
@@ -355,7 +438,11 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
 @router.get("/chat/health")
 def chat_health() -> dict[str, Any]:
     provider_config = PROVIDER_CONFIG.get(JARVIS_PROVIDER, {})
-    online = core.ollama_online() if JARVIS_PROVIDER == "ollama" else bool(provider_config.get("api_key"))
+    online = (
+        core.ollama_online()
+        if JARVIS_PROVIDER == "ollama"
+        else bool(provider_config.get("api_key"))
+    )
     payload: dict[str, Any] = {
         "ok": online,
         "provider": JARVIS_PROVIDER,
