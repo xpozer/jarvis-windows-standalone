@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O8 Multi-Step Plans und Live-HUD** sein.
+Der naechste PR sollte **O9 Proaktive Trigger Engine** sein.
 
 Warum:
 
-- O1 bis O7 liefern persistente Sessions, Memory-Suche, Memory-Kontrolle, sichere Tools, Approval-Gates und Tray-Erreichbarkeit.
-- Die Tool-Engine kann lesen und Write-Aktionen sicher vorbereiten; ihr fehlt jetzt der mehrstufige Planlauf.
-- O8 macht echte Operator-Arbeit sichtbar: Plan, Tool-Schritte, Status, Fehler und Approval im Stream.
-- Live-HUD-Anzeige nutzt vorhandene Audit- und ConversationStream-Strukturen ohne neue Risk-Klasse.
+- O1 bis O8 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit und sichtbare Tool-Plans.
+- Der Operator-Kern kann jetzt reagieren; als naechstes darf er vorsichtig und kontrolliert von sich aus Hinweise geben.
+- O9 muss streng begrenzt bleiben: whitelisted Trigger, Quiet Hours, Rate Limits und Audit-Pflicht.
+- Proaktive Hinweise nutzen vorhandene HUD-, Audit- und Tray-Strukturen, ohne Always-on-Audio zu erzwingen.
 
 Branch:
 
 ```text
-feat/operator-o8-multistep-plans
+feat/operator-o9-proactive-triggers
 ```
 
 Nicht jetzt starten:

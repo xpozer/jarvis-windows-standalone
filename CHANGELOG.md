@@ -27,6 +27,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O7 Memory Editor: `/memory/editor` liefert gespeicherte Sessions mit Nachrichten, Summen und Editor-Daten.
 - O7 Memory Kontrolle: Sessions koennen umbenannt und einzelne Nachrichten gezielt vergessen werden.
 - O7 UI: Speicherbanken zeigt eine echte Memory-Editor-Flaeche statt generischer Endpoint-Karten.
+- O8 Multi-Step Plans: `/plans/run` fuehrt Tool-Plans sequenziell aus und stoppt bei Fehlern oder Freigabe-Gates.
+- O8 Live-HUD: Chat-Stream sendet `plan_step` Events, die in der Antwortkarte als sichtbarer Planfortschritt erscheinen.
 
 ### Changed
 
@@ -38,6 +40,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Moderne Write-Tools laufen nie direkt aus `/tools/run`, sondern erst nach expliziter Freigabe.
 - Tray bleibt privacy-schonend default-off: kein Always-on-Audio, kein Roh-Audio, Mic-Off als Standardzustand.
 - Memory bleibt inspizierbar: neue Editor-Aktionen veraendern nur lokale Conversation-Daten.
+- Plan-Ausfuehrung bleibt begrenzt: maximal acht Schritte, High-Risk-Tools blockieren bis zur Freigabe.
 
 ## [B6.6.43] - 2026-05-08
 
