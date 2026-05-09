@@ -130,8 +130,8 @@ def memory_context(query: str, limit: int = 5, workspace_id: str | None = None) 
     return [item["fact_text"] for item in search_facts(query, limit=limit, workspace_id=workspace_id)]
 
 
-def list_facts(limit: int = 25) -> list[dict[str, Any]]:
-    return search_facts("", limit=limit)
+def list_facts(limit: int = 25, workspace_id: str | None = None) -> list[dict[str, Any]]:
+    return search_facts("", limit=limit, workspace_id=workspace_id)
 
 
 def delete_fact(fact_id: str) -> dict[str, Any]:
@@ -143,3 +143,26 @@ def delete_fact(fact_id: str) -> dict[str, Any]:
         db.execute("DELETE FROM memory_facts WHERE id=?", (fact_id,))
     audit("memory", "memory.fact.deleted", fact_id, "medium", {"fact_id": fact_id})
     return {"ok": True, "deleted": fact_id}
+
+
+def explain_facts(q: str, limit: int = 8, workspace_id: str | None = None) -> list[dict[str, Any]]:
+    items = search_facts(q, limit=limit, workspace_id=workspace_id)
+    query = (q or "").strip()
+    return [
+        {
+            "kind": "memory_fact",
+            "id": item["id"],
+            "text": item["fact_text"],
+            "fact_text": item["fact_text"],
+            "workspace_id": item.get("workspace_id") or "default",
+            "source_type": item.get("source_type"),
+            "source_ref": item.get("source_ref"),
+            "confidence": item.get("confidence"),
+            "importance": item.get("importance"),
+            "tags": item.get("tags", []),
+            "created_at": item.get("created_at"),
+            "updated_at": item.get("updated_at"),
+            "reason": f"Lokaler Fakt passt zur Anfrage '{query}'.",
+        }
+        for item in items
+    ]

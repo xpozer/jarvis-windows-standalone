@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W5 Memory Explainability** sein.
+Der naechste PR sollte **W6 Voice Plan Control** sein.
 
 Erledigter Stand:
 
@@ -581,19 +581,20 @@ Erledigter Stand:
 - W2 Runbook Runner: erledigt (PR #88)
 - W3 Desktop Observe: erledigt (PR #89)
 - W4 Skill Manager: erledigt (PR #90)
+- W5 Memory Explainability: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W5 als naechstes:
+Warum W6 als naechstes:
 
-- Memory-Treffer zeigen bisher keine Quelle, Zeit, Workspace oder Confidence.
-- "Warum weisst du das?" ist noch nicht beantwortbar.
-- W5 vervollstaendigt W1-W5 als Grundlage fuer W9-W12.
-- Kein Remote-Control, kein Always-on-Audio noetig.
+- W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
+- Voice kann als Bedienungsschicht fuer Runbooks starten, pausieren und Status vorlesen.
+- W6 bleibt sicher, weil es vorhandene Runbook- und Approval-Gates nutzt.
+- Remote-Control und Desktop Click/Type bleiben weiterhin ausserhalb dieses Blocks.
 
 Branch:
 
 ```text
-feat/operator-w5-memory-explainability
+feat/operator-w6-voice-plan-control
 ```
 
 Nicht jetzt starten:

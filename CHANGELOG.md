@@ -16,6 +16,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `POST /skills/{id}/test-trigger` prüft Trigger-Match ohne Code auszuführen.
 - Bestehende Endpoints rückwärtskompatibel: GET /skills/list, POST /skills/create, DELETE /skills/{name}, POST /skills/reload.
 - Neue Skills bleiben lokal und werden nicht automatisch aus fremden Quellen ausgeführt.
+- W5 Memory Explainability: `/memory/facts`, `/memory/explain`, `/memory/forget/preview` und `/memory/forget/confirm` ergaenzt.
+- W5 Speicherbanken UI: Memory Editor zeigt Fakten, Workspace, Quellen, Explain-Suche und sichere Vergessen-Vorschau mit Bestaetigung.
 
 ## [B6.8.1] - 2026-05-09
 
