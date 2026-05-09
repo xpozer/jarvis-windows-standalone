@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O6 Tray Daemon** sein.
+Der naechste PR sollte **O7 Memory Editor** sein.
 
 Warum:
 
-- O1 bis O5 liefern Memory, sichere Tools, Ambient-Frontend und Approval-Gates.
-- Tray macht JARVIS erreichbar, ohne den Browser permanent im Vordergrund zu halten.
-- O6 darf nur Start/Stop/Open/Pause bereitstellen, keine Always-on-Risiken ohne sichtbaren Status.
-- Wakeword-Daemon bleibt vorsichtig hinter Default-OFF und Kill-Switch.
+- O1 bis O6 liefern persistente Sessions, Memory-Suche, sichere Tools, Ambient-Frontend, Approval-Gates und Tray-Erreichbarkeit.
+- Memory wird jetzt wirklich produktiv, braucht aber eine sichtbare Kontrollflaeche fuer Suchen, Bearbeiten, Loeschen und Vergessen.
+- Der Nutzer muss pruefen koennen, was JARVIS gespeichert hat, bevor automatische Semantic-Memory-Writes sinnvoll sind.
+- O7 bleibt local-first und vermeidet neue Modell- oder Embedding-Abhaengigkeiten.
 
 Branch:
 
 ```text
-feat/operator-o6-tray-daemon
+feat/operator-o7-memory-editor
 ```
 
 Nicht jetzt starten:

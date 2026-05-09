@@ -22,6 +22,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O4 Prompt Context: Chat injiziert maximal fuenf relevante fruehere Gespraeche als Memory-Kontext.
 - O5 Approval Write Tools: `filesystem.write_text`, `email.create_draft` und `calendar.create_draft` erzeugen Pending Actions.
 - O5 Confirmation Flow: `/actions/confirm` fuehrt freigegebene Runtime-Aktionen aus, `/actions/cancel` verwirft sie ohne Nebenwirkung.
+- O6 Tray Daemon: optionaler Tray/Headless-Daemon mit `/tray/status`, Pause, Mic-Off und Open-JARVIS Steuerung.
+- O6 Launcher: `START_JARVIS.bat --tray` startet den Tray-Daemon versteckt neben Backend und Frontend.
 
 ### Changed
 
@@ -31,6 +33,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Der Orb wechselt bei aktivem Ambient-Stub sichtbar in `listening`, ohne bereits eine Always-on-Wakeword-Engine zu starten.
 - Memory Retrieval laeuft zunaechst im lokalen Keyword-Modus und bleibt damit ohne neue Runtime-Abhaengigkeit nutzbar.
 - Moderne Write-Tools laufen nie direkt aus `/tools/run`, sondern erst nach expliziter Freigabe.
+- Tray bleibt privacy-schonend default-off: kein Always-on-Audio, kein Roh-Audio, Mic-Off als Standardzustand.
 
 ## [B6.6.43] - 2026-05-08
 
