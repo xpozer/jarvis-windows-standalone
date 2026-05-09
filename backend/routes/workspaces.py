@@ -3,6 +3,7 @@
 Sechs Default-Workspaces werden beim DB-Init geseedet. CREATE/UPDATE/DELETE
 sind im MVP nicht freigegeben (kommt mit Skill-/Settings-UI spaeter).
 """
+
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException

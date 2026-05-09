@@ -1,4 +1,5 @@
 """W1 Workspace Layer — basic API tests."""
+
 from __future__ import annotations
 
 
