@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O3 Ambient Frontend** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 und O2 legen Memory und sichere Tool-Ausfuehrung als Basis.
-- O3 bleibt bewusst Frontend-only und default OFF.
-- MIC OFF/MIC LIVE, Kill-Switch und Audit machen Ambient Mode sichtbar kontrollierbar.
-- Always-on Daemon, Wakeword-Engine und proaktive Trigger bleiben fuer O6/O9 getrennt.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o3-ambient-frontend
+main
 ```
 
 Nicht jetzt starten:

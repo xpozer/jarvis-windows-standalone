@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { UseReplyTtsResult } from "../hooks/useReplyTts";
+import type { WakeWordView } from "../hooks/useWakeWord";
 
 interface VoicesPayload {
   available: boolean;
@@ -22,6 +23,7 @@ interface EnginesPayload {
 
 interface SettingsModalBodyProps {
   tts: UseReplyTtsResult;
+  wakeWord: WakeWordView;
 }
 
 // Rate slider goes from -50 to +50 (percent), Pitch from -50 to +50 (Hz)
@@ -65,7 +67,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   "de-DE-TanjaNeural": "Tanja — weiblich",
 };
 
-export function SettingsModalBody({ tts }: SettingsModalBodyProps) {
+export function SettingsModalBody({ tts, wakeWord }: SettingsModalBodyProps) {
   const [voices, setVoices] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -292,6 +294,35 @@ export function SettingsModalBody({ tts }: SettingsModalBodyProps) {
         {loadError && (
           <div className="iron-man-settings-error">{loadError}</div>
         )}
+      </section>
+
+      <section className="iron-man-settings-section">
+        <h3>Ambient Mode</h3>
+        <label className="iron-man-settings-row">
+          <span className="iron-man-settings-label">Ambient Listening</span>
+          <span className="iron-man-settings-control">
+            <button
+              type="button"
+              className={`iron-man-toggle-btn ${wakeWord.enabled ? "on" : "off"}`}
+              onClick={() => wakeWord.setEnabled(!wakeWord.enabled)}
+              aria-pressed={wakeWord.enabled}
+            >
+              {wakeWord.enabled ? "MIC LIVE" : "AUS"}
+            </button>
+            {wakeWord.enabled && (
+              <button
+                type="button"
+                className="iron-man-action-btn danger"
+                onClick={() => wakeWord.setEnabled(false)}
+              >
+                Kill-Switch
+              </button>
+            )}
+          </span>
+        </label>
+        <p className="iron-man-settings-hint">
+          {wakeWord.hint} Hotword: <code>{wakeWord.suggestedHotword}</code>.
+        </p>
       </section>
 
       <section className="iron-man-settings-section">
