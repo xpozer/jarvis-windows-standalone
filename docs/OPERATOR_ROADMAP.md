@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O9 Proaktive Trigger Engine** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 bis O8 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit und sichtbare Tool-Plans.
-- Der Operator-Kern kann jetzt reagieren; als naechstes darf er vorsichtig und kontrolliert von sich aus Hinweise geben.
-- O9 muss streng begrenzt bleiben: whitelisted Trigger, Quiet Hours, Rate Limits und Audit-Pflicht.
-- Proaktive Hinweise nutzen vorhandene HUD-, Audit- und Tray-Strukturen, ohne Always-on-Audio zu erzwingen.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o9-proactive-triggers
+main
 ```
 
 Nicht jetzt starten:
