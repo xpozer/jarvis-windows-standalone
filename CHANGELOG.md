@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.5] - 2026-05-09
+
+### Added
+
+- W9 Open-Loop Radar: `/open-loops`, `/open-loops/radar`, `POST /open-loops` und `PATCH /open-loops/{id}` ergaenzt.
+- Radar buendelt manuelle Open Loops, offene Aufgaben, aktive Erinnerungen und Pending Actions.
+- Open Loops sind workspace-filterbar und enthalten Status, Prioritaet, Quelle, Grund und Faelligkeit.
+- Context Assembly injiziert offene Schleifen bei Fragen wie "Was ist noch offen?" in den Chat-Kontext.
+- Aufgaben & Automationen zeigt eine neue Open-Loop-Radar-Karte mit Prioritaeten, Quellen und Chat-Aktion.
+
 ## [B6.8.4] - 2026-05-09
 
 ### Added

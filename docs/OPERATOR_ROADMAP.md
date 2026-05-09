@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W9 Open-Loop Radar** sein.
+Der naechste PR sollte **W10 Credential & Permission Vault** sein.
 
 Erledigter Stand:
 
@@ -585,27 +585,28 @@ Erledigter Stand:
 - W6 Voice Plan Control: erledigt
 - W7 Remote/LAN Control: erledigt
 - W8 Desktop Control: erledigt
+- W9 Open-Loop Radar: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W9 als naechstes:
+Warum W10 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
 - W7 liefert LAN/Remote-Status, Auth, Audit und Opt-in, aber keine Fernsteuerung.
 - W8 liefert kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit.
-- W9 macht JARVIS nuetzlicher, ohne sofort weitere riskante Ausfuehrungsrechte zu oeffnen.
+- W9 macht offene Punkte, Reminder und blockierte Freigaben sichtbar.
+- W10 ist jetzt faellig, weil weitere Tool- und Provider-Funktionen ohne sichtbaren Rechte-/Credential-Status zu riskant werden.
 
 Branch:
 
 ```text
-feat/operator-w9-open-loop-radar
+feat/operator-w10-credential-permission-vault
 ```
 
 Nicht jetzt starten:
 
 - Remote Control ohne Auth-Konzept
 - Skill Marketplace ohne Review
-- Credential-Speicherung ohne Vault
 - Open-Loop-Autopilot ohne Quiet Hours und Rate Limits
 - MCP-Server automatisch aktivieren
 

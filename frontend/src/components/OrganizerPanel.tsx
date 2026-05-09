@@ -54,6 +54,22 @@ type ProactiveNotification = {
   created_at?: string;
 };
 
+type OpenLoop = {
+  id: string;
+  kind: string;
+  title: string;
+  status: string;
+  priority: string;
+  due?: string;
+  source?: string;
+  reason?: string;
+};
+
+type OpenLoopRadar = {
+  loops?: OpenLoop[];
+  summary?: { open?: number; by_priority?: Record<string, number>; by_kind?: Record<string, number> };
+};
+
 type Props = {
   onSend: (message: string) => void;
 };
@@ -92,6 +108,7 @@ export function OrganizerPanel({ onSend }: Props) {
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
   const [proactiveTriggers, setProactiveTriggers] = useState<ProactiveTrigger[]>([]);
   const [proactiveNotes, setProactiveNotes] = useState<ProactiveNotification[]>([]);
+  const [openLoopRadar, setOpenLoopRadar] = useState<OpenLoopRadar>({});
   const [noteText, setNoteText] = useState("");
   const [taskText, setTaskText] = useState("");
   const [taskDue, setTaskDue] = useState("");
@@ -103,6 +120,7 @@ export function OrganizerPanel({ onSend }: Props) {
   const doneTasks = useMemo(() => tasks.filter((task) => task.done), [tasks]);
   const waitingAudit = useMemo(() => auditEntries.filter((entry) => entry.status === "waiting" || entry.requires_confirmation), [auditEntries]);
   const highRiskAudit = useMemo(() => auditEntries.filter((entry) => entry.risk === "high"), [auditEntries]);
+  const openLoops = useMemo(() => openLoopRadar.loops || [], [openLoopRadar.loops]);
 
   async function loadAll() {
     setBusy(true);
@@ -121,6 +139,7 @@ export function OrganizerPanel({ onSend }: Props) {
       const proactiveData = await requestJson("/proactive/triggers");
       setProactiveTriggers(normalizeList<ProactiveTrigger>(proactiveData, ["triggers"]));
       setProactiveNotes(normalizeList<ProactiveNotification>(proactiveData, ["notifications"]));
+      setOpenLoopRadar(await requestJson("/open-loops/radar") as OpenLoopRadar);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -290,6 +309,29 @@ export function OrganizerPanel({ onSend }: Props) {
               <article className="jv-organizer-item note" key={reminder.id || index}>
                 <div><b>{reminder.text || reminder.title || "Erinnerung"}</b><span>{formatDate(reminder.due || reminder.created_at)}</span></div>
                 <button onClick={() => onSend(`Was ist bei dieser Erinnerung zu tun: ${reminder.text || reminder.title || "Erinnerung"}`)}>CHAT</button>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="jv-organizer-card jv-open-loop-card">
+          <div className="jv-organizer-title"><h2>Open-Loop Radar</h2><span>{openLoopRadar.summary?.open || openLoops.length} offen</span></div>
+          <div className="jv-organizer-stats compact-stats">
+            <div><b>{openLoopRadar.summary?.by_priority?.critical || 0}</b><span>kritisch</span></div>
+            <div><b>{openLoopRadar.summary?.by_priority?.high || 0}</b><span>hoch</span></div>
+            <div><b>{openLoopRadar.summary?.by_kind?.action || 0}</b><span>Freigaben</span></div>
+            <div><b>{openLoopRadar.summary?.by_kind?.reminder || 0}</b><span>Reminder</span></div>
+          </div>
+          <div className="jv-open-loop-list">
+            {openLoops.length === 0 && <div className="jv-empty">Keine offenen Schleifen.</div>}
+            {openLoops.slice(0, 8).map((loop) => (
+              <article className={`jv-open-loop priority-${loop.priority || "medium"}`} key={loop.id}>
+                <div>
+                  <b>{loop.title}</b>
+                  <span>{loop.kind} · {loop.status} · {loop.source || "lokal"}</span>
+                  <p>{loop.reason || "Offener Punkt"}{loop.due ? ` · Fällig: ${formatDate(loop.due)}` : ""}</p>
+                </div>
+                <button onClick={() => onSend(`Was ist bei diesem offenen Punkt zu tun: ${loop.title}`)}>CHAT</button>
               </article>
             ))}
           </div>

@@ -16,7 +16,7 @@ from typing import Any, Literal, TypedDict
 
 # ── Datenstrukturen ────────────────────────────────────────────────────
 
-ContextKind = Literal["workspace", "memory_fact", "memory_message", "system_hint"]
+ContextKind = Literal["workspace", "memory_fact", "memory_message", "open_loop", "system_hint"]
 
 
 class ContextItem(TypedDict, total=False):
@@ -157,6 +157,35 @@ def build_bundle(
         except Exception:
             pass
 
+    if _wants_open_loops(user_text_clean):
+        try:
+            from services import open_loops
+
+            radar = open_loops.radar(workspace_id=workspace_id)
+            for item in radar.get("loops", [])[:8]:
+                title = str(item.get("title") or "").strip()
+                if not title:
+                    continue
+                parts = [
+                    f"Status: {item.get('status') or 'open'}",
+                    f"Prioritaet: {item.get('priority') or 'medium'}",
+                    f"Quelle: {item.get('source') or item.get('kind') or 'open_loop'}",
+                ]
+                if item.get("due"):
+                    parts.append(f"Faellig: {item.get('due')}")
+                items.append(
+                    {
+                        "kind": "open_loop",
+                        "content": f"{title} ({'; '.join(parts)})",
+                        "source": str(item.get("id") or "open-loop"),
+                        "time": str(item.get("updated_at") or item.get("created_at") or ""),
+                        "score": 0.92,
+                        "reason": "User fragt nach offenen Punkten.",
+                    }
+                )
+        except Exception:
+            pass
+
     # Token budget enforcement: estimate full text, if over, drop lowest-priority items
     items, prompt_text, token_estimate, was_truncated = _serialize_with_budget(items, token_budget)
     truncated = truncated or was_truncated
@@ -198,7 +227,7 @@ def _serialize_with_budget(
         return items, "", 0, False
 
     # Stable priority sort: workspace first, then facts (by score desc), then messages
-    kind_order = {"workspace": 0, "memory_fact": 1, "memory_message": 2, "system_hint": 3}
+    kind_order = {"workspace": 0, "open_loop": 1, "memory_fact": 2, "memory_message": 3, "system_hint": 4}
     sorted_items = sorted(
         items,
         key=lambda it: (
@@ -212,6 +241,7 @@ def _serialize_with_budget(
     sections: dict[str, list[str]] = {}
     section_titles = {
         "workspace": "Aktiver Workspace",
+        "open_loop": "Offene Schleifen",
         "memory_fact": "Lokale Fakten",
         "memory_message": "Relevante frühere Gespräche",
         "system_hint": "Hinweise",
@@ -249,12 +279,18 @@ def _join_sections(
     titles: dict[str, str],
 ) -> str:
     out: list[str] = []
-    for kind in ["workspace", "memory_fact", "memory_message", "system_hint"]:
+    for kind in ["workspace", "open_loop", "memory_fact", "memory_message", "system_hint"]:
         lines = sections.get(kind)
         if not lines:
             continue
         out.append(f"## {titles.get(kind, kind)}\n" + "\n".join(lines))
     return "\n\n".join(out)
+
+
+def _wants_open_loops(user_text: str) -> bool:
+    text = user_text.casefold()
+    markers = ("offen", "zu tun", "todo", "aufgabe", "blockiert", "entscheidung", "erinnerung", "wartet")
+    return any(marker in text for marker in markers)
 
 
 # ── LLM-Integration ────────────────────────────────────────────────────

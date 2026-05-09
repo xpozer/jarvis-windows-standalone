@@ -56,6 +56,7 @@ from routes.proactive import router as proactive_router
 from routes.runbooks import router as runbooks_router
 from routes.desktop import router as desktop_router
 from routes.remote import router as remote_router
+from routes.open_loops import router as open_loops_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -173,6 +174,7 @@ app.include_router(proactive_router)
 app.include_router(runbooks_router)
 app.include_router(desktop_router)
 app.include_router(remote_router)
+app.include_router(open_loops_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -213,7 +215,7 @@ def spa_fallback(full_path: str):
         "backup/", "diagnostics/", "security/", "update/", "ui/", "knowledge/", "voice/",
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
-        "workspaces", "desktop/", "remote/",
+        "workspaces", "desktop/", "remote/", "open-loops/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
