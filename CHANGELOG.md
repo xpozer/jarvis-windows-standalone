@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.0] - 2026-05-09
+
+### Added
+
+- W2 Runbook Runner: Pläne können als Runbooks gespeichert, geladen und wiederholt ausgeführt werden.
+- `POST /runbooks` erstellt ein Runbook aus Titel, Ziel und Steps.
+- `POST /runbooks/{id}/run` startet einen neuen Run mit Audit-Protokoll.
+- `POST /runbooks/runs/{run_id}/retry/{step_index}` wiederholt einen fehlgeschlagenen Schritt.
+- `POST /runbooks/runs/{run_id}/skip/{step_index}` überspringt einen Schritt.
+- `POST /runbooks/runs/{run_id}/abort` bricht einen laufenden Run ab.
+- `GET /runbooks/runs/{run_id}/report` exportiert den Run als Markdown-Bericht.
+- Alle Runbook-Aktionen schreiben Audit-Einträge.
+- Runbooks unterstützen `workspace_id`-Filter kompatibel zu W1.
+
 ## [B6.7.0] - 2026-05-09
 
 > **Major-Bump:** Mit O1-O9 wechselt JARVIS von "Voice-Chat mit HUD" zu "Operator-System". Persistente Memory-Schicht, Tool-Execution mit Approval-Gates, Tray/Ambient-Modus und proaktive Trigger sind erstmalig zusammen verfuegbar. Das rechtfertigt den Sprung von B6.6.x auf B6.7.0.

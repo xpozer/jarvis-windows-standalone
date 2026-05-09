@@ -53,6 +53,7 @@ from routes.lifeos import router as lifeos_router
 from routes.tray import router as tray_router
 from routes.plans import router as plans_router
 from routes.proactive import router as proactive_router
+from routes.runbooks import router as runbooks_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -167,6 +168,7 @@ app.include_router(lifeos_router)
 app.include_router(tray_router)
 app.include_router(plans_router)
 app.include_router(proactive_router)
+app.include_router(runbooks_router)
 
 
 @app.get("/", include_in_schema=False)
