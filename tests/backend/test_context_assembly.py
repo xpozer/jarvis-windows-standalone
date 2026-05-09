@@ -1,4 +1,5 @@
 """W11 Context Assembly Engine tests."""
+
 from __future__ import annotations
 
 from services import context_assembly
