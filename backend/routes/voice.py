@@ -291,3 +291,51 @@ async def api_voice_tts(req: Request):
         media_type="audio/mpeg",
         headers={"Cache-Control": "no-store", "X-TTS-Engine": "edge", "X-TTS-Voice": voice},
     )
+
+
+@router.get("/voice/wake/status")
+def api_voice_wake_status():
+    from services import wake_word
+    return wake_word.status_dict()
+
+
+@router.post("/voice/wake/start")
+async def api_voice_wake_start(req: Request):
+    from services import wake_word
+    if not wake_word.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "wake-word deps not installed",
+                "hint": "pip install openwakeword sounddevice",
+                "load_error": wake_word.get_load_error(),
+            },
+        )
+    try:
+        payload = await req.json()
+    except Exception:
+        payload = {}
+    if "threshold" in payload:
+        try:
+            wake_word.set_threshold(float(payload["threshold"]))
+        except Exception:
+            pass
+    result = wake_word.start()
+    try:
+        import audit_log
+        audit_log.log_action(action="voice.wake.start", agent="voice", tool="openwakeword", risk_level="low", result=str(result.get("ok", False)))
+    except Exception:
+        pass
+    return result
+
+
+@router.post("/voice/wake/stop")
+def api_voice_wake_stop():
+    from services import wake_word
+    result = wake_word.stop()
+    try:
+        import audit_log
+        audit_log.log_action(action="voice.wake.stop", agent="voice", tool="openwakeword", risk_level="low", result=str(result.get("ok", False)))
+    except Exception:
+        pass
+    return result

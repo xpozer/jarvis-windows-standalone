@@ -11,6 +11,7 @@ import { CommandPalette, useCommandPaletteMatches } from "./CommandPalette";
 import { useCommandHistory } from "../hooks/useCommandHistory";
 import { useWhisperRecorder } from "../hooks/useWhisperRecorder";
 import { useWakeWord } from "../hooks/useWakeWord";
+import { useWakeWordEngine } from "../hooks/useWakeWordEngine";
 import { useOrbStateChannel } from "../hooks/useOrbStateChannel";
 import { SLASH_COMMANDS, type SlashCommand } from "../hooks/useSlashCommands";
 import { Modal } from "./Modal";
@@ -56,7 +57,7 @@ export function IronManShell({
       modals.open({
         id: "settings",
         title: "Einstellungen",
-        body: <SettingsModalBody tts={tts} wakeWord={ambient} />,
+        body: <SettingsModalBody tts={tts} wakeWord={ambient} wake={wake} />,
       });
       return;
     }
@@ -101,6 +102,12 @@ export function IronManShell({
       history.add(result.text);
       void bus.dispatch(result.text, "voice");
     },
+  });
+
+  const wake = useWakeWordEngine((text: string) => {
+    if (!text) return;
+    history.add(text);
+    void bus.dispatch(text, "voice");
   });
 
   useEffect(() => {
@@ -205,6 +212,15 @@ export function IronManShell({
           {recorder.state === "idle" && ambient.status !== "armed" && (recorder.supported ? "MIC OFF" : "MIC N/A")}
         </span>
       </div>
+
+      {wake.status.available && (
+        <div className={`iron-man-wake-pill ${wake.status.running ? "active" : "off"}`} title={wake.status.running ? "Wake-Word aktiv — sag 'Hey JARVIS'" : "Wake-Word aus — in Settings einschalten"}>
+          <span className="iron-man-wake-dot" />
+          <span className="iron-man-wake-label">
+            {wake.status.running ? "WAKE ON" : "WAKE OFF"}
+          </span>
+        </div>
+      )}
 
       {ambient.enabled && (
         <button

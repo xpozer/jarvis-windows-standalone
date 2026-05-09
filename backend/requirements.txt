@@ -10,3 +10,5 @@ edge-tts>=6.1.0
 # Optional: Piper TTS (offline fallback). Install manually if needed:
 #   pip install piper-tts
 # (Windows: erfordert MSVC Build-Tools)
+# Optional: Wake-Word Engine (lokal, FOSS). Install manually for F9 wake-word.
+#   pip install openwakeword sounddevice

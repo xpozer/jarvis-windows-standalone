@@ -78,6 +78,30 @@ async def ws_orb_state(websocket: WebSocket) -> None:
         realtime_bus.unsubscribe("orb-state", queue)
 
 
+@router.websocket("/ws/wake")
+async def ws_wake(websocket: WebSocket) -> None:
+    """Wake-word events: started, stopped, trigger, transcript."""
+    await websocket.accept()
+    queue = realtime_bus.subscribe("wake")
+    try:
+        # Send current status snapshot
+        try:
+            from services import wake_word
+            await websocket.send_json({"type": "status", **wake_word.status_dict()})
+        except Exception:
+            await websocket.send_json({"type": "status", "available": False})
+        while True:
+            try:
+                event = await asyncio.wait_for(queue.get(), timeout=1.0)
+            except asyncio.TimeoutError:
+                continue
+            await websocket.send_json(event)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        realtime_bus.unsubscribe("wake", queue)
+
+
 def _telemetry_frame() -> dict:
     try:
         m = system_metrics()
