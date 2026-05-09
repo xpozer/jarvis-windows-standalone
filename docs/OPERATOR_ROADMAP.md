@@ -573,19 +573,27 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W1 Workspace Layer** sein.
+Der naechste PR sollte **W5 Memory Explainability** sein.
 
-Warum:
+Erledigter Stand:
 
-- O1 bis O9 sind in `main` integriert und liefern den Operator-Kern.
-- Workspaces geben Memory, Tools, Skills und Proaktivitaet eine klare Ordnung.
-- Der Nutzen ist sofort sichtbar, ohne riskante Desktop-Control oder Always-on-Audio zu starten.
-- W1 ist die Grundlage fuer Runbooks, Skill Manager und Memory Explainability.
+- W1 Workspace Layer: erledigt (PR #86)
+- W2 Runbook Runner: erledigt (PR #88)
+- W3 Desktop Observe: erledigt (PR #89)
+- W4 Skill Manager: erledigt (PR #90)
+- W11 Context Assembly Engine: erledigt (PR #87)
+
+Warum W5 als naechstes:
+
+- Memory-Treffer zeigen bisher keine Quelle, Zeit, Workspace oder Confidence.
+- "Warum weisst du das?" ist noch nicht beantwortbar.
+- W5 vervollstaendigt W1-W5 als Grundlage fuer W9-W12.
+- Kein Remote-Control, kein Always-on-Audio noetig.
 
 Branch:
 
 ```text
-feat/operator-w1-workspace-layer
+feat/operator-w5-memory-explainability
 ```
 
 Nicht jetzt starten:
