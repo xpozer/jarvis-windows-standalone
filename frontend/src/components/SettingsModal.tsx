@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { UseReplyTtsResult } from "../hooks/useReplyTts";
 import type { WakeWordView } from "../hooks/useWakeWord";
+import type { UseWakeWordEngineResult } from "../hooks/useWakeWordEngine";
 
 interface VoicesPayload {
   available: boolean;
@@ -24,6 +25,7 @@ interface EnginesPayload {
 interface SettingsModalBodyProps {
   tts: UseReplyTtsResult;
   wakeWord: WakeWordView;
+  wake?: UseWakeWordEngineResult;
 }
 
 // Rate slider goes from -50 to +50 (percent), Pitch from -50 to +50 (Hz)
@@ -67,7 +69,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   "de-DE-TanjaNeural": "Tanja — weiblich",
 };
 
-export function SettingsModalBody({ tts, wakeWord }: SettingsModalBodyProps) {
+export function SettingsModalBody({ tts, wakeWord, wake }: SettingsModalBodyProps) {
   const [voices, setVoices] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -295,6 +297,71 @@ export function SettingsModalBody({ tts, wakeWord }: SettingsModalBodyProps) {
           <div className="iron-man-settings-error">{loadError}</div>
         )}
       </section>
+
+      {wake && (
+        <section className="iron-man-settings-section">
+          <h3>Wake-Word</h3>
+
+          {!wake.status.available && (
+            <div className="iron-man-settings-error" style={{ marginBottom: 14 }}>
+              Wake-Word-Engine nicht installiert. Im Backend-venv ausführen:
+              <pre style={{ margin: "6px 0 0", fontSize: 11, color: "#00d4ff" }}>pip install openwakeword sounddevice</pre>
+              {wake.status.load_error && (
+                <div style={{ marginTop: 6, fontSize: 11, opacity: 0.8 }}>Fehler: {wake.status.load_error}</div>
+              )}
+            </div>
+          )}
+
+          {wake.status.available && (
+            <>
+              <label className="iron-man-settings-row">
+                <span className="iron-man-settings-label">Aktiv</span>
+                <span className="iron-man-settings-control">
+                  <button
+                    type="button"
+                    className={`iron-man-toggle-btn ${wake.status.running ? "on" : "off"}`}
+                    onClick={() => (wake.status.running ? wake.stop() : wake.start())}
+                    aria-pressed={wake.status.running}
+                  >
+                    {wake.status.running ? "AN" : "AUS"}
+                  </button>
+                </span>
+              </label>
+
+              <label className="iron-man-settings-row">
+                <span className="iron-man-settings-label">Modell</span>
+                <span className="iron-man-settings-control" style={{ color: "#8aa1bd", fontSize: 12 }}>
+                  {wake.status.model || "hey_jarvis_v0.1"}
+                </span>
+              </label>
+
+              <label className="iron-man-settings-row">
+                <span className="iron-man-settings-label">
+                  Sensitivität <code>{wake.status.threshold ?? 0.5}</code>
+                </span>
+                <span className="iron-man-settings-control">
+                  <input
+                    type="range"
+                    min={0.2}
+                    max={0.9}
+                    step={0.05}
+                    value={wake.status.threshold ?? 0.5}
+                    onChange={(e) => wake.start(parseFloat(e.target.value))}
+                    className="iron-man-range"
+                    disabled={!wake.status.running}
+                  />
+                </span>
+              </label>
+
+              {wake.lastTrigger && (
+                <div className="iron-man-settings-hint" style={{ marginTop: 8 }}>
+                  Letzter Trigger: Score {wake.lastTrigger.score?.toFixed(3) ?? "?"}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       <section className="iron-man-settings-section">
         <h3>Ambient Mode</h3>
