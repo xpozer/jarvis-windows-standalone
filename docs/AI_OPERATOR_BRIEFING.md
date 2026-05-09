@@ -36,6 +36,8 @@ Der naechste strategische Block ist die Benchmark-Upgrade-Linie:
 W1 Workspace Layer -> W2 Runbook Runner -> W3 Desktop Observe
 W4 Skill Manager -> W5 Memory Explainability
 W6 Voice Plan Control -> W7 Remote/LAN Control -> W8 Desktop Control
+W9 Open-Loop Radar -> W10 Credential & Permission Vault
+W11 Context Assembly Engine -> W12 Entity Graph & Tags
 ```
 
 ## Was aus anderen Projekten uebernommen werden soll
@@ -144,6 +146,84 @@ Nicht uebernehmen:
 - Always-on-Mikrofon als Default
 - Audio-Aufzeichnung ohne sichtbaren Zustand
 
+### Thoth
+
+Uebernehmen:
+
+- Context Studio: Workspace, Memory, Dateien, Tools, Provider und Skills vor jeder Antwort zusammenfuehren
+- MCP-Integration als kontrollierte Erweiterungsschicht
+- Provider-aware Model Routing, aber nicht als Hauptproblem der UI
+- lokale Voice als Kernfaehigkeit
+
+Nicht uebernehmen:
+
+- riesige Super-App-Oberflaeche als Default
+- importierte MCP-Tools automatisch aktivieren
+
+### Remnic
+
+Uebernehmen:
+
+- Memory als lesbare Markdown/YAML-Quelle statt nur als opaque Datenbank
+- Projekt-/Workspace-Scoped Memory
+- Hybrid Recall mit erklaerbarer Trefferherkunft
+- Versionierung, Diff und Rebuildbarkeit von Memory-Indizes
+
+Nicht uebernehmen:
+
+- Memory-Injektion ohne sichtbare Herkunft
+- globale Erinnerungen, die in fremde Workspaces durchsickern
+
+### Runcore
+
+Uebernehmen:
+
+- Open Loops, Alerts, Whiteboard und Voucher-Idee fuer kontrollierte Freigaben
+- Agent-Runtime nicht als Chat, sondern als laufenden Arbeitszustand denken
+
+Nicht uebernehmen:
+
+- proaktive Hinweise ohne Rate Limit
+- Alerts ohne klare Quelle
+
+### Cortask / Lindai-artige Workspace-Agenten
+
+Uebernehmen:
+
+- isolierte Workspaces mit eigenen Dateien, Memory und Credentials
+- Datei- und Tool-Zugriff als Access-Level: none, read, write, full
+- Custom Skills nur mit sichtbarem Risiko
+
+Nicht uebernehmen:
+
+- Full-Access als bequemen Default
+- Credentials in normaler Konfiguration, Logs oder Prompts
+
+### Omni-artige Desktop-Assistenten
+
+Uebernehmen:
+
+- Personen, Projekte, Dateien, Apps und Webseiten als Entitaeten markieren
+- Kontext ueber Tags statt nur ueber Chat-Historie finden
+
+Nicht uebernehmen:
+
+- quer durch alle Apps greifen, bevor Auth, Audit und Access-Level stehen
+
+### Khoj / Letta / Mem0 / Supermemory
+
+Uebernehmen:
+
+- stateful Agents mit Memory-Scopes
+- Memory-Scopes: user, workspace, session, agent und run
+- Tags, Container, Graph-Ideen und Webhooks als spaeterer Ausbau
+- Agents mit eigener Wissensbasis, Persona, Modell und Tools pro Workspace
+
+Nicht uebernehmen:
+
+- Cloud-Memory als Voraussetzung
+- Memory ohne Loesch-, Erklaer- und Exportpfad
+
 ## Harte Produktregeln
 
 - Local-first ist Standard.
@@ -157,6 +237,13 @@ Nicht uebernehmen:
 - Kein Always-on-Mikrofon als Default.
 - Keine Remote-Control ohne Auth, Audit und Opt-in.
 - Memory muss sichtbar, editierbar und loeschbar sein.
+- Memory muss Quelle, Zeit, Workspace und Grund der Nutzung zeigen.
+- Memory-Indexe muessen rebuildbar sein; rohe Eintraege bleiben lesbar.
+- Kein Credential darf in Plain JSON, Logs, Prompts oder sichtbarer UI landen.
+- Tool-Zugriff wird pro Workspace beschraenkt.
+- Vor Tool-Ausfuehrung muss ein Context Bundle existieren.
+- Kontext darf nur aus erlaubten Quellen kommen.
+- Proaktive Hinweise brauchen Quiet Hours, Rate Limits und "Warum meldest du dich?".
 
 ## Gute Implementierungsreihenfolge
 
@@ -234,6 +321,72 @@ Bauen:
 - "Vergiss alles zu X" mit Vorschau
 - Audit fuer Memory-Delete
 
+### W9 Open-Loop Radar
+
+Ziel: JARVIS verwaltet offene Schleifen sichtbar.
+
+Bauen:
+
+- offene Zusagen
+- Blocker
+- Reminder
+- Runbook-Wartepunkte
+- Whiteboard-Notizen
+- Quelle und Faelligkeit je Eintrag
+
+Nicht bauen:
+
+- keinen Autopilot
+- keine Hinweise ohne Quiet Hours und Rate Limit
+
+### W10 Credential & Permission Vault
+
+Ziel: Credentials und Tool-Rechte werden zentral und sicher verwaltet.
+
+Bauen:
+
+- Credential-Status ohne Secret-Anzeige
+- Tool-Anforderungen sichtbar machen
+- Workspace Access-Level
+- Audit fuer Credential-Nutzung
+
+Nicht bauen:
+
+- keine Secrets in `.json`, Logs oder Prompts
+- keine Tool-Ausfuehrung nur wegen vorhandenem Credential
+
+### W11 Context Assembly Engine
+
+Ziel: JARVIS baut vor Antworten und Tool-Plaenen einen strukturierten Kontext.
+
+Bauen:
+
+- Context Bundle mit Workspace, Memory, aktiver App, Dateien, Skills und Tools
+- Quelle und Grund je Kontextteil
+- Token-Budget
+- Debugansicht "Welche Informationen nutze ich gerade?"
+
+Nicht bauen:
+
+- keine stille globale Memory-Injektion
+- keine Datei-Inhalte ohne Workspace-Recht
+
+### W12 Entity Graph & Tags
+
+Ziel: JARVIS verknuepft Personen, Projekte, Dateien, Apps, Entscheidungen und Gespraeche.
+
+Bauen:
+
+- Entity-Tabelle
+- Tags fuer Sessions, Memory, Files und Open Loops
+- Entity-Suche
+- Korrektur im Memory Editor
+
+Nicht bauen:
+
+- keinen schweren Graph-Server im MVP
+- keine Entitaeten ohne Quelle
+
 ## Anti-Patterns
 
 Nicht tun:
@@ -246,6 +399,10 @@ Nicht tun:
 - JSON-Waende als Hauptansicht anzeigen
 - neue externe Dependencies ohne klaren Grund einfuehren
 - Remote/Voice/Desktop-Control heimlich aktivieren
+- Credentials in Prompts injizieren
+- MCP-Server ungeprueft aktivieren
+- globale Memory ohne Workspace-Scope nutzen
+- Proaktivitaet ohne Quiet Hours und Rate Limits starten
 
 ## Erwartete Arbeitsweise
 

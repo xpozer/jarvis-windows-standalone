@@ -67,7 +67,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
-| Operator Roadmap | vorbereitet | `docs/OPERATOR_ROADMAP.md` definiert O1-O9 fuer Memory, Tool Execution und Ambient Mode |
+| Operator Roadmap | vorbereitet | `docs/OPERATOR_ROADMAP.md` definiert O1-O9, W1-W12 und die tiefer recherchierten Benchmark-Muster fuer Memory, Tools, Context Assembly und sichere Operator-Faehigkeiten |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
@@ -242,8 +242,8 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 | `docs/real-assist-roadmap.md` | Archivierte Real Assist Produktlinie mit Privacy Regeln und Testplan |
 | `docs/FRONTEND_LIVING_UI_VISION.md` | Living UI Vision mit Leitsatz, DO/DONT-Prinzipien, 10 LU-Tracks, Tabu-Liste und Performance-Budget fuer Frontend-Iterationen |
 | `docs/FRONTEND_F_ROADMAP.md` | Master-Plan fuer den Frontend-Redesign in sechs Bloecken (F1-F6) mit Akzeptanzkriterien und Mapping zu den frueheren Tracks |
-| `docs/AI_OPERATOR_BRIEFING.md` | Pflicht-Briefing fuer Coding-KIs vor Arbeit an der Operator Roadmap |
-| `docs/OPERATOR_ROADMAP.md` | Operator-Phase O1-O9 plus Benchmark-Upgrades W1-W8 und Master Prompt fuer Python/FastAPI Coding-KIs |
+| `docs/AI_OPERATOR_BRIEFING.md` | Pflicht-Briefing fuer Coding-KIs vor Arbeit an der Operator Roadmap; enthaelt Benchmark-Regeln, Sicherheitsgrenzen und W1-W12 Richtung |
+| `docs/OPERATOR_ROADMAP.md` | Operator-Phase O1-O9 plus Benchmark-Upgrades W1-W12 und Master Prompt fuer Python/FastAPI Coding-KIs |
 | `CHANGELOG.md` | Versionierte Änderungen |
 | `PROJECT_STATUS.md` | Projektstand, offene Todos, Risiken und nächster sinnvoller Schritt |
 

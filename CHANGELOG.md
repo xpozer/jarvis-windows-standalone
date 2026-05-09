@@ -39,6 +39,9 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Operator Benchmark Roadmap: Upgrade-Linie W1-W8 aus Vergleich mit lokalen AI-Assistant-/Operator-Projekten ergaenzt.
 - AI Operator Briefing: neue Pflichtdatei fuer Coding-KIs mit Zielbild, Regeln, Benchmark-Impulsen und W1-W8 Umsetzungslinie.
 - Operator Roadmap: Master Prompt fuer Python/FastAPI Coding-KIs fuer W1 Workspace Layer ergaenzt.
+- Intensiv-Benchmark Roadmap: W9-W12 fuer Open-Loop Radar, Credential & Permission Vault, Context Assembly Engine und Entity Graph & Tags ergaenzt.
+- AI Operator Briefing erweitert um Thoth, Remnic, Runcore, Cortask/Lindai, Omni, Khoj, Letta, Mem0 und Supermemory als konkrete Produktmuster.
+- Neue verbindliche Operator-Regeln fuer Memory-Scopes, Context Bundles, Credential-Sicherheit, Workspace-Access-Level und proaktive Hinweise dokumentiert.
 
 ### Changed
 

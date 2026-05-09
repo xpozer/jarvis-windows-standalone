@@ -41,12 +41,34 @@ Referenzpunkte:
 | MemX / lokale Memory-Forschung | Erklaerbare lokale Langzeit-Memory | Memory-Quellen, Confidence, "Warum weisst du das?", Forget by topic | Keine halluzinierten Erinnerungen ohne Quelle |
 | AURA / Voice-Agent-Pipelines | Voice -> Tool Use -> TTS als echter Loop | Sprachbefehle koennen Plaene ausloesen und Fortschritt vorlesen | Kein Always-on als Default |
 
+Zusatzmuster aus tieferer Recherche:
+
+| Projekt / Muster | Was dort stark ist | Konkrete Ableitung fuer JARVIS | Prioritaet |
+|---|---|---|---|
+| Thoth | Local-first Desktop Assistant mit Memory, Tools, Workflows, MCP, Provider-Routing und lokaler Voice | Context Studio: aktive Dateien, Memory, Tools, Provider und Skills vor jeder Aktion sauber zusammensetzen | W11 |
+| Remnic | Lokale Agent-Memory mit Markdown/YAML als Source of Truth, Hybrid Search, Projekt-Scope, Recall-Observability | Memory nicht nur speichern, sondern versionierbar, grepbar, erklaerbar und workspace-scoped machen | W5/W12 |
+| Runcore | Agent-Runtime mit Memory, Whiteboard, Vouchers, Alerts und Open Loops | Open-Loop-Radar fuer Aufgaben, Erinnerungen, Blocker und offene Zusagen | W9 |
+| Cortask / lokale Workspace-Agenten | Isolierte Workspaces mit eigenen Dateien, Credentials, Chat-Verlauf und Memory | Workspace-Isolation wird Sicherheitsgrenze, nicht nur UI-Filter | W1/W10 |
+| Lindai-artige Desktop-Agenten | Lokale Datei-Aktionen mit Access-Level und optionalen Custom Skills | Tool-Rechte pro Workspace: none, read, write, full | W10 |
+| Omni-artige Desktop-Assistenten | Personen, Projekte, Dateien, Apps und Webseiten als taggbare Entitaeten | Entity Graph fuer People/Projects/Files/Apps statt reiner Chat-Suche | W12 |
+| Khoj | Self-hostable Second Brain, eigene Agents, Scheduling, Deep Research, Docs/Web/Apps | Agenten duerfen eigene Wissensbasis, Tools und Modelle bekommen, aber sichtbar im Workspace | W4/W11 |
+| Letta / Mem0 / Supermemory | Stateful Agents, scoped memory, Memory API, Tags, Graph/Container, Webhooks/OCR | Memory-Kernel mit Scopes: user, workspace, session, agent, run | W5/W12 |
+| SideSeat / Workstream-artige Dev-Workbench | Tool Calls, Modellantworten und Prompts in einer Timeline mit Observability | Operator-Timeline als Debug-/Audit-Sicht fuer Plan, Tool, Memory und Modell | W2/W8 |
+| MCPTotal / MCP-Hosts | Zentralisierte Tool-Verwaltung und Tool-Vertrauen | MCP-Server erst importieren, testen, risk-leveln, dann aktivieren | W4/W10 |
+
 Abgeleitete Produktprinzipien:
 
 - JARVIS bleibt local-first und kontrollierbar.
 - Normale Chats und Operator-Aktionen werden sichtbar getrennt.
 - Riskante Tools brauchen immer Freigabe.
 - Memory muss erklaerbar, editierbar und loeschbar bleiben.
+- Memory hat Scopes: user, workspace, session, agent und run.
+- Memory braucht Source of Truth: rohe Eintraege bleiben lesbar, Indexe sind rebuildbar.
+- Jede Kontext-Injektion braucht Quelle, Zeit und Grund.
+- Vor jeder Tool-Ausfuehrung gibt es Context Assembly: Workspace, Memory, aktive App, relevante Dateien, erlaubte Tools.
+- Tool- und Datei-Rechte werden pro Workspace begrenzt: none, read, write, full.
+- Credentials gehoeren in einen Vault, nie in Plain JSON, Logs, Prompts oder sichtbare UI.
+- Offene Schleifen brauchen Rate Limits, Quiet Hours und klare Herkunft.
 - Neue Macht kommt als Modul/Panel, nicht als vollgestopfte Startseite.
 - Voice, Desktop Control und Remote Control werden nie still im Hintergrund aktiviert.
 
@@ -165,6 +187,94 @@ Diese Punkte sind wertvoll, aber riskanter. Sie kommen erst nach W1-W5.
 | W6 Voice Plan Control | Voice kann Runbooks starten, pausieren und Status vorlesen | braucht stabile Runbooks |
 | W7 Remote/LAN Control | JARVIS ueber lokalen Web-Link oder Remote-Key bedienen | braucht harte Auth und Audit |
 | W8 Desktop Control | kontrolliertes Click/Type/App-Control | braucht Desktop Observe und Approval UX |
+
+### W9-W12: Spaeterer Benchmark-Backlog
+
+Diese Punkte sind aus der tieferen Benchmark-Recherche abgeleitet. Sie sind nicht vor W1-W5 dran, aber sie geben den naechsten Ausbaupfad vor.
+
+| Block | Ziel | Warum wichtig | Voraussetzung |
+|---|---|---|---|
+| W9 Open-Loop Radar | Offene Zusagen, Blocker, Erinnerungen, Alerts und Whiteboard zentral sichtbar machen | JARVIS wird proaktiv nuetzlich, ohne sofort Desktop-Control zu brauchen | O9 Proaktive Trigger, W1 Workspaces |
+| W10 Credential & Permission Vault | Credentials, Tool-Rechte und Workspace-Access-Level sicher verwalten | Ohne Vault sind Remote, Email, Kalender, MCP und Desktop-Control zu riskant | W1 Workspaces, O5 Approval |
+| W11 Context Assembly Engine | Vor jeder Antwort/Aktion strukturiert Kontext aus Workspace, Memory, Dateien, aktiver App und Skills bauen | Der Agent wird besser, weil er nicht blind auf Chat-Verlauf reagiert | W1, W3, W4, W5 |
+| W12 Entity Graph & Tags | Personen, Projekte, Dateien, Apps, Gesprache und Entscheidungen als Entitaeten verknuepfen | Suchen, Erinnern und Planen werden operator-tauglich statt keyword-lastig | W5 Memory Explainability |
+
+### W9: Open-Loop Radar
+
+Inspiration: Runcore Alerts/Open Loops, Khoj Scheduling.
+
+Ziel:
+
+JARVIS erkennt und verwaltet offene Schleifen: versprochene Aufgaben, wartende Entscheidungen, Reminder, blockierte Runbooks und wiederkehrende Checks.
+
+Akzeptanzkriterien:
+
+- `GET /open-loops` listet offene Schleifen nach Workspace.
+- `POST /open-loops` erstellt manuelle Schleifen.
+- `PATCH /open-loops/{id}` setzt Status, Faelligkeit, Prioritaet und Quelle.
+- Chat kann "Was ist noch offen?" workspace-bezogen beantworten.
+- Proaktive Trigger duerfen nur aus erlaubten Open Loops entstehen.
+- Quiet Hours und Rate Limits gelten immer.
+- Jeder automatische Hinweis erklaert Quelle und Grund.
+
+Aufwand: 5-8 Personentage.
+
+### W10: Credential & Permission Vault
+
+Inspiration: Cortask-Workspace-Isolation, Lindai Access-Level, MCP-Host Tool Trust.
+
+Ziel:
+
+JARVIS bekommt eine sichere Verwaltungsflaeche fuer Credentials, Tool-Rechte und Workspace-Zugriff. Damit werden Email, Kalender, Remote, MCP und Desktop-Control kontrollierbar.
+
+Akzeptanzkriterien:
+
+- Vault speichert Secrets nur lokal und nie im Klartext in Logs, Prompts oder UI.
+- Tools deklarieren benoetigte Credentials und Access-Level.
+- Workspaces koennen Tool-Zugriff auf none/read/write/full setzen.
+- UI zeigt Credential-Status: fehlt, vorhanden, abgelaufen, fehlerhaft.
+- HIGH-Risk-Tools brauchen weiterhin Approval, auch wenn ein Credential vorhanden ist.
+- Audit loggt Nutzung eines Credentials ohne Secret-Wert.
+
+Aufwand: 7-12 Personentage.
+
+### W11: Context Assembly Engine
+
+Inspiration: Thoth Context Studio, Omni Entity Context, Khoj Agent Knowledge.
+
+Ziel:
+
+JARVIS baut vor Antworten und Tool-Plaenen einen expliziten Kontextblock: aktueller Workspace, relevante Memory, aktive App, letzte Dateien, Skill-Hinweise, erlaubte Tools und Risk-Level.
+
+Akzeptanzkriterien:
+
+- Neuer Service `context_assembly` liefert ein strukturiertes Context Bundle.
+- Bundle enthaelt Quellen und Begruendung fuer jeden Kontextteil.
+- Chat, Runbooks und Tool-Plans nutzen denselben Context Builder.
+- UI-Debugansicht zeigt "Welche Informationen nutze ich gerade?"
+- Token-Budget begrenzt Memory/Dateien/Skill-Hinweise.
+- Kein Kontext ohne Workspace- und Source-Metadaten.
+
+Aufwand: 6-10 Personentage.
+
+### W12: Entity Graph & Tags
+
+Inspiration: Omni Tags, Supermemory Container Tags, Mem0 Scoped Memory, Letta Stateful Agents.
+
+Ziel:
+
+JARVIS erkennt wichtige Entitaeten und verknuepft sie: Personen, Projekte, Dateien, Apps, Entscheidungen, Aufgaben und Gespraeche.
+
+Akzeptanzkriterien:
+
+- Lokale Entity-Tabelle mit Typ, Name, Aliases, Workspace und Quelle.
+- Memory, Sessions, Files und Open Loops koennen Tags/Entities tragen.
+- `/entities/search?q=` findet verknuepfte Informationen.
+- Memory Editor zeigt Entitaeten und erlaubt Korrektur.
+- "Vergiss Projekt X" zeigt alle betroffenen Sessions, Memory und Entities vor dem Loeschen.
+- Graph-Index ist rebuildbar.
+
+Aufwand: 8-14 Personentage.
 
 ## O1-O3: Persistent Memory and Knowledge
 
@@ -482,6 +592,9 @@ Nicht jetzt starten:
 - Desktop Click/Type Control
 - Remote Control ohne Auth-Konzept
 - Skill Marketplace ohne Review
+- Credential-Speicherung ohne Vault
+- Open-Loop-Autopilot ohne Quiet Hours und Rate Limits
+- MCP-Server automatisch aktivieren
 
 ## Master Prompt fuer Python/FastAPI Coding-KIs
 
