@@ -4,10 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
-## [Unreleased]
+## [B6.7.0] - 2026-05-09
+
+> **Major-Bump:** Mit O1-O9 wechselt JARVIS von "Voice-Chat mit HUD" zu "Operator-System". Persistente Memory-Schicht, Tool-Execution mit Approval-Gates, Tray/Ambient-Modus und proaktive Trigger sind erstmalig zusammen verfuegbar. Das rechtfertigt den Sprung von B6.6.x auf B6.7.0.
 
 ### Added
 
+- F7 Settings-Modal (PR #73): `/settings` oeffnet vollwertiges Modal mit Voice-Picker (17 deutsche edge-tts Neural-Voices), Tempo- und Tonhoehen-Sliders, Test- und Reset-Buttons. F11 .gitignore-Cleanup whitelistet `frontend/src/data/`.
+- F8 Sentence-Streaming TTS (PR #74): JARVIS startet Edge-TTS satzweise sobald `. ! ?` im LLM-Stream auftaucht; AbortController stoppt laufende Fetches sauber bei Mid-Stream-Wechsel.
+- F10 Piper Offline-Fallback (PR #75): Engine-Picker zwischen edge-tts (online, neural) und Piper (offline, lokal). Piper als soft-optional Pip-Dep; Thorsten-Modell wird auf Knopfdruck aus HuggingFace geladen. Backend-Service `services/piper_tts.py` und Routen `/voice/tts/engines`, `/voice/piper/download`.
 - Operator Roadmap unter `docs/OPERATOR_ROADMAP.md` ergaenzt.
 - Die naechste Entwicklungsphase ist in drei Linien gegliedert: Persistent Memory, Tool Execution und Ambient Mode.
 - Konkrete PR-Reihenfolge O1-O9 definiert; empfohlener Einstieg ist O1 Session Memory MVP.

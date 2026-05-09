@@ -53,6 +53,9 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend Dependencies | erledigt | Dependabot PR #11 wurde gemergt; `three` und `@types/three` stehen auf `0.184.0` |
 | Backend Integration | erledigt | Backend Health, DiagCenter, Automation Audit und CLI Smoke Checks sind angebunden |
 | Living UI Vision | erledigt | Vision-Dokument `docs/FRONTEND_LIVING_UI_VISION.md` mit DO/DONT-Prinzipien und LU-Tracks; PR #51 in `main` gemergt |
+| Frontend F10 Piper-Fallback | erledigt | Engine-Picker edge ↔ piper; Piper soft-optional, Modell-Auto-Download via HuggingFace; `/voice/tts` akzeptiert `engine`-Field |
+| Frontend F8 Sentence-Stream | erledigt | TTS startet satzweise (`. ! ?`) parallel zur LLM-Antwort; AbortController bei Mid-Stream-Wechsel; spuerbar schnellerer Voice-Loop |
+| Frontend F7 Settings-Modal | erledigt | `/settings` mit Voice-Picker (17 Neural-Voices), Tempo, Tonhoehe, Test-Button; F11 .gitignore-Whitelist fuer `frontend/src/data/` |
 | Frontend F5d Neural-TTS | erledigt | edge-tts Azure Neural Voices; Default `de-DE-KatjaNeural`; `POST /voice/tts` streamt MP3; LocalStorage-persistierte Stimm-Auswahl |
 | Frontend F5c Voice-Out | erledigt | TTS-Hook lesen JARVIS-Antworten vor; Mute-Toggle in der Iron-Man-Shell; durch F5d (edge-tts) abgeloest |
 | Frontend F6 Modals | erledigt | Glasmorphism-Modale (ESC, Click-Outside, Stack); Slash-Routing fuer 8 Pages; ConversationStream zeigt Antworten live |
@@ -79,8 +82,13 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 
 ## Erledigte Updates
 
-### Unreleased
+### B6.7.0
 
+**Major-Bump:** JARVIS wechselt von Voice-Chat zu Operator-System. Memory + Tools + Ambient sind erstmalig zusammen verfuegbar.
+
+- F7 Settings-Modal gemergt (PR #73): Voice-Picker, Tempo/Tonhoehe, Test-Button; F11 .gitignore-Whitelist fuer `frontend/src/data/`.
+- F8 Sentence-Streaming TTS gemergt (PR #74): satzweises Vorlesen parallel zum LLM-Stream; AbortController bei Wechsel.
+- F10 Piper Offline-Fallback gemergt (PR #75): Engine-Picker edge↔piper, Modell-Auto-Download, soft-optional Pip-Dep.
 - Operator Roadmap als naechste Entwicklungsphase dokumentiert.
 - O1 Session Memory MVP als naechster sinnvoller Einstieg festgelegt.
 - Reihenfolge fixiert: Memory zuerst, dann Tool-Safety, dann Ambient Mode.
