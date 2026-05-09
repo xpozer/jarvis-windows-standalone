@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.10.0] - 2026-05-09
+
+### Added
+
+- W8a App & Media Control: JARVIS kann lokale Apps und Medien steuern.
+- `media.play_pause`, `media.next`, `media.prev`, `media.volume_up`, `media.volume_down`, `media.mute` via Windows Media Keys (kein externer API-Key noetig).
+- `media.now_playing` liest den aktuellen Track aus dem Spotify-Fenstertitel.
+- `app.focus` bringt ein Fenster per Titelsuche in den Vordergrund.
+- `app.start` (MEDIUM, mit Freigabe) startet eine lokale .exe.
+- `app.stop` (MEDIUM, mit Freigabe) beendet einen Prozess sicher (Systemprozesse geblockt).
+- Spotify Web API optional: Suche und Wiedergabe per Name ohne manuelle URI.
+- `GET /spotify/status`, `POST /spotify/config`, `GET /spotify/auth-url`, `GET /spotify/auth-callback`, `GET /spotify/current`, `GET /spotify/search`, `POST /spotify/play`, `POST /spotify/pause`, `POST /spotify/resume`, `DELETE /spotify/disconnect`.
+- PKCE OAuth Flow ohne Client-Secret (nur Client-ID noetig).
+- Spotify-Tokens werden lokal gespeichert, nie geloggt oder in die DB geschrieben.
+- `GET /app-control/status`, `GET /app-control/now-playing`.
+
 ## [B6.9.0] - 2026-05-09
 
 ### Added

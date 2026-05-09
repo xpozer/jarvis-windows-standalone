@@ -83,6 +83,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | W3 Desktop Observe | erledigt | Fensterliste, aktives Fenster, Bildschirmmetadaten; read-only, kein Click/Type |
 | W4 Skill Manager | erledigt | Skills aktivieren/deaktivieren, Risk-Level, Trigger-Test, Reload-UI |
 | W5 Memory Explainability | erledigt | explain_query, forget_preview, forget_confirm, workspace_summary; Audit fuer delete_session/delete_message |
+| W8a App & Media Control | erledigt | Windows Media Keys via ctypes, now_playing aus Spotify-Fenstertitel, app.focus/start/stop, Spotify Web API optional per PKCE OAuth |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -266,7 +267,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W6 Voice Plan Control aus docs/OPERATOR_ROADMAP.md.
+Naechster sinnvoller Produktschritt: W9 Open-Loop Radar aus docs/OPERATOR_ROADMAP.md.
 
 ## Pflege Ablauf
 

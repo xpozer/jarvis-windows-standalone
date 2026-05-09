@@ -583,6 +583,7 @@ Erledigter Stand:
 - W4 Skill Manager: erledigt (PR #90)
 - W11 Context Assembly Engine: erledigt (PR #87)
 - W5 Memory Explainability: erledigt (PR #91)
+- W8a App & Media Control: erledigt (PR #92)
 
 Warum W5 als naechstes:
 

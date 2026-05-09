@@ -55,6 +55,8 @@ from routes.plans import router as plans_router
 from routes.proactive import router as proactive_router
 from routes.runbooks import router as runbooks_router
 from routes.desktop import router as desktop_router
+from routes.app_control import router as app_control_router
+from routes.spotify import router as spotify_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -171,6 +173,8 @@ app.include_router(plans_router)
 app.include_router(proactive_router)
 app.include_router(runbooks_router)
 app.include_router(desktop_router)
+app.include_router(app_control_router)
+app.include_router(spotify_router)
 
 
 @app.get("/", include_in_schema=False)
