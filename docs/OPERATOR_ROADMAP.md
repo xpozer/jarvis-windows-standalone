@@ -16,6 +16,149 @@ O7 Memory Editor -> O8 Multi-Step Plans -> O9 Proactive Triggers
 
 Ambient Mode kommt bewusst nicht zuerst. Ein Assistent, der immer zuhoert, aber wenig Kontext und keine sichere Handlungsschicht hat, wirkt schnell wie Spielerei oder Risiko.
 
+## Benchmark-Impulse aus aehnlichen Projekten
+
+Nach O1-O9 ist JARVIS nicht mehr nur Chat, sondern ein lokaler Operator-Kern. Der naechste Schritt ist, gezielt die staerksten Muster anderer lokaler AI-Assistant-Projekte zu uebernehmen, ohne JARVIS zu ueberladen oder die Sicherheitsregeln aufzuweichen.
+
+Referenzpunkte:
+
+| Projekt / Muster | Was dort stark ist | Was JARVIS uebernehmen sollte | Grenze fuer JARVIS |
+|---|---|---|---|
+| AnythingLLM | Workspaces, lokale Modelle, RAG, Agent Skills, Erweiterungen | Workspace Layer fuer Arbeit, SAP/VDE, Lernen, Code, Privat und System | Kein generischer App-Baukasten als Haupt-UI |
+| DecisionsAI | Step Runner, Voice, Snippets, Desktop-Agent, Remote Control | Runbook Runner, wiederholbare Operator-Plaene, sichere Snippets | Kein Remote-Control ohne explizite Aktivierung |
+| DesktopCtl | Klare Desktop-Observe/Control API fuer Screen, Maus, Tastatur | Desktop Observe zuerst: Fensterliste, aktives Fenster, Screenshot-Metadaten | Keine unbestaetigten Click/Type/Delete Aktionen |
+| OpenOcto | Personas, Memory, Voice-Kalibrierung, Backend-Auswahl | Persona/Profile pro Workspace und Voice-Profil pro Modus | Keine Persona-Spielerei auf der Startseite |
+| Zenii | Lokaler API-Kern, Plugin-System, Scheduling, Memory | Lokaler Plugin-/Skill-Manager mit Risikoanzeige und Zeitplaenen | Keine Marketplace-Ausfuehrung ohne Review |
+| WindOp-artige Operatoren | Windows-Fokus, Shell, Desktop Control, Memory | Windows-Operator-Faehigkeiten mit Approval-Gates | Shell bleibt HIGH-Risk, kein Blindlauf |
+| OpenClaw-artige Agenten | Skills, Messaging-Kanaele, persistent memory, Tool-Execution | Skill-System staerken und Kanaele spaeter optional anbinden | Messaging/Remote bleibt opt-in |
+| MemX / lokale Memory-Forschung | Erklaerbare lokale Langzeit-Memory | Memory-Quellen, Confidence, "Warum weisst du das?", Forget by topic | Keine halluzinierten Erinnerungen ohne Quelle |
+| AURA / Voice-Agent-Pipelines | Voice -> Tool Use -> TTS als echter Loop | Sprachbefehle koennen Plaene ausloesen und Fortschritt vorlesen | Kein Always-on als Default |
+
+Abgeleitete Produktprinzipien:
+
+- JARVIS bleibt local-first und kontrollierbar.
+- Normale Chats und Operator-Aktionen werden sichtbar getrennt.
+- Riskante Tools brauchen immer Freigabe.
+- Memory muss erklaerbar, editierbar und loeschbar bleiben.
+- Neue Macht kommt als Modul/Panel, nicht als vollgestopfte Startseite.
+- Voice, Desktop Control und Remote Control werden nie still im Hintergrund aktiviert.
+
+## W1-W5: Benchmark-Upgrades nach O1-O9
+
+Diese neue Upgrade-Linie baut auf dem gemergten Operator-Stack auf. Sie ist bewusst nach Nutzen und Risiko sortiert.
+
+```text
+W1 Workspace Layer -> W2 Runbook Runner -> W3 Desktop Observe
+W4 Skill Manager -> W5 Memory Explainability
+```
+
+### W1: Workspace Layer
+
+Inspiration: AnythingLLM Workspaces, OpenOcto Profile.
+
+Ziel:
+
+JARVIS trennt Arbeit, SAP/VDE, Lernen, Code, Privat und System sauber voneinander. Sessions, Memory, Tool-Kontext und UI-Filter bekommen einen aktiven Workspace.
+
+Akzeptanzkriterien:
+
+- `GET /workspaces` liefert Default-Workspaces.
+- `POST /workspaces`, `PATCH /workspaces/{id}`, `DELETE /workspaces/{id}` sind vorhanden.
+- Chat akzeptiert optional `workspace_id`.
+- Conversations speichern `workspace_id` rueckwaertskompatibel.
+- `/memory/sessions`, `/memory/search` und `/memory/editor` koennen nach Workspace filtern.
+- Frontend hat einen kompakten Workspace Switcher.
+- Neuer Chat bleibt im aktiven Workspace.
+- Startseite bleibt clean.
+
+Aufwand: 4-6 Personentage.
+
+### W2: Runbook Runner
+
+Inspiration: DecisionsAI Step Runner, agentische Workflows.
+
+Ziel:
+
+O8-Plaene werden speicherbar, wiederholbar und bedienbar. JARVIS kann aus einem Plan ein Runbook machen, das der Nutzer Schritt fuer Schritt kontrolliert.
+
+Akzeptanzkriterien:
+
+- Plaene koennen gespeichert und geladen werden.
+- Runbooks zeigen Steps, Status, Ergebnis, Fehler und Approval-Blocker.
+- Schritt wiederholen, Schritt ueberspringen und Plan abbrechen sind moeglich.
+- Runbook-Ausfuehrung schreibt Audit.
+- Erfolgreiche Runbooks koennen als Bericht exportiert werden.
+- Keine HIGH-Aktion laeuft ohne Approval.
+
+Aufwand: 5-8 Personentage.
+
+### W3: Desktop Observe
+
+Inspiration: DesktopCtl, WindOp-artige Windows Operatoren.
+
+Ziel:
+
+JARVIS kann den lokalen Desktop lesen, aber noch nicht blind steuern. Das ist die sichere Vorstufe zu echter Computer Control.
+
+Akzeptanzkriterien:
+
+- Tool `desktop.list_windows` liefert Fensterliste.
+- Tool `desktop.active_window` liefert aktives Fenster.
+- Tool `desktop.screenshot_meta` liefert Screenshot-Metadaten oder sicheren Pfad.
+- UI zeigt Desktop Observe Status.
+- Alle Desktop-Tools sind LOW oder MEDIUM, solange sie nicht klicken/tippen.
+- Click/Type/Shell bleiben explizit ausserhalb dieses Blocks.
+
+Aufwand: 5-7 Personentage.
+
+### W4: Skill Manager
+
+Inspiration: AnythingLLM Agent Skills, OpenClaw/OpenOcto Skill-Systeme, Zenii Plugin-System.
+
+Ziel:
+
+JARVIS Skills werden nicht nur Dateien, sondern kontrollierbare lokale Erweiterungen mit Status, Risiko und Testlauf.
+
+Akzeptanzkriterien:
+
+- Skill Manager UI listet Skills aus `SKILL.md`.
+- Skills koennen aktiviert/deaktiviert werden.
+- Trigger koennen getestet werden.
+- Benoetigte Tools und Risk-Level sind sichtbar.
+- Skill-Reload ist ueber UI moeglich.
+- Neue Skills bleiben lokal und werden nicht automatisch aus fremden Quellen ausgefuehrt.
+
+Aufwand: 4-7 Personentage.
+
+### W5: Memory Explainability
+
+Inspiration: MemX, lokale agentische Memory-Systeme.
+
+Ziel:
+
+JARVIS kann erklaeren, warum er etwas weiss, wann er es gelernt hat und wie man es gezielt vergessen laesst.
+
+Akzeptanzkriterien:
+
+- Memory-Treffer zeigen Quelle, Zeit, Workspace und Confidence.
+- Chat kann "Warum weisst du das?" beantworten.
+- "Vergiss alles zu X" sucht passende Eintraege vor und verlangt Bestaetigung.
+- Memory-Deletes landen im Audit.
+- Memory-Zusammenfassung pro Workspace ist sichtbar.
+- Kein Memory wird ohne Quelle als Fakt injiziert.
+
+Aufwand: 5-8 Personentage.
+
+### W6-W8: Spaetere High-Impact-Erweiterungen
+
+Diese Punkte sind wertvoll, aber riskanter. Sie kommen erst nach W1-W5.
+
+| Block | Ziel | Warum spaeter |
+|---|---|---|
+| W6 Voice Plan Control | Voice kann Runbooks starten, pausieren und Status vorlesen | braucht stabile Runbooks |
+| W7 Remote/LAN Control | JARVIS ueber lokalen Web-Link oder Remote-Key bedienen | braucht harte Auth und Audit |
+| W8 Desktop Control | kontrolliertes Click/Type/App-Control | braucht Desktop Observe und Approval UX |
+
 ## O1-O3: Persistent Memory and Knowledge
 
 ### Entscheidung
@@ -312,23 +455,23 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **Operator-Stack Review und Merge** sein.
+Der naechste PR sollte **W1 Workspace Layer** sein.
 
 Warum:
 
-- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
-- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
-- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
-- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
+- O1 bis O9 sind in `main` integriert und liefern den Operator-Kern.
+- Workspaces geben Memory, Tools, Skills und Proaktivitaet eine klare Ordnung.
+- Der Nutzen ist sofort sichtbar, ohne riskante Desktop-Control oder Always-on-Audio zu starten.
+- W1 ist die Grundlage fuer Runbooks, Skill Manager und Memory Explainability.
 
 Branch:
 
 ```text
-main
+feat/operator-w1-workspace-layer
 ```
 
 Nicht jetzt starten:
 
-- Always-on Wakeword
-- Shell/Delete Tools
-- automatische Semantic Memory Writes ohne Editor
+- Desktop Click/Type Control
+- Remote Control ohne Auth-Konzept
+- Skill Marketplace ohne Review
