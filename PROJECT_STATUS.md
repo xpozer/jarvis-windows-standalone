@@ -67,7 +67,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
-| Operator Roadmap W1-W6 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control und W11 Context Assembly sind umgesetzt |
+| Operator Roadmap W1-W7 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control, W7 Remote/LAN Guard und W11 Context Assembly sind umgesetzt |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
@@ -267,7 +267,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W7 Remote/LAN Control aus docs/OPERATOR_ROADMAP.md, aber nur mit Auth, Audit und Opt-in.
+Naechster sinnvoller Produktschritt: W8 Desktop Control aus docs/OPERATOR_ROADMAP.md, aber nur nach Observe-Status, sichtbarem Plan, Approval-Gate und ohne Blindlauf.
 
 ## Pflege Ablauf
 

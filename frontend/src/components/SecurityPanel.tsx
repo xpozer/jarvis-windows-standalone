@@ -16,6 +16,19 @@ type WindowsInfo = {
   folders?: string[];
 };
 
+type RemoteStatus = {
+  ok?: boolean;
+  enabled?: boolean;
+  label?: string;
+  token_configured?: boolean;
+  created_at?: string;
+  expires_at?: string;
+  last_seen_at?: string;
+  auth_header?: string;
+  scope?: string;
+  token?: string;
+};
+
 type Props = {
   onSend: (message: string) => void;
 };
@@ -51,6 +64,8 @@ function actionText(action: Action) {
 export function SecurityPanel({ onSend }: Props) {
   const [actions, setActions] = useState<Action[]>([]);
   const [windowsInfo, setWindowsInfo] = useState<WindowsInfo>({});
+  const [remoteStatus, setRemoteStatus] = useState<RemoteStatus>({});
+  const [remoteToken, setRemoteToken] = useState("");
   const [ports, setPorts] = useState<unknown>(null);
   const [status, setStatus] = useState<LoadState>("idle");
   const [error, setError] = useState("");
@@ -66,15 +81,17 @@ export function SecurityPanel({ onSend }: Props) {
     setStatus("loading");
     setError("");
     try {
-      const [pendingData, windowsData, portsData] = await Promise.all([
+      const [pendingData, windowsData, portsData, remoteData] = await Promise.all([
         requestJson("/actions/pending"),
         requestJson("/windows/apps"),
         requestJson("/diagnostic/ports"),
+        requestJson("/remote/status"),
       ]);
       const nextActions = Array.isArray((pendingData as { actions?: unknown[] }).actions) ? (pendingData as { actions: Action[] }).actions : [];
       setActions(nextActions);
       setWindowsInfo(windowsData as WindowsInfo);
       setPorts(portsData);
+      setRemoteStatus(remoteData as RemoteStatus);
       if (!selectedId && nextActions[0]) setSelectedId(nextActions[0].id);
       setStatus("ok");
     } catch (err) {
@@ -127,6 +144,25 @@ export function SecurityPanel({ onSend }: Props) {
     await loadAll();
   }
 
+  async function enableRemote() {
+    setRemoteToken("");
+    const data = await requestJson("/remote/enable", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label: "Operator LAN", ttl_minutes: 60 }),
+    }) as RemoteStatus;
+    setRemoteStatus(data);
+    setRemoteToken(data.token || "");
+    setResult({ status: "Remote/LAN aktiviert", scope: data.scope, expires_at: data.expires_at });
+  }
+
+  async function disableRemote() {
+    setRemoteToken("");
+    const data = await requestJson("/remote/disable", { method: "POST" }) as RemoteStatus;
+    setRemoteStatus(data);
+    setResult({ status: "Remote/LAN deaktiviert" });
+  }
+
   return (
     <section className="jv-security-shell">
       <div className="jv-security-header">
@@ -147,6 +183,7 @@ export function SecurityPanel({ onSend }: Props) {
         <div><b>{actions.length}</b><span>offen</span></div>
         <div><b>{(windowsInfo.apps || []).length}</b><span>Apps</span></div>
         <div><b>{(windowsInfo.folders || []).length}</b><span>Ordner</span></div>
+        <div><b>{remoteStatus.enabled ? "AN" : "AUS"}</b><span>Remote/LAN</span></div>
         <div><b>{status}</b><span>Status</span></div>
       </div>
 
@@ -202,6 +239,26 @@ export function SecurityPanel({ onSend }: Props) {
               </div>
             </>
           ) : <div className="jv-sec-empty">Keine Aktion ausgewählt.</div>}
+        </section>
+
+        <section className="jv-sec-card jv-sec-remote">
+          <div className="jv-sec-title"><h2>Remote / LAN</h2><span>{remoteStatus.enabled ? "aktiv" : "aus"}</span></div>
+          <div className="jv-sec-remote-state">
+            <b>{remoteStatus.enabled ? remoteStatus.label || "Operator LAN" : "Nicht freigegeben"}</b>
+            <p>Nur Status-Ping. Keine Steuerung, keine Dateiaktion, kein Shell-Zugriff.</p>
+            <span>Scope: {remoteStatus.scope || "status-only"}</span>
+            {remoteStatus.expires_at ? <span>Bis: {remoteStatus.expires_at}</span> : null}
+            {remoteStatus.last_seen_at ? <span>Zuletzt: {remoteStatus.last_seen_at}</span> : null}
+          </div>
+          {remoteToken ? (
+            <pre className="jv-sec-token">{remoteToken}</pre>
+          ) : (
+            <div className="jv-sec-token-muted">Token wird nur direkt nach dem Aktivieren angezeigt.</div>
+          )}
+          <div className="jv-sec-buttons">
+            <button onClick={() => void enableRemote()}>60 MIN FREIGEBEN</button>
+            <button className="danger" onClick={() => void disableRemote()}>DEAKTIVIEREN</button>
+          </div>
         </section>
 
         <section className="jv-sec-card jv-sec-debug">

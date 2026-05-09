@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W7 Remote/LAN Control** sein.
+Der naechste PR sollte **W8 Desktop Control** sein.
 
 Erledigter Stand:
 
@@ -583,24 +583,24 @@ Erledigter Stand:
 - W4 Skill Manager: erledigt (PR #90)
 - W5 Memory Explainability: erledigt
 - W6 Voice Plan Control: erledigt
+- W7 Remote/LAN Control: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W7 als naechstes:
+Warum W8 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
-- W7 darf nur LAN/Remote-Status, Auth, Audit und Opt-in liefern.
-- Desktop Click/Type bleibt weiterhin ausserhalb dieses Blocks.
+- W7 liefert LAN/Remote-Status, Auth, Audit und Opt-in, aber keine Fernsteuerung.
+- W8 darf nur kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit liefern.
 
 Branch:
 
 ```text
-feat/operator-w7-remote-lan-control
+feat/operator-w8-desktop-control
 ```
 
 Nicht jetzt starten:
 
-- Desktop Click/Type Control
 - Remote Control ohne Auth-Konzept
 - Skill Marketplace ohne Review
 - Credential-Speicherung ohne Vault

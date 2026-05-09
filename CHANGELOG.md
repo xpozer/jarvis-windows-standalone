@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.3] - 2026-05-09
+
+### Added
+
+- W7 Remote/LAN Control MVP: `/remote/status`, `/remote/enable`, `/remote/disable` und `/remote/ping` ergaenzt.
+- Remote/LAN bleibt bewusst status-only: keine Fernsteuerung, kein Dateizugriff, kein Shell-Zugriff.
+- Remote Tokens werden nur einmal beim Aktivieren angezeigt und lokal nur als Hash gespeichert.
+- Remote/LAN Aktionen schreiben Audit-Eintraege fuer Aktivierung, Deaktivierung und erfolgreiche Token-Pruefung.
+- Sicherheitszentrale zeigt Remote/LAN Status, Laufzeit, Scope und Token-Ausgabe nach Aktivierung.
+
 ## [B6.8.2] - 2026-05-09
 
 ### Added
