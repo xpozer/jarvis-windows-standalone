@@ -60,6 +60,7 @@ from routes.open_loops import router as open_loops_router
 from routes.vault import router as vault_router
 from routes.entities import router as entities_router
 from routes.operator import router as operator_router
+from routes.credential_vault import router as credential_vault_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -181,6 +182,7 @@ app.include_router(open_loops_router)
 app.include_router(vault_router)
 app.include_router(entities_router)
 app.include_router(operator_router)
+app.include_router(credential_vault_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -195,6 +197,7 @@ def root():
         "runtime": "/api/runtime/status",
         "workflows": "/api/runtime/workflows",
         "sidecars": "/api/runtime/sidecars",
+        "credential_vault": "/credential-vault/status",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -222,6 +225,7 @@ def spa_fallback(full_path: str):
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
+        "credential-vault/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
