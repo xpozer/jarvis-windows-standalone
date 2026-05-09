@@ -81,6 +81,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | W11 Context Assembly Engine | erledigt | PR #87: Context Bundle vor Antworten und Tool-Plänen |
 | W2 Runbook Runner | erledigt | Runbooks speichern, laden, ausführen, retry/skip/abort, Report-Export |
 | W3 Desktop Observe | erledigt | Fensterliste, aktives Fenster, Bildschirmmetadaten; read-only, kein Click/Type |
+| W4 Skill Manager | erledigt | Skills aktivieren/deaktivieren, Risk-Level, Trigger-Test, Reload-UI |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -264,7 +265,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W4 Skill Manager aus docs/OPERATOR_ROADMAP.md.
+Naechster sinnvoller Produktschritt: W5 Memory Explainability aus docs/OPERATOR_ROADMAP.md.
 
 ## Pflege Ablauf
 

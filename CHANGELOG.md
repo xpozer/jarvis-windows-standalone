@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.2] - 2026-05-09
+
+### Added
+
+- W4 Skill Manager: Skills sind kontrollierbare lokale Erweiterungen mit Status, Risiko und Testlauf.
+- Neue Skill-Felder: `active`, `risk_level`, `required_tools`, `triggers`, `description`.
+- `GET /skills/{id}` liefert einzelnen Skill mit allen W4-Metadaten.
+- `PATCH /skills/{id}/toggle` aktiviert oder deaktiviert einen Skill.
+- `PATCH /skills/{id}/meta` aktualisiert Risk-Level, benötigte Tools und Trigger.
+- `POST /skills/{id}/test-trigger` prüft Trigger-Match ohne Code auszuführen.
+- Bestehende Endpoints rückwärtskompatibel: GET /skills/list, POST /skills/create, DELETE /skills/{name}, POST /skills/reload.
+- Neue Skills bleiben lokal und werden nicht automatisch aus fremden Quellen ausgeführt.
+
 ## [B6.8.1] - 2026-05-09
 
 ### Added
