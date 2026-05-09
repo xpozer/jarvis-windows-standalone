@@ -24,6 +24,9 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - O5 Confirmation Flow: `/actions/confirm` fuehrt freigegebene Runtime-Aktionen aus, `/actions/cancel` verwirft sie ohne Nebenwirkung.
 - O6 Tray Daemon: optionaler Tray/Headless-Daemon mit `/tray/status`, Pause, Mic-Off und Open-JARVIS Steuerung.
 - O6 Launcher: `START_JARVIS.bat --tray` startet den Tray-Daemon versteckt neben Backend und Frontend.
+- O7 Memory Editor: `/memory/editor` liefert gespeicherte Sessions mit Nachrichten, Summen und Editor-Daten.
+- O7 Memory Kontrolle: Sessions koennen umbenannt und einzelne Nachrichten gezielt vergessen werden.
+- O7 UI: Speicherbanken zeigt eine echte Memory-Editor-Flaeche statt generischer Endpoint-Karten.
 
 ### Changed
 
@@ -34,6 +37,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Memory Retrieval laeuft zunaechst im lokalen Keyword-Modus und bleibt damit ohne neue Runtime-Abhaengigkeit nutzbar.
 - Moderne Write-Tools laufen nie direkt aus `/tools/run`, sondern erst nach expliziter Freigabe.
 - Tray bleibt privacy-schonend default-off: kein Always-on-Audio, kein Roh-Audio, Mic-Off als Standardzustand.
+- Memory bleibt inspizierbar: neue Editor-Aktionen veraendern nur lokale Conversation-Daten.
 
 ## [B6.6.43] - 2026-05-08
 

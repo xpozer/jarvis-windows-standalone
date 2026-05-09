@@ -135,6 +135,7 @@ def _message_from_row(row: sqlite3.Row) -> dict[str, Any]:
     except Exception:
         meta = {}
     item = {
+        "id": row["id"],
         "role": row["role"],
         "time": row["created_at"],
         "text": row["text"],
@@ -168,6 +169,32 @@ def list_sessions(limit: int = 80) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+def list_sessions_with_messages(
+    limit: int = 20, messages_per_session: int = 12
+) -> list[dict[str, Any]]:
+    sessions = list_sessions(limit=limit)
+    out = []
+    for session in sessions:
+        detail = get_session(str(session["id"]))
+        if not detail:
+            continue
+        messages = detail.get("messages", [])
+        detail["messages"] = messages[-max(1, min(messages_per_session, 50)) :]
+        out.append(detail)
+    return out
+
+
+def memory_stats() -> dict[str, int]:
+    init_conversations()
+    with connect() as db:
+        sessions = db.execute("SELECT COUNT(*) AS count FROM chat_sessions").fetchone()
+        messages = db.execute("SELECT COUNT(*) AS count FROM chat_messages").fetchone()
+    return {
+        "total_sessions": int(sessions["count"] if sessions else 0),
+        "total_messages": int(messages["count"] if messages else 0),
+    }
+
+
 def get_session(session_id: str) -> dict[str, Any] | None:
     init_conversations()
     with connect() as db:
@@ -182,6 +209,19 @@ def get_session(session_id: str) -> dict[str, Any] | None:
     data["messages"] = [_message_from_row(row) for row in messages]
     data["message_count"] = len(messages)
     return data
+
+
+def rename_session(session_id: str, title: str) -> dict[str, Any] | None:
+    clean_title = safe_title(title)
+    init_conversations()
+    with connect() as db:
+        result = db.execute(
+            "UPDATE chat_sessions SET title = ?, updated_at = ? WHERE id = ?",
+            (clean_title, now_iso(), session_id),
+        )
+        if result.rowcount <= 0:
+            return None
+    return get_session(session_id)
 
 
 def _tokens(query: str) -> list[str]:
@@ -275,3 +315,19 @@ def delete_session(session_id: str) -> bool:
     with connect() as db:
         result = db.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,))
         return result.rowcount > 0
+
+
+def delete_message(message_id: str) -> dict[str, str] | None:
+    init_conversations()
+    with connect() as db:
+        row = db.execute(
+            "SELECT session_id FROM chat_messages WHERE id = ?", (message_id,)
+        ).fetchone()
+        if not row:
+            return None
+        session_id = str(row["session_id"])
+        result = db.execute("DELETE FROM chat_messages WHERE id = ?", (message_id,))
+        if result.rowcount <= 0:
+            return None
+        db.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (now_iso(), session_id))
+    return {"message_id": message_id, "session_id": session_id}

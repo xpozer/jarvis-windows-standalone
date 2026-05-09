@@ -123,6 +123,7 @@ export const moduleMap: Record<string, DashboardModuleConfig> = {
     title: "Speicherbanken",
     subtitle: "Wissensspeicher, Runtime Gedächtnis, Upload Index und lokale Datenquellen.",
     endpoints: [
+      { title: "Memory Editor", description: "Gespeicherte Gespraeche mit Nachrichten fuer die Kontrollflaeche.", endpoint: "/memory/editor?limit=20" },
       { title: "Runtime Fakten", description: "Persistente Fakten aus SQLite Runtime Gedächtnis.", endpoint: "/api/runtime/memory/facts?limit=20" },
       { title: "Runtime Suche", description: "Suche ueber Runtime Gedächtnis als Funktionscheck.", endpoint: "/api/runtime/memory/search?q=jarvis&limit=10" },
       { title: "Wissensstatus", description: "Speicherstatus der Wissensbasis.", endpoint: "/knowledge/stats" },

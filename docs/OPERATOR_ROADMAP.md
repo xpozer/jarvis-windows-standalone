@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O7 Memory Editor** sein.
+Der naechste PR sollte **O8 Multi-Step Plans und Live-HUD** sein.
 
 Warum:
 
-- O1 bis O6 liefern persistente Sessions, Memory-Suche, sichere Tools, Ambient-Frontend, Approval-Gates und Tray-Erreichbarkeit.
-- Memory wird jetzt wirklich produktiv, braucht aber eine sichtbare Kontrollflaeche fuer Suchen, Bearbeiten, Loeschen und Vergessen.
-- Der Nutzer muss pruefen koennen, was JARVIS gespeichert hat, bevor automatische Semantic-Memory-Writes sinnvoll sind.
-- O7 bleibt local-first und vermeidet neue Modell- oder Embedding-Abhaengigkeiten.
+- O1 bis O7 liefern persistente Sessions, Memory-Suche, Memory-Kontrolle, sichere Tools, Approval-Gates und Tray-Erreichbarkeit.
+- Die Tool-Engine kann lesen und Write-Aktionen sicher vorbereiten; ihr fehlt jetzt der mehrstufige Planlauf.
+- O8 macht echte Operator-Arbeit sichtbar: Plan, Tool-Schritte, Status, Fehler und Approval im Stream.
+- Live-HUD-Anzeige nutzt vorhandene Audit- und ConversationStream-Strukturen ohne neue Risk-Klasse.
 
 Branch:
 
 ```text
-feat/operator-o7-memory-editor
+feat/operator-o8-multistep-plans
 ```
 
 Nicht jetzt starten:
