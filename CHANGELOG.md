@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.4] - 2026-05-09
+
+### Added
+
+- W8 Desktop Control MVP: `desktop.click` und `desktop.type_text` als HIGH-Risk Tools ergaenzt.
+- Desktop Control nutzt den bestehenden Approval-Flow: `/tools/run` bereitet nur vor, `/actions/confirm` fuehrt aus.
+- Desktop Payloads werden vor der Freigabe validiert: keine negativen Koordinaten, nur linke/rechte Maustaste, maximal 500 Textzeichen.
+- `/desktop/status` zeigt Observe, Control, Approval-Pflicht und erlaubte Desktop-Control-Tools.
+- Sicherheitszentrale kann Desktop-Klick und Desktop-Text sichtbar vorbereiten; Ausfuehrung bleibt an die Bestätigung gebunden.
+
 ## [B6.8.3] - 2026-05-09
 
 ### Added

@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from services import usejarvis_runtime as rt
+from services import desktop_control
 from services.actions.filesystem import copy_file, make_dir, write_text_file
 from services.actions.outlook_tools import create_calendar_event, send_email
 
@@ -122,6 +123,22 @@ def execute_approved_action(action_id: str) -> dict[str, Any]:
                     str(payload.get("destination") or ""),
                     bool(payload.get("overwrite") or False),
                 ),
+            )
+
+        if action_type == "desktop.click":
+            return _finish(
+                action_id,
+                desktop_control.click(
+                    int(payload.get("x") or 0),
+                    int(payload.get("y") or 0),
+                    str(payload.get("button") or "left"),
+                ),
+            )
+
+        if action_type == "desktop.type_text":
+            return _finish(
+                action_id,
+                desktop_control.type_text(str(payload.get("text") or "")),
             )
 
         return _finish(

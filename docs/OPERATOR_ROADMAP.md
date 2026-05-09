@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W8 Desktop Control** sein.
+Der naechste PR sollte **W9 Open-Loop Radar** sein.
 
 Erledigter Stand:
 
@@ -584,19 +584,21 @@ Erledigter Stand:
 - W5 Memory Explainability: erledigt
 - W6 Voice Plan Control: erledigt
 - W7 Remote/LAN Control: erledigt
+- W8 Desktop Control: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W8 als naechstes:
+Warum W9 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
 - W7 liefert LAN/Remote-Status, Auth, Audit und Opt-in, aber keine Fernsteuerung.
-- W8 darf nur kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit liefern.
+- W8 liefert kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit.
+- W9 macht JARVIS nuetzlicher, ohne sofort weitere riskante Ausfuehrungsrechte zu oeffnen.
 
 Branch:
 
 ```text
-feat/operator-w8-desktop-control
+feat/operator-w9-open-loop-radar
 ```
 
 Nicht jetzt starten:

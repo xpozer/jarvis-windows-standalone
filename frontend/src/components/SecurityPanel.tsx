@@ -72,6 +72,10 @@ export function SecurityPanel({ onSend }: Props) {
   const [selectedId, setSelectedId] = useState("");
   const [targetType, setTargetType] = useState<"open_app" | "open_folder">("open_app");
   const [targetName, setTargetName] = useState("notepad");
+  const [desktopMode, setDesktopMode] = useState<"click" | "type">("click");
+  const [desktopX, setDesktopX] = useState(200);
+  const [desktopY, setDesktopY] = useState(200);
+  const [desktopText, setDesktopText] = useState("");
   const [result, setResult] = useState<unknown>(null);
 
   const selected = useMemo(() => actions.find((item) => item.id === selectedId) || actions[0], [actions, selectedId]);
@@ -139,6 +143,19 @@ export function SecurityPanel({ onSend }: Props) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tool_id, args: { [key]: targetName } }),
+    });
+    setResult(data);
+    await loadAll();
+  }
+
+  async function prepareDesktopControl() {
+    const tool = desktopMode === "click" ? "desktop.click" : "desktop.type_text";
+    const args = desktopMode === "click" ? { x: desktopX, y: desktopY, button: "left" } : { text: desktopText };
+    setResult({ status: "Desktop Control wartet auf Freigabe", tool, args });
+    const data = await requestJson("/tools/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tool, args, reason: "Desktop Control aus der Sicherheitszentrale" }),
     });
     setResult(data);
     await loadAll();
@@ -221,6 +238,27 @@ export function SecurityPanel({ onSend }: Props) {
           </div>
           <div className="jv-sec-chips">
             {safeTargets.slice(0, 16).map((item) => <span key={item}>{item}</span>)}
+          </div>
+          <div className="jv-sec-desktop-control">
+            <div className="jv-sec-title"><h2>Desktop Control</h2><span>Approval</span></div>
+            <div className="jv-sec-targets">
+              <label>
+                <span>Modus</span>
+                <select value={desktopMode} onChange={(event) => setDesktopMode(event.target.value as "click" | "type")}>
+                  <option value="click">Klick vorbereiten</option>
+                  <option value="type">Text vorbereiten</option>
+                </select>
+              </label>
+              {desktopMode === "click" ? (
+                <>
+                  <label><span>X</span><input type="number" min={0} value={desktopX} onChange={(event) => setDesktopX(Number(event.target.value))} /></label>
+                  <label><span>Y</span><input type="number" min={0} value={desktopY} onChange={(event) => setDesktopY(Number(event.target.value))} /></label>
+                </>
+              ) : (
+                <label className="wide"><span>Text</span><input value={desktopText} maxLength={500} onChange={(event) => setDesktopText(event.target.value)} /></label>
+              )}
+              <button onClick={prepareDesktopControl}>MIT FREIGABE VORBEREITEN</button>
+            </div>
           </div>
         </section>
 

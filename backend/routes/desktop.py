@@ -31,4 +31,11 @@ def get_screenshot_meta():
 @router.get("/status")
 def get_status():
     """Desktop Observe Status-Endpoint."""
-    return {"ok": True, "observe": True, "note": "Desktop Observe ist aktiv. Nur lesend."}
+    return {
+        "ok": True,
+        "observe": True,
+        "control": True,
+        "control_requires_approval": True,
+        "allowed_control": ["desktop.click", "desktop.type_text"],
+        "note": "Desktop Observe ist aktiv. Desktop Control ist nur nach sichtbarer Freigabe erlaubt.",
+    }

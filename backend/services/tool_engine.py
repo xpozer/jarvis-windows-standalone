@@ -186,6 +186,44 @@ WRITE_TOOLS: dict[str, dict[str, Any]] = {
             "properties": {"draft": {"type": "object"}, "created": {"type": "boolean"}},
         },
     },
+    "desktop.click": {
+        "id": "desktop.click",
+        "name": "Desktop Klick vorbereiten",
+        "category": "desktop",
+        "description": "Bereitet einen sichtbaren Mausklick vor. Ausfuehrung erst nach Freigabe.",
+        "risk": "high",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+                "x": {"type": "integer", "minimum": 0},
+                "y": {"type": "integer", "minimum": 0},
+                "button": {"type": "string", "enum": ["left", "right"], "default": "left"},
+            },
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}, "button": {"type": "string"}},
+        },
+    },
+    "desktop.type_text": {
+        "id": "desktop.type_text",
+        "name": "Desktop Text vorbereiten",
+        "category": "desktop",
+        "description": "Bereitet Tastatureingabe im aktiven Fenster vor. Ausfuehrung erst nach Freigabe.",
+        "risk": "high",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 500}},
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"chars": {"type": "integer"}},
+        },
+    },
 }
 
 ENGINE_TOOLS: dict[str, dict[str, Any]] = {**READ_ONLY_TOOLS, **WRITE_TOOLS}
@@ -309,7 +347,10 @@ def _execute(tool_id: str, args: dict[str, Any]) -> dict[str, Any]:
 def _prepare_approval(
     tool_id: str, args: dict[str, Any], reason: str, tool: dict[str, Any]
 ) -> dict[str, Any]:
-    action_type, payload, summary = _action_for_tool(tool_id, args, reason)
+    try:
+        action_type, payload, summary = _action_for_tool(tool_id, args, reason)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     action = usejarvis_runtime.create_action_request(
         action_type=action_type,
         summary=summary,
@@ -372,6 +413,28 @@ def _action_for_tool(
             "calendar.create_draft",
             payload,
             reason or f"Kalenderentwurf vorbereiten: {payload['title']} · {payload['start']}",
+        )
+    if tool_id == "desktop.click":
+        from services import desktop_control
+
+        x, y, button = desktop_control.validate_click(
+            args.get("x"), args.get("y"), str(args.get("button") or "left")
+        )
+        payload = {"x": x, "y": y, "button": button}
+        return (
+            "desktop.click",
+            payload,
+            reason or f"Desktop-Klick vorbereiten: {button} bei {x}/{y}",
+        )
+    if tool_id == "desktop.type_text":
+        from services import desktop_control
+
+        text = desktop_control.validate_text(args.get("text"))
+        payload = {"text": text}
+        return (
+            "desktop.type_text",
+            payload,
+            reason or f"Desktop-Text vorbereiten: {len(text)} Zeichen",
         )
     raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
