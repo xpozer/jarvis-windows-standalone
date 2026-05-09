@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W5 Memory Explainability** sein.
+Der naechste PR sollte **W6 Voice Plan Control** sein.
 
 Erledigter Stand:
 
@@ -582,6 +582,7 @@ Erledigter Stand:
 - W3 Desktop Observe: erledigt (PR #89)
 - W4 Skill Manager: erledigt (PR #90)
 - W11 Context Assembly Engine: erledigt (PR #87)
+- W5 Memory Explainability: erledigt (PR #91)
 
 Warum W5 als naechstes:
 

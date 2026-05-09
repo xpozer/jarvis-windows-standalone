@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.9.0] - 2026-05-09
+
+### Added
+
+- W5 Memory Explainability: JARVIS kann erklaeren, warum er etwas weiss.
+- `GET /memory/explain?q=` zeigt passende Fakten und Konversationen mit Quelle, Confidence, Workspace und Zeit.
+- `GET /memory/forget-preview?topic=` zeigt was beim Vergessen geloescht wird (Dry-Run mit Bestaetigung).
+- `POST /memory/forget` loescht ausgewaehlte Fakten und Sessions mit Audit-Eintrag.
+- `GET /memory/workspace-summary` zeigt Sessions, Nachrichten und Fakten pro Workspace.
+- `memory_facts` Tabelle bekommt `workspace_id` Spalte (idempotente Migration).
+- Facts koennen beim Anlegen einem Workspace zugewiesen werden.
+- `search_facts()` unterstuetzt Workspace-Filter.
+- `delete_session()` und `delete_message()` schreiben Audit-Eintraege.
+- Konversations-Suche gibt `workspace_id` im Ergebnis zurueck.
+
 ## [B6.8.2] - 2026-05-09
 
 ### Added
