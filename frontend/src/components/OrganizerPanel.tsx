@@ -38,6 +38,22 @@ type AuditEntry = {
   created_at?: string;
 };
 
+type ProactiveTrigger = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  enabled: boolean;
+};
+
+type ProactiveNotification = {
+  id: string;
+  trigger_id: string;
+  title: string;
+  message: string;
+  created_at?: string;
+};
+
 type Props = {
   onSend: (message: string) => void;
 };
@@ -74,6 +90,8 @@ export function OrganizerPanel({ onSend }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
+  const [proactiveTriggers, setProactiveTriggers] = useState<ProactiveTrigger[]>([]);
+  const [proactiveNotes, setProactiveNotes] = useState<ProactiveNotification[]>([]);
   const [noteText, setNoteText] = useState("");
   const [taskText, setTaskText] = useState("");
   const [taskDue, setTaskDue] = useState("");
@@ -100,6 +118,9 @@ export function OrganizerPanel({ onSend }: Props) {
       setTasks(normalizeList<Task>(tasksData, ["tasks", "items", "results"]));
       setReminders(normalizeList<Reminder>(remindersData, ["reminders", "items", "results"]));
       setAuditEntries(normalizeList<AuditEntry>(auditData, ["entries", "audit", "items", "results"]));
+      const proactiveData = await requestJson("/proactive/triggers");
+      setProactiveTriggers(normalizeList<ProactiveTrigger>(proactiveData, ["triggers"]));
+      setProactiveNotes(normalizeList<ProactiveNotification>(proactiveData, ["notifications"]));
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -190,6 +211,22 @@ export function OrganizerPanel({ onSend }: Props) {
     }
   }
 
+  async function testProactive(trigger: ProactiveTrigger) {
+    setBusy(true);
+    setError("");
+    try {
+      await requestJson("/proactive/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trigger_id: trigger.id, payload: { title: `${trigger.name} Test`, source: "ui" } }),
+      });
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="jv-organizer-shell">
       <div className="jv-organizer-header">
@@ -254,6 +291,31 @@ export function OrganizerPanel({ onSend }: Props) {
                 <div><b>{reminder.text || reminder.title || "Erinnerung"}</b><span>{formatDate(reminder.due || reminder.created_at)}</span></div>
                 <button onClick={() => onSend(`Was ist bei dieser Erinnerung zu tun: ${reminder.text || reminder.title || "Erinnerung"}`)}>CHAT</button>
               </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="jv-organizer-card jv-proactive-card">
+          <div className="jv-organizer-title"><h2>Proaktive Hinweise</h2><span>{proactiveTriggers.length} Trigger</span></div>
+          <div className="jv-proactive-list">
+            {proactiveTriggers.map((trigger) => (
+              <article className="jv-proactive-trigger" key={trigger.id}>
+                <div>
+                  <b>{trigger.name}</b>
+                  <span>{trigger.category} · {trigger.enabled ? "aktiv" : "aus"}</span>
+                  <p>{trigger.description}</p>
+                </div>
+                <button disabled={busy || !trigger.enabled} onClick={() => testProactive(trigger)}>TEST</button>
+              </article>
+            ))}
+          </div>
+          <div className="jv-proactive-notes">
+            {proactiveNotes.length === 0 && <div className="jv-empty">Noch keine proaktiven Hinweise.</div>}
+            {proactiveNotes.slice(-3).reverse().map((note) => (
+              <div key={note.id} className="jv-proactive-note">
+                <b>{note.title}</b>
+                <span>{note.message}</span>
+              </div>
             ))}
           </div>
         </section>

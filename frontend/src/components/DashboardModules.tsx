@@ -5,6 +5,7 @@ import { RuntimeControlPanel } from "./RuntimeControlPanel";
 import { SecurityPanel } from "./SecurityPanel";
 import { UpdateCenterPanel } from "./UpdateCenterPanel";
 import { LifeOSPanel } from "./LifeOSPanel";
+import { MemoryEditorPanel } from "./MemoryEditorPanel";
 import { agentToolsModules, moduleMap } from "../features/dashboard/dashboardConfig";
 import type { EndpointCard, ResultState } from "../features/dashboard/dashboardConfig";
 import "./dashboard-modules.css";
@@ -90,6 +91,10 @@ export function DashboardModules({ activeNav, onSend, dashboardTheme = "jarvis",
 
   if (activeNav === "LifeOS") {
     return <LifeOSPanel onSend={onSend} />;
+  }
+
+  if (activeNav === "Speicherbanken") {
+    return <MemoryEditorPanel onSend={onSend} />;
   }
 
   if (!visible || !module) return null;

@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O6 Tray Daemon** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 bis O5 liefern Memory, sichere Tools, Ambient-Frontend und Approval-Gates.
-- Tray macht JARVIS erreichbar, ohne den Browser permanent im Vordergrund zu halten.
-- O6 darf nur Start/Stop/Open/Pause bereitstellen, keine Always-on-Risiken ohne sichtbaren Status.
-- Wakeword-Daemon bleibt vorsichtig hinter Default-OFF und Kill-Switch.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o6-tray-daemon
+main
 ```
 
 Nicht jetzt starten:
