@@ -48,14 +48,12 @@ def abort_run(run_id: str) -> dict:
 
 @router.get("")
 def list_runbooks(workspace_id: str | None = Query(None)) -> dict:
-    rb_store.init_runbooks()
     runbooks = rb_store.list_runbooks(workspace_id)
     return {"ok": True, "runbooks": runbooks}
 
 
 @router.post("")
 def create_runbook(body: RunbookCreate) -> dict:
-    rb_store.init_runbooks()
     runbook = rb_store.save_runbook(
         title=body.title,
         goal=body.goal,

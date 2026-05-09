@@ -35,10 +35,13 @@ def start_run(runbook_id: str, workspace_id: str | None = None) -> dict[str, Any
         raise HTTPException(404, f"Runbook '{runbook_id}' nicht gefunden")
 
     raw_steps = runbook.get("steps") or []
-    try:
-        steps = normalize_steps(raw_steps) if raw_steps else []
-    except HTTPException:
+    if not raw_steps:
         steps = []
+    else:
+        try:
+            steps = normalize_steps(raw_steps)
+        except HTTPException as exc:
+            raise HTTPException(400, f"Runbook enthaelt ungueltige Schritte: {exc.detail}") from exc
 
     goal = runbook["goal"]
     ws_id = workspace_id or runbook.get("workspace_id") or "default"
@@ -102,8 +105,8 @@ def retry_step(run_id: str, step_index: int) -> dict[str, Any]:
         raise HTTPException(400, f"Schritt {step_index} existiert nicht")
 
     step = steps[idx]
-    if step.get("status") != "error":
-        raise HTTPException(400, f"Schritt {step_index} ist nicht fehlgeschlagen (Status: {step.get('status')})")
+    if step.get("status") not in ("error", "blocked"):
+        raise HTTPException(400, f"Schritt {step_index} kann nicht wiederholt werden (Status: {step.get('status')})")
 
     step["status"] = "running"
     step.pop("error", None)
