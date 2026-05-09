@@ -82,6 +82,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | W1 Workspace Layer | erledigt | PR #86: Workspaces, DB-Migration, workspace_id in Chat/Memory |
 | W11 Context Assembly Engine | erledigt | PR #87: Context Bundle vor Antworten und Tool-Plaenen |
 | W2 Runbook Runner | erledigt | Runbooks speichern, laden, ausführen, retry/skip/abort, Report-Export |
+| W3 Desktop Observe | erledigt | Fensterliste, aktives Fenster, Bildschirmmetadaten; read-only, kein Click/Type |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -265,7 +266,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W2 Runbook Runner, W3 Desktop Observe und W4 Skill Manager der Reihe nach aus den vorbereiteten Feature-Branches mergen.
+Naechster sinnvoller Produktschritt: W4 Skill Manager aus docs/OPERATOR_ROADMAP.md.
 
 ## Pflege Ablauf
 

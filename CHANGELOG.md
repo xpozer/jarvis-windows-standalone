@@ -4,6 +4,18 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.1] - 2026-05-09
+
+### Added
+
+- W3 Desktop Observe: JARVIS kann den lokalen Windows-Desktop lesen, aber nicht steuern.
+- `GET /desktop/windows` listet sichtbare Fenster mit Titel, PID und Prozessname.
+- `GET /desktop/active-window` liefert das aktive Vordergrund-Fenster.
+- `GET /desktop/screenshot-meta` liefert Bildschirmgröße und Zeitstempel (kein Screenshot-Inhalt).
+- `GET /desktop/status` zeigt den Desktop-Observe-Status an.
+- Tool-Engine: `desktop.list_windows` (LOW), `desktop.active_window` (LOW), `desktop.screenshot_meta` (MEDIUM) registriert.
+- Alle Desktop-Tools sind read-only; Click/Type/Shell bleiben außerhalb dieses Blocks.
+
 ## [B6.8.0] - 2026-05-09
 
 ### Added
