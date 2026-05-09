@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O8 Multi-Step Plans und Live-HUD** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 bis O7 liefern persistente Sessions, Memory-Suche, Memory-Kontrolle, sichere Tools, Approval-Gates und Tray-Erreichbarkeit.
-- Die Tool-Engine kann lesen und Write-Aktionen sicher vorbereiten; ihr fehlt jetzt der mehrstufige Planlauf.
-- O8 macht echte Operator-Arbeit sichtbar: Plan, Tool-Schritte, Status, Fehler und Approval im Stream.
-- Live-HUD-Anzeige nutzt vorhandene Audit- und ConversationStream-Strukturen ohne neue Risk-Klasse.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o8-multistep-plans
+main
 ```
 
 Nicht jetzt starten:

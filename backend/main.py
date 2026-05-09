@@ -21,7 +21,7 @@ from config import (
     FRONTEND_INDEX,
     FRONTEND_PUBLIC,
 )
-from utils import log, read_json, write_json
+from utils import log, read_json, write_json  # noqa: F401
 
 from routes.chat import router as chat_router
 from routes.local_chat import router as local_chat_router
@@ -50,6 +50,8 @@ from routes.usejarvis import router as usejarvis_router
 from routes.updates import router as updates_router
 from routes.lifeos import router as lifeos_router
 from routes.tray import router as tray_router
+from routes.plans import router as plans_router
+from routes.proactive import router as proactive_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -161,6 +163,8 @@ app.include_router(usejarvis_router)
 app.include_router(updates_router)
 app.include_router(lifeos_router)
 app.include_router(tray_router)
+app.include_router(plans_router)
+app.include_router(proactive_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -200,7 +204,7 @@ def spa_fallback(full_path: str):
         "documents/", "web/", "work-agent/", "automation/", "briefing/", "folder-watch/",
         "backup/", "diagnostics/", "security/", "update/", "ui/", "knowledge/", "voice/",
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
-        "diagnostic/", "work/", "deep/", "self-check", "export/",
+        "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path

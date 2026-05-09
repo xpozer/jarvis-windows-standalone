@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 import agent_registry
 from config import CHAT_SESSIONS_FILE, DEFAULT_MODEL, JARVIS_PROVIDER, OLLAMA_BASE, PROVIDER_CONFIG
 from services import _runtime as core
+from services import plan_engine
 from services import usejarvis_runtime
 from services.llm_client import call_llm
 from services.runtime import conversations
@@ -325,6 +326,8 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 f"{len(memory_messages)} relevante Memory-Bloecke gefunden.",
             )
             yield _sse("memory", {"facts_used": len(memory_messages)})
+            for plan_step in plan_engine.chat_plan_steps(user_text, len(memory_messages)):
+                yield _sse("plan_step", plan_step)
             if memory_messages:
                 yield _orb_event(
                     "memory_hit",
