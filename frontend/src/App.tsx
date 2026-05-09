@@ -22,6 +22,7 @@ import "./styles/hud-enhancements.css";
 type Role = "operator" | "jarvis";
 type Level = "ok" | "warn" | "critical" | "unknown";
 type DashboardTheme = "jarvis" | "matrix" | "ultron";
+const WORKSPACE_STORAGE_KEY = "jarvis.activeWorkspace";
 
 type SpeechRecognitionLike = {
   lang: string;
@@ -585,11 +586,18 @@ export function App() {
     setInteractionState("thinking");
     jarvisSound.play("agent_route");
     let errorSoundPlayed = false;
+    const workspaceId = (() => {
+      try {
+        return window.localStorage.getItem(WORKSPACE_STORAGE_KEY) || "default";
+      } catch {
+        return "default";
+      }
+    })();
     try {
       const response = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: cleanText, history, session_id: activeSessionId }),
+        body: JSON.stringify({ message: cleanText, history, session_id: activeSessionId, workspace_id: workspaceId }),
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);

@@ -77,6 +77,8 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | O7 Memory Editor | erledigt | Speicherbanken zeigt gespeicherte Sessions, Nachrichten, Suche, Umbenennen und gezieltes Vergessen einzelner Nachrichten |
 | O8 Multi-Step Plans | erledigt | `/plans/run` fuehrt Tool-Schritte mit Status aus; Chat zeigt `plan_step` Events live in der Antwortkarte |
 | O9 Proaktive Trigger | erledigt | Whitelisted Trigger mit Quiet Hours, Rate Limit, Audit und UI-Testflaeche unter Aufgaben & Automationen |
+| W1 Workspace Wiring | erledigt | Iron-Man-Chat sendet `workspace_id`; Chat-Meta, Sessions und Memory-Fakten bleiben workspace-scoped |
+| W11 Context Assembly | erledigt | Strukturierter Kontextblock filtert Workspace, Memory-Fakten und Conversation-Treffer passend zum aktiven Workspace |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 
@@ -260,7 +262,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W1 Workspace Layer aus `docs/OPERATOR_ROADMAP.md`.
+Naechster sinnvoller Produktschritt: W2 Runbook Runner, W3 Desktop Observe und W4 Skill Manager der Reihe nach aus den vorbereiteten Feature-Branches mergen.
 
 ## Pflege Ablauf
 

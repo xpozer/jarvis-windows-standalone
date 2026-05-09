@@ -72,6 +72,22 @@ def test_bundle_summary_counts_items_by_kind():
     assert summary["total_items"] == len(bundle["items"])
 
 
+def test_context_bundle_filters_memory_facts_by_workspace(monkeypatch, tmp_path):
+    from services.runtime import db as runtime_db
+    from services.runtime import memory
+
+    monkeypatch.setattr(runtime_db, "DB_PATH", tmp_path / "jarvis_runtime.db")
+
+    memory.add_fact("Projekt Alpha nutzt rote Labels", workspace_id="arbeit")
+    memory.add_fact("Projekt Alpha nutzt blaue Labels", workspace_id="code")
+
+    bundle = context_assembly.build_bundle(user_text="Projekt Alpha Labels", workspace_id="code")
+    fact_texts = [item["content"] for item in bundle["items"] if item.get("kind") == "memory_fact"]
+
+    assert "Projekt Alpha nutzt blaue Labels" in fact_texts
+    assert "Projekt Alpha nutzt rote Labels" not in fact_texts
+
+
 def test_chat_context_last_endpoint_returns_bundle():
     """Smoke test the /api/chat/context/last endpoint."""
     from fastapi.testclient import TestClient

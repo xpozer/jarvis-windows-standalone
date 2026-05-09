@@ -115,7 +115,7 @@ def build_bundle(
     if user_text_clean:
         try:
             from services.runtime.memory import search_facts
-            facts = search_facts(user_text_clean, limit=max_facts)
+            facts = search_facts(user_text_clean, limit=max_facts, workspace_id=workspace_id)
             for fact in facts:
                 fact_text = str(fact.get("fact_text") or "").strip()
                 if not fact_text:

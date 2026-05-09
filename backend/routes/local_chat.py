@@ -74,6 +74,7 @@ def _session_summary(session: dict[str, Any]) -> dict[str, Any]:
         "agent": session.get("agent"),
         "model": session.get("model"),
         "provider": session.get("provider"),
+        "workspace_id": session.get("workspace_id") or "default",
     }
 
 
@@ -101,9 +102,12 @@ def _append_session_turn(
                 "title": _safe_title(user_text),
                 "created_at": ts,
                 "updated_at": ts,
+                "workspace_id": workspace_id or "default",
                 "messages": [],
             }
             sessions.insert(0, session)
+        if workspace_id:
+            session["workspace_id"] = workspace_id
         messages = session.setdefault("messages", [])
         meta = {
             "agent": agent_id,
@@ -111,6 +115,7 @@ def _append_session_turn(
             "provider": provider,
             "duration_ms": duration_ms,
             "memory": memory,
+            "workspace_id": session.get("workspace_id") or "default",
         }
         messages.append({"role": "operator", "time": ts, "text": user_text})
         messages.append({"role": "jarvis", "time": ts, "text": answer, "meta": meta})
@@ -164,6 +169,17 @@ def _build_context_bundle(user_text: str, workspace_id: str | None, session_id: 
     return context_assembly.to_system_message(bundle), context_assembly.bundle_summary(bundle)
 
 
+def _extract_chat_facts(user_text: str, workspace_id: str | None) -> list[dict[str, Any]]:
+    try:
+        return usejarvis_runtime.extract_facts_from_text(
+            user_text,
+            source_ref="chat:user",
+            workspace_id=workspace_id,
+        )
+    except TypeError:
+        return usejarvis_runtime.extract_facts_from_text(user_text, source_ref="chat:user")
+
+
 def _sse(event: str, data: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
@@ -209,7 +225,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
         if not answer:
             answer = "Ich habe vom LLM Provider eine leere Antwort bekommen."
 
-        extracted = usejarvis_runtime.extract_facts_from_text(user_text, source_ref="chat:user")
+        extracted = _extract_chat_facts(user_text, req.workspace_id)
         duration_ms = int((time.perf_counter() - started) * 1000)
         memory = {
             "facts_used": len(memory_messages),
@@ -222,6 +238,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             "duration_ms": duration_ms,
             "memory": memory,
             "context_summary": context_summary,
+            "workspace_id": req.workspace_id or "default",
         }
         usejarvis_runtime.audit(
             "primary_agent",
@@ -261,6 +278,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             "duration_ms": duration_ms,
             "memory": memory,
             "meta": meta,
+            "workspace_id": req.workspace_id or "default",
             "response": answer,
         }
     except Exception as exc:
@@ -305,6 +323,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                     "confidence": confidence,
                     "model": model,
                     "provider": JARVIS_PROVIDER,
+                    "workspace_id": req.workspace_id or "default",
                 },
             )
             yield _orb_event("agent_route", f"Agent {agent_id}", reason, 0.7)
@@ -357,7 +376,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 answer = "Ich habe vom LLM Provider eine leere Antwort bekommen."
                 yield _sse("delta", {"text": answer})
 
-            extracted = usejarvis_runtime.extract_facts_from_text(user_text, source_ref="chat:user")
+            extracted = _extract_chat_facts(user_text, req.workspace_id)
             duration_ms = int((time.perf_counter() - started) * 1000)
             memory = {
                 "facts_used": len(memory_messages),
@@ -370,6 +389,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 "duration_ms": duration_ms,
                 "memory": memory,
                 "context_summary": context_summary,
+                "workspace_id": req.workspace_id or "default",
             }
             session_id = _append_session_turn(
                 req.session_id,
@@ -411,6 +431,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                     "duration_ms": duration_ms,
                     "memory": memory,
                     "meta": meta,
+                    "workspace_id": req.workspace_id or "default",
                     "response": answer,
                 },
             )

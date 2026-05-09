@@ -32,6 +32,7 @@ def init_runtime() -> None:
               fact_text TEXT NOT NULL,
               source_type TEXT NOT NULL,
               source_ref TEXT,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
               confidence REAL NOT NULL DEFAULT 0.8,
               importance INTEGER NOT NULL DEFAULT 3,
               tags_json TEXT NOT NULL DEFAULT '[]',
@@ -115,6 +116,9 @@ def init_runtime() -> None:
             db.execute("ALTER TABLE action_requests ADD COLUMN executed_at TEXT")
         if "result_json" not in existing_cols:
             db.execute("ALTER TABLE action_requests ADD COLUMN result_json TEXT NOT NULL DEFAULT '{}'")
+        memory_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_facts)").fetchall()}
+        if "workspace_id" not in memory_cols:
+            db.execute("ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
 
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:

@@ -43,6 +43,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - AI Operator Briefing erweitert um Thoth, Remnic, Runcore, Cortask/Lindai, Omni, Khoj, Letta, Mem0 und Supermemory als konkrete Produktmuster.
 - Neue verbindliche Operator-Regeln fuer Memory-Scopes, Context Bundles, Credential-Sicherheit, Workspace-Access-Level und proaktive Hinweise dokumentiert.
 - Code-Reuse Prompt: `docs/CODE_REUSE_PROMPT.md` definiert, welche oeffentlichen Projekte als Code-Vorbild erlaubt sind, wo nur Konzepte uebernommen werden und welche Lizenzchecks Pflicht sind.
+- Workspace Wiring Fix: Iron-Man-Chat sendet den aktiven Workspace an `/api/chat/stream`; Chat-Meta und Sessions speichern `workspace_id`.
+- Memory Scope Fix: `memory_facts` erhalten `workspace_id`; W11 Context Assembly filtert Fakten jetzt passend zum aktiven Workspace.
 
 ### Changed
 
