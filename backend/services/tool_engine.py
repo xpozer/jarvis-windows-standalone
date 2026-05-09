@@ -118,6 +118,161 @@ READ_ONLY_TOOLS: dict[str, dict[str, Any]] = {
             "properties": {"meta": {"type": "object"}},
         },
     },
+    "app.focus": {
+        "id": "app.focus",
+        "name": "App in Vordergrund bringen",
+        "category": "app",
+        "description": "Bringt ein Fenster mit passendem Titel in den Vordergrund.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+                "title": {"type": "string", "description": "Teil des Fenstertitels"},
+            },
+        },
+        "output_schema": {"type": "object"},
+    },
+    "media.play_pause": {
+        "id": "media.play_pause",
+        "name": "Medien Play/Pause",
+        "category": "media",
+        "description": "Sendet den Play/Pause-Medienkey an das aktive Medienprogramm.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "media.next": {
+        "id": "media.next",
+        "name": "Naechster Track",
+        "category": "media",
+        "description": "Sendet den Naechster-Track-Medienkey.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "media.prev": {
+        "id": "media.prev",
+        "name": "Vorheriger Track",
+        "category": "media",
+        "description": "Sendet den Vorheriger-Track-Medienkey.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "media.volume_up": {
+        "id": "media.volume_up",
+        "name": "Lautstaerke erhoehen",
+        "category": "media",
+        "description": "Erhoehe die Systemlautstaerke um N Schritte.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "properties": {"steps": {"type": "integer", "minimum": 1, "maximum": 20, "default": 2}},
+        },
+        "output_schema": {"type": "object"},
+    },
+    "media.volume_down": {
+        "id": "media.volume_down",
+        "name": "Lautstaerke senken",
+        "category": "media",
+        "description": "Senke die Systemlautstaerke um N Schritte.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "properties": {"steps": {"type": "integer", "minimum": 1, "maximum": 20, "default": 2}},
+        },
+        "output_schema": {"type": "object"},
+    },
+    "media.mute": {
+        "id": "media.mute",
+        "name": "Stummschalten",
+        "category": "media",
+        "description": "Schaltet den Ton stumm oder hebt Stummschaltung auf.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "media.now_playing": {
+        "id": "media.now_playing",
+        "name": "Aktuelles Medium",
+        "category": "media",
+        "description": "Liest den aktuell laufenden Track aus dem Spotify-Fenstertitel.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "spotify.search": {
+        "id": "spotify.search",
+        "name": "Spotify Suche",
+        "category": "spotify",
+        "description": "Sucht Tracks auf Spotify per Name/Artist. Benoetigt Spotify API.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {"type": "string"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+            },
+        },
+        "output_schema": {"type": "object"},
+    },
+    "spotify.current": {
+        "id": "spotify.current",
+        "name": "Spotify aktueller Track",
+        "category": "spotify",
+        "description": "Gibt den aktuell in Spotify laufenden Track zurueck.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "spotify.play": {
+        "id": "spotify.play",
+        "name": "Spotify abspielen",
+        "category": "spotify",
+        "description": "Spielt einen Track per Name oder URI auf Spotify ab.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Songname oder Artist - Songname"},
+                "uri": {"type": "string", "description": "Spotify URI (spotify:track:...)"},
+            },
+        },
+        "output_schema": {"type": "object"},
+    },
+    "spotify.pause": {
+        "id": "spotify.pause",
+        "name": "Spotify pausieren",
+        "category": "spotify",
+        "description": "Pausiert die Spotify Wiedergabe.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
+    "spotify.resume": {
+        "id": "spotify.resume",
+        "name": "Spotify fortsetzen",
+        "category": "spotify",
+        "description": "Setzt die Spotify Wiedergabe fort.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {"type": "object"},
+    },
 }
 
 WRITE_TOOLS: dict[str, dict[str, Any]] = {
@@ -225,6 +380,39 @@ WRITE_TOOLS: dict[str, dict[str, Any]] = {
             "properties": {"chars": {"type": "integer"}},
         },
     },
+    "app.start": {
+        "id": "app.start",
+        "name": "App starten",
+        "category": "app",
+        "description": "Startet eine lokale Anwendung per Pfad. Benoetigt Freigabe.",
+        "risk": "medium",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+                "path": {"type": "string", "description": "Pfad zur .exe oder App-Name"},
+                "args": {"type": "array", "items": {"type": "string"}, "default": []},
+            },
+        },
+        "output_schema": {"type": "object"},
+    },
+    "app.stop": {
+        "id": "app.stop",
+        "name": "App beenden",
+        "category": "app",
+        "description": "Beendet einen laufenden Prozess per Name (z.B. spotify.exe). Benoetigt Freigabe.",
+        "risk": "medium",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+                "name": {"type": "string", "description": "Prozessname (z.B. spotify.exe)"},
+            },
+        },
+        "output_schema": {"type": "object"},
+    },
 }
 
 ENGINE_TOOLS: dict[str, dict[str, Any]] = {**READ_ONLY_TOOLS, **WRITE_TOOLS}
@@ -250,6 +438,9 @@ PROTECTED_PREFIXES = (
     "email.",
     "calendar.",
     "desktop.",
+    "app.",
+    "media.",
+    "spotify.",
 )
 
 
@@ -347,6 +538,47 @@ def _execute(tool_id: str, args: dict[str, Any]) -> dict[str, Any]:
         from services import desktop_observe
         meta = desktop_observe.screenshot_meta()
         return {"ok": True, "meta": meta}
+    if tool_id == "app.focus":
+        from services import app_control
+        return app_control.focus_window(str(args.get("title") or ""))
+    if tool_id == "media.play_pause":
+        from services import media_control
+        return media_control.play_pause()
+    if tool_id == "media.next":
+        from services import media_control
+        return media_control.next_track()
+    if tool_id == "media.prev":
+        from services import media_control
+        return media_control.prev_track()
+    if tool_id == "media.volume_up":
+        from services import media_control
+        return media_control.volume_up(int(args.get("steps") or 2))
+    if tool_id == "media.volume_down":
+        from services import media_control
+        return media_control.volume_down(int(args.get("steps") or 2))
+    if tool_id == "media.mute":
+        from services import media_control
+        return media_control.mute()
+    if tool_id == "media.now_playing":
+        from services import media_control
+        return media_control.now_playing()
+    if tool_id == "spotify.search":
+        from services import spotify_client
+        return spotify_client.search_track(str(args.get("query") or ""), int(args.get("limit") or 5))
+    if tool_id == "spotify.current":
+        from services import spotify_client
+        return spotify_client.get_current()
+    if tool_id == "spotify.play":
+        from services import spotify_client
+        if args.get("uri"):
+            return spotify_client.play_uri(str(args["uri"]))
+        return spotify_client.play_by_query(str(args.get("query") or ""))
+    if tool_id == "spotify.pause":
+        from services import spotify_client
+        return spotify_client.pause()
+    if tool_id == "spotify.resume":
+        from services import spotify_client
+        return spotify_client.resume()
     raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
 
@@ -441,6 +673,23 @@ def _action_for_tool(
             "desktop.type_text",
             payload,
             reason or f"Desktop-Text vorbereiten: {len(text)} Zeichen",
+        )
+    if tool_id == "app.start":
+        payload = {
+            "path": str(args.get("path") or ""),
+            "args": list(args.get("args") or []),
+        }
+        return (
+            "app.start",
+            payload,
+            reason or f"App starten: {payload['path']}",
+        )
+    if tool_id == "app.stop":
+        payload = {"name": str(args.get("name") or "")}
+        return (
+            "app.stop",
+            payload,
+            reason or f"App beenden: {payload['name']}",
         )
     raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 

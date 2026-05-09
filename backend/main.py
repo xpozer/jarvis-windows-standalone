@@ -48,11 +48,10 @@ from routes.plans import router as plans_router
 from routes.proactive import router as proactive_router
 from routes.realtime import router as realtime_router, telemetry_loop
 from routes.remote import router as remote_router
-from routes.open_loops import router as open_loops_router
+from routes.runbooks import router as runbooks_router
 from routes.vault import router as vault_router
-from routes.entities import router as entities_router
-from routes.operator import router as operator_router
-from routes.credential_vault import router as credential_vault_router
+from routes.app_control import router as app_control_router
+from routes.spotify import router as spotify_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -182,10 +181,11 @@ app.include_router(desktop_router)
 app.include_router(remote_router)
 app.include_router(open_loops_router)
 app.include_router(vault_router)
-
 app.include_router(credential_vault_router)
 app.include_router(entities_router)
 app.include_router(operator_router)
+app.include_router(app_control_router)
+app.include_router(spotify_router)
 
 
 @app.get("/", include_in_schema=False)
