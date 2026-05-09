@@ -482,3 +482,180 @@ Nicht jetzt starten:
 - Desktop Click/Type Control
 - Remote Control ohne Auth-Konzept
 - Skill Marketplace ohne Review
+
+## Master Prompt fuer Python/FastAPI Coding-KIs
+
+Nutze diesen Prompt, wenn eine andere KI den naechsten Backend-/Fullstack-Block bauen soll.
+
+```text
+Du bist ein erfahrener Senior Python/FastAPI Entwickler mit starker Erfahrung in lokalen KI-Agenten, SQLite, sicherer Tool-Ausfuehrung, Windows-Deployment und React/TypeScript Integration.
+
+Projekt:
+JARVIS Windows Standalone
+Repo:
+https://github.com/xpozer/jarvis-windows-standalone
+
+Pflichtlekture vor Aenderungen:
+1. docs/AI_OPERATOR_BRIEFING.md
+2. docs/OPERATOR_ROADMAP.md
+3. PROJECT_STATUS.md
+4. CHANGELOG.md
+
+Arbeitsmodus:
+- Arbeite direkt im Repo.
+- Keine Theorie-Antworten.
+- Keine Pseudocode-Antworten.
+- Keine halben Snippets.
+- Implementiere vollstaendige, lauffaehige Aenderungen.
+- Schreibe Tests zuerst und lasse sie rot laufen.
+- Halte Aenderungen klein, rueckwaertskompatibel und gut reviewbar.
+- Bestehende API-Routen und Response-Formate duerfen nicht brechen.
+- Keine neuen externen Dependencies ohne harten Grund.
+- Deutsche UI-Texte und Log-Meldungen beibehalten.
+- Die JARVIS/Iron-Man-Optik erhalten.
+- Die Startseite bleibt clean: Chat, Orb, Systemstatus, Quick Actions.
+- Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
+
+Naechster Block:
+W1 Workspace Layer
+
+Ziel:
+JARVIS soll Arbeitsbereiche bekommen, damit Sessions, Memory, Tool-Kontext und UI-Filter nicht mehr global vermischt werden.
+
+Default Workspaces:
+- arbeit
+- sap_vde
+- lernen
+- code
+- privat
+- system
+
+Backend-Ziel:
+Baue eine kleine robuste Workspace-Schicht.
+
+Empfohlene Datei:
+backend/services/runtime/workspaces.py
+
+Workspace-Felder:
+- id: string
+- name: string
+- description: string
+- icon: string optional
+- color: string optional
+- is_default: bool
+- created_at
+- updated_at
+
+Persistenz:
+- Nutze die bestehende Runtime SQLite DB.
+- Keine neue Datenbank.
+- Migration muss robust sein.
+- Bestehende lokale Daten duerfen nicht kaputtgehen.
+
+Endpoints:
+GET /workspaces
+POST /workspaces
+PATCH /workspaces/{workspace_id}
+DELETE /workspaces/{workspace_id}
+
+Regeln:
+- Default Workspaces duerfen nicht versehentlich geloescht werden, ausser explizit sicher erlaubt.
+- Wenn kein workspace_id gesetzt ist, nutze einen Default wie "arbeit".
+- API bleibt rueckwaertskompatibel.
+
+Conversations erweitern:
+Datei:
+backend/services/runtime/conversations.py
+
+Erweitere chat_sessions um workspace_id.
+
+Anpassen:
+- ensure_session(...)
+- append_turn(...)
+- list_sessions(...)
+- get_session(...)
+- search_messages(...)
+- list_sessions_with_messages(...)
+
+Neue Filter:
+GET /memory/sessions?workspace_id=...
+GET /memory/search?q=...&workspace_id=...
+GET /memory/editor?workspace_id=...
+
+Chat erweitern:
+Datei:
+backend/routes/local_chat.py
+
+ChatRequest akzeptiert optional:
+workspace_id: string | None
+
+/api/chat und /api/chat/stream:
+- lesen workspace_id
+- speichern workspace_id in Conversations
+- geben workspace_id in Response/Meta zurueck
+- Memory-Kontext nutzt denselben Workspace
+
+Frontend-Ziel:
+Baue einen kompakten Workspace Switcher.
+
+Anforderungen:
+- Nicht als grosse neue Startseite bauen.
+- Kompakt oben, in Sidebar oder bestehendem Header.
+- activeWorkspaceId in React State.
+- localStorage Persistenz.
+- Chat Requests senden workspace_id mit.
+- Sessions laden passend zum Workspace.
+- MemoryEditorPanel nutzt workspace_id.
+- Neuer Chat bleibt im aktiven Workspace.
+
+Mindesttests:
+Datei:
+tests/backend/test_operator_workspaces.py
+
+Tests:
+1. GET /workspaces liefert Default Workspaces.
+2. POST /workspaces legt einen Workspace an.
+3. PATCH /workspaces/{id} aktualisiert Name/Beschreibung.
+4. Chat speichert eine Session mit workspace_id.
+5. /memory/sessions?workspace_id=code liefert nur Code-Sessions.
+6. /memory/search?q=...&workspace_id=... sucht nur im Workspace.
+7. Ohne workspace_id bleibt altes Verhalten gueltig.
+
+Verifikation:
+Fuehre aus:
+
+python -m pytest
+cd frontend
+npm run typecheck
+npm run build
+
+Erwartung:
+- Alle Tests gruen.
+- TypeScript gruen.
+- Build gruen.
+- Vite Chunk-Warnung ist aktuell kein Blocker.
+
+Dokumentation:
+Aktualisiere:
+- CHANGELOG.md
+- PROJECT_STATUS.md
+- docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
+
+Commit:
+feat: add workspace layer
+
+Antwort nach Abschluss:
+Deutsch, kurz und konkret:
+- Was wurde gebaut?
+- Welche Dateien sind wichtig?
+- Welche Tests liefen?
+- Wie kann der Nutzer lokal testen?
+
+Nicht bauen in W1:
+- Desktop Click/Type Control
+- Remote Control
+- Skill Marketplace
+- Always-on Wakeword
+- Shell/Delete Tools
+- grosse UI-Rewrites
+```
