@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O4 Vector Search ueber Conversations** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 speichert Sessions bereits persistent.
-- O2 und O3 sind als sichere Operator-Basis vorhanden.
-- Vector Search macht die gespeicherten Gespraeche wirklich nutzbar.
-- O4 bleibt lokal-first und faellt ohne Embedding-Modell auf Keyword-Suche zurueck.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o4-memory-vector-search
+main
 ```
 
 Nicht jetzt starten:

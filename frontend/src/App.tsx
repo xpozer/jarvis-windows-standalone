@@ -49,7 +49,16 @@ type Message = {
   streamId?: string;
   phase?: string;
   phaseDetail?: string;
+  planSteps?: PlanStep[];
   pulse?: number;
+};
+
+type PlanStep = {
+  id?: string;
+  index?: number;
+  title?: string;
+  status?: "pending" | "running" | "done" | "error" | "blocked" | string;
+  detail?: string;
 };
 
 type ChatMessageMeta = {
@@ -93,6 +102,10 @@ type ChatStreamPayload = ChatApiResponse & {
   kind?: string;
   intensity?: number;
   facts_used?: number;
+  id?: string;
+  index?: number;
+  title?: string;
+  status?: string;
 };
 
 type ChatStreamEvent = {
@@ -630,6 +643,27 @@ export function App() {
         )));
       }
 
+      function updatePlanStep(step: PlanStep) {
+        const stepId = step.id || step.title || `step_${step.index || 0}`;
+        setInteractionState("thinking");
+        setMessages((prev) => prev.map((message) => {
+          if (message.streamId !== streamId) return message;
+          const current = message.planSteps || [];
+          const existing = current.findIndex((item) => (item.id || item.title) === stepId);
+          const nextStep = { ...step, id: stepId };
+          const next = existing >= 0
+            ? current.map((item, idx) => (idx === existing ? { ...item, ...nextStep } : item))
+            : [...current, nextStep];
+          return {
+            ...message,
+            phase: step.title || message.phase,
+            phaseDetail: step.detail || message.phaseDetail,
+            planSteps: next,
+            pulse: (message.pulse || 0) + 1,
+          };
+        }));
+      }
+
       function handleEvent(item: ChatStreamEvent) {
         if (item.event === "meta") {
           if (item.data.agent) setLastAgent(item.data.agent);
@@ -650,6 +684,16 @@ export function App() {
         }
         if (item.event === "phase") {
           updatePhase(item.data.label || "JARVIS arbeitet...", item.data.detail || "", item.data.step || "");
+          return;
+        }
+        if (item.event === "plan_step") {
+          updatePlanStep({
+            id: item.data.id,
+            index: item.data.index,
+            title: item.data.title || item.data.label,
+            status: item.data.status,
+            detail: item.data.detail,
+          });
           return;
         }
         if (item.event === "memory") {
@@ -848,6 +892,17 @@ export function App() {
                       <i />
                       <span>{message.phase}</span>
                       {message.phaseDetail && <em>{message.phaseDetail}</em>}
+                    </div>
+                  )}
+                  {message.planSteps && message.planSteps.length > 0 && (
+                    <div className="jarvis-plan-steps">
+                      {message.planSteps.map((step) => (
+                        <div className={`jarvis-plan-step ${step.status || "pending"}`} key={step.id || step.title}>
+                          <span>{step.index || ""}</span>
+                          <b>{step.title || "Plan-Schritt"}</b>
+                          <em>{step.status || "pending"}</em>
+                        </div>
+                      ))}
                     </div>
                   )}
                   <p>{message.text || (message.streaming ? "JARVIS antwortet live..." : "")}</p>

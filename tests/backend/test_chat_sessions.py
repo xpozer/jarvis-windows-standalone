@@ -5,6 +5,7 @@ def test_chat_persists_session_and_returns_metadata(client, monkeypatch, tmp_pat
     from routes import local_chat
 
     monkeypatch.setattr(local_chat, "CHAT_SESSIONS_FILE", tmp_path / "chat_sessions.json")
+    monkeypatch.setattr(local_chat.conversations, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(
         local_chat,
         "call_llm",
@@ -43,6 +44,7 @@ def test_chat_session_can_be_renamed_and_deleted(client, monkeypatch, tmp_path):
     from routes import local_chat
 
     monkeypatch.setattr(local_chat, "CHAT_SESSIONS_FILE", tmp_path / "chat_sessions.json")
+    monkeypatch.setattr(local_chat.conversations, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(
         local_chat, "call_llm", lambda messages, model, temperature, stream=False: "Antwort"
     )
@@ -70,6 +72,7 @@ def test_chat_stream_emits_deltas_and_persists_session(client, monkeypatch, tmp_
     from routes import local_chat
 
     monkeypatch.setattr(local_chat, "CHAT_SESSIONS_FILE", tmp_path / "chat_sessions.json")
+    monkeypatch.setattr(local_chat.conversations, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(
         local_chat,
         "call_llm",
