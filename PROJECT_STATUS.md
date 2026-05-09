@@ -244,6 +244,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 | `docs/FRONTEND_F_ROADMAP.md` | Master-Plan fuer den Frontend-Redesign in sechs Bloecken (F1-F6) mit Akzeptanzkriterien und Mapping zu den frueheren Tracks |
 | `docs/AI_OPERATOR_BRIEFING.md` | Pflicht-Briefing fuer Coding-KIs vor Arbeit an der Operator Roadmap; enthaelt Benchmark-Regeln, Sicherheitsgrenzen und W1-W12 Richtung |
 | `docs/OPERATOR_ROADMAP.md` | Operator-Phase O1-O9 plus Benchmark-Upgrades W1-W12 und Master Prompt fuer Python/FastAPI Coding-KIs |
+| `docs/CODE_REUSE_PROMPT.md` | Lizenzsicherer Prompt fuer Code-/Konzept-Uebernahme aus Remnic, Supermemory, Mem0, Letta, Khoj, Thoth, Runcore und AnythingLLM |
 | `CHANGELOG.md` | Versionierte Änderungen |
 | `PROJECT_STATUS.md` | Projektstand, offene Todos, Risiken und nächster sinnvoller Schritt |
 

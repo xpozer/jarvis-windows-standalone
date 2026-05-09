@@ -42,6 +42,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Intensiv-Benchmark Roadmap: W9-W12 fuer Open-Loop Radar, Credential & Permission Vault, Context Assembly Engine und Entity Graph & Tags ergaenzt.
 - AI Operator Briefing erweitert um Thoth, Remnic, Runcore, Cortask/Lindai, Omni, Khoj, Letta, Mem0 und Supermemory als konkrete Produktmuster.
 - Neue verbindliche Operator-Regeln fuer Memory-Scopes, Context Bundles, Credential-Sicherheit, Workspace-Access-Level und proaktive Hinweise dokumentiert.
+- Code-Reuse Prompt: `docs/CODE_REUSE_PROMPT.md` definiert, welche oeffentlichen Projekte als Code-Vorbild erlaubt sind, wo nur Konzepte uebernommen werden und welche Lizenzchecks Pflicht sind.
 
 ### Changed
 

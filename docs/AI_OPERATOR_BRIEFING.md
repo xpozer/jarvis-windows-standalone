@@ -4,6 +4,8 @@ Dieses Briefing ist fuer Coding-KIs, die an `docs/OPERATOR_ROADMAP.md` weiterarb
 
 Wenn du die Operator Roadmap liest, lies diese Datei zuerst. Sie erklaert, was JARVIS werden soll, welche Ideen aus anderen Projekten uebernommen werden sollen und wo die harten Grenzen liegen.
 
+Wenn du Code oder konkrete Architektur aus oeffentlichen Projekten uebernehmen willst, lies danach `docs/CODE_REUSE_PROMPT.md`. Dort stehen Lizenzregeln, erlaubte Quellen und der konkrete Implementierungsprompt.
+
 ## Zielbild
 
 JARVIS Windows Standalone soll ein local-first Windows Operator werden:
