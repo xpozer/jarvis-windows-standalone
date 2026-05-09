@@ -48,13 +48,74 @@ def init_conversations() -> None:
               created_at TEXT NOT NULL,
               FOREIGN KEY(session_id) REFERENCES chat_sessions(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS workspaces (
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              color TEXT,
+              icon TEXT,
+              ord INTEGER NOT NULL DEFAULT 0,
+              built_in INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT NOT NULL
+            );
             """
         )
+        # Idempotent migration: add workspace_id column if missing
+        cols = {row["name"] for row in db.execute("PRAGMA table_info(chat_sessions)")}
+        if "workspace_id" not in cols:
+            db.execute("ALTER TABLE chat_sessions ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+            db.execute("UPDATE chat_sessions SET workspace_id = 'default' WHERE workspace_id IS NULL OR workspace_id = ''")
+        # Seed default workspaces if table is empty
+        existing = db.execute("SELECT COUNT(*) AS n FROM workspaces").fetchone()
+        if not existing or existing["n"] == 0:
+            ts = now_iso()
+            defaults = [
+                ("default",  "Allgemein", "#8aa1bd", "•", 0, 1),
+                ("arbeit",   "Arbeit",    "#00d4ff", "▣", 1, 1),
+                ("sap-vde",  "SAP / VDE", "#ffb800", "⚡", 2, 1),
+                ("lernen",   "Lernen",    "#00ff88", "✦", 3, 1),
+                ("code",     "Code",      "#b48cff", "❮❯", 4, 1),
+                ("privat",   "Privat",    "#ff7a8e", "♥", 5, 1),
+                ("system",   "System",    "#5b6b82", "⚙", 6, 1),
+            ]
+            db.executemany(
+                "INSERT INTO workspaces (id, name, color, icon, ord, built_in, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(*d, ts) for d in defaults],
+            )
 
 
 def safe_title(text: str) -> str:
     clean = " ".join(text.strip().split())
     return (clean or "Neuer Chat")[:80]
+
+
+def list_workspaces() -> list[dict[str, Any]]:
+    init_conversations()
+    with connect() as db:
+        rows = db.execute(
+            "SELECT id, name, color, icon, ord, built_in, created_at FROM workspaces ORDER BY ord, name"
+        ).fetchall()
+    return [
+        {
+            "id": row["id"],
+            "name": row["name"],
+            "color": row["color"],
+            "icon": row["icon"],
+            "ord": int(row["ord"]),
+            "built_in": bool(row["built_in"]),
+            "created_at": row["created_at"],
+        }
+        for row in rows
+    ]
+
+
+def workspace_exists(workspace_id: str) -> bool:
+    if not workspace_id:
+        return False
+    init_conversations()
+    with connect() as db:
+        row = db.execute("SELECT 1 FROM workspaces WHERE id = ?", (workspace_id,)).fetchone()
+        return row is not None
 
 
 def ensure_session(
@@ -64,23 +125,31 @@ def ensure_session(
     agent: str | None = None,
     model: str | None = None,
     provider: str | None = None,
+    workspace_id: str | None = None,
 ) -> str:
     init_conversations()
     ts = now_iso()
+    ws_id = workspace_id if workspace_id and workspace_exists(workspace_id) else "default"
     with connect() as db:
         if session_id:
             found = db.execute(
                 "SELECT id FROM chat_sessions WHERE id = ?", (session_id,)
             ).fetchone()
             if found:
+                # Update workspace_id only if explicitly given (don't accidentally bump existing sessions)
+                if workspace_id and workspace_exists(workspace_id):
+                    db.execute(
+                        "UPDATE chat_sessions SET workspace_id = ? WHERE id = ?",
+                        (workspace_id, session_id),
+                    )
                 return str(found["id"])
         new_id = session_id or f"chat_{uuid.uuid4().hex}"
         db.execute(
             """
-            INSERT INTO chat_sessions (id, title, agent, model, provider, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO chat_sessions (id, title, agent, model, provider, workspace_id, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (new_id, safe_title(title_seed), agent, model, provider, ts, ts),
+            (new_id, safe_title(title_seed), agent, model, provider, ws_id, ts, ts),
         )
         return new_id
 
@@ -117,8 +186,9 @@ def append_turn(
     model: str,
     provider: str,
     meta: dict[str, Any],
+    workspace_id: str | None = None,
 ) -> str:
-    sid = ensure_session(session_id, user_text, agent=agent, model=model, provider=provider)
+    sid = ensure_session(session_id, user_text, agent=agent, model=model, provider=provider, workspace_id=workspace_id)
     append_message(sid, "operator", user_text)
     append_message(sid, "jarvis", answer, meta)
     with connect() as db:
@@ -145,34 +215,55 @@ def _message_from_row(row: sqlite3.Row) -> dict[str, Any]:
     return item
 
 
-def list_sessions(limit: int = 80) -> list[dict[str, Any]]:
+def list_sessions(limit: int = 80, workspace_id: str | None = None) -> list[dict[str, Any]]:
     init_conversations()
     with connect() as db:
-        rows = db.execute(
-            """
-            SELECT s.*,
-                   COUNT(m.id) AS message_count,
-                   (
-                     SELECT text FROM chat_messages
-                     WHERE session_id = s.id
-                     ORDER BY created_at DESC
-                     LIMIT 1
-                   ) AS last_message
-            FROM chat_sessions s
-            LEFT JOIN chat_messages m ON m.session_id = s.id
-            GROUP BY s.id
-            ORDER BY s.updated_at DESC
-            LIMIT ?
-            """,
-            (max(1, min(limit, 200)),),
-        ).fetchall()
+        if workspace_id:
+            rows = db.execute(
+                """
+                SELECT s.*,
+                       COUNT(m.id) AS message_count,
+                       (
+                         SELECT text FROM chat_messages
+                         WHERE session_id = s.id
+                         ORDER BY created_at DESC
+                         LIMIT 1
+                       ) AS last_message
+                  FROM chat_sessions s
+                  LEFT JOIN chat_messages m ON m.session_id = s.id
+                 WHERE s.workspace_id = ?
+                 GROUP BY s.id
+                 ORDER BY s.updated_at DESC
+                 LIMIT ?
+                """,
+                (workspace_id, max(1, min(limit, 200))),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                """
+                SELECT s.*,
+                       COUNT(m.id) AS message_count,
+                       (
+                         SELECT text FROM chat_messages
+                         WHERE session_id = s.id
+                         ORDER BY created_at DESC
+                         LIMIT 1
+                       ) AS last_message
+                  FROM chat_sessions s
+                  LEFT JOIN chat_messages m ON m.session_id = s.id
+                 GROUP BY s.id
+                 ORDER BY s.updated_at DESC
+                 LIMIT ?
+                """,
+                (max(1, min(limit, 200)),),
+            ).fetchall()
     return [dict(row) for row in rows]
 
 
 def list_sessions_with_messages(
-    limit: int = 20, messages_per_session: int = 12
+    limit: int = 20, messages_per_session: int = 12, workspace_id: str | None = None
 ) -> list[dict[str, Any]]:
-    sessions = list_sessions(limit=limit)
+    sessions = list_sessions(limit=limit, workspace_id=workspace_id)
     out = []
     for session in sessions:
         detail = get_session(str(session["id"]))
@@ -239,29 +330,50 @@ def _snippet(text: str, tokens: list[str], width: int = 220) -> str:
     return f"{prefix}{clean[start:end]}{suffix}"
 
 
-def search_messages(query: str, limit: int = 6) -> list[dict[str, Any]]:
+def search_messages(query: str, limit: int = 6, workspace_id: str | None = None) -> list[dict[str, Any]]:
     init_conversations()
     terms = _tokens(query)
     if not terms:
         return []
     with connect() as db:
-        rows = db.execute(
-            """
-            SELECT m.id,
-                   m.session_id,
-                   m.role,
-                   m.text,
-                   m.created_at,
-                   s.title,
-                   s.agent,
-                   s.model,
-                   s.provider
-            FROM chat_messages m
-            JOIN chat_sessions s ON s.id = m.session_id
-            ORDER BY m.created_at DESC
-            LIMIT 500
-            """
-        ).fetchall()
+        if workspace_id:
+            rows = db.execute(
+                """
+                SELECT m.id,
+                       m.session_id,
+                       m.role,
+                       m.text,
+                       m.created_at,
+                       s.title,
+                       s.agent,
+                       s.model,
+                       s.provider
+                FROM chat_messages m
+                JOIN chat_sessions s ON s.id = m.session_id
+                WHERE s.workspace_id = ?
+                ORDER BY m.created_at DESC
+                LIMIT 500
+                """,
+                (workspace_id,),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                """
+                SELECT m.id,
+                       m.session_id,
+                       m.role,
+                       m.text,
+                       m.created_at,
+                       s.title,
+                       s.agent,
+                       s.model,
+                       s.provider
+                FROM chat_messages m
+                JOIN chat_sessions s ON s.id = m.session_id
+                ORDER BY m.created_at DESC
+                LIMIT 500
+                """
+            ).fetchall()
     scored = []
     for row in rows:
         text = str(row["text"] or "")

@@ -46,6 +46,7 @@ from routes.realtime import router as realtime_router, telemetry_loop
 from routes.calendar import router as calendar_router
 from routes.day_start import router as day_start_router
 from routes.memory import router as memory_router
+from routes.workspaces import router as workspaces_router
 from routes.usejarvis import router as usejarvis_router
 from routes.updates import router as updates_router
 from routes.lifeos import router as lifeos_router
@@ -159,6 +160,7 @@ app.include_router(realtime_router)
 app.include_router(calendar_router)
 app.include_router(day_start_router)
 app.include_router(memory_router)
+app.include_router(workspaces_router)
 app.include_router(usejarvis_router)
 app.include_router(updates_router)
 app.include_router(lifeos_router)
@@ -205,6 +207,7 @@ def spa_fallback(full_path: str):
         "backup/", "diagnostics/", "security/", "update/", "ui/", "knowledge/", "voice/",
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
+        "workspaces",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path

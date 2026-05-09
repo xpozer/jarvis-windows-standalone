@@ -35,6 +35,7 @@ class ChatRequest(BaseModel):
     model: str | None = None
     agent: str | None = None
     session_id: str | None = None
+    workspace_id: str | None = None
 
 
 class RenameSessionRequest(BaseModel):
@@ -87,6 +88,7 @@ def _append_session_turn(
     provider: str,
     duration_ms: int,
     memory: dict[str, int],
+    workspace_id: str | None = None,
 ) -> str:
     ts = _now_iso()
     with _sessions_lock:
@@ -131,6 +133,7 @@ def _append_session_turn(
             model=model,
             provider=provider,
             meta=meta,
+            workspace_id=workspace_id,
         )
         return str(session["id"])
 
@@ -258,6 +261,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             provider=JARVIS_PROVIDER,
             duration_ms=duration_ms,
             memory=memory,
+            workspace_id=req.workspace_id,
         )
 
         agent_registry.update_status(agent_id, "idle", last_action="Antwort erstellt")
@@ -389,6 +393,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 provider=JARVIS_PROVIDER,
                 duration_ms=duration_ms,
                 memory=memory,
+                workspace_id=req.workspace_id,
             )
             usejarvis_runtime.audit(
                 "primary_agent",
