@@ -6,6 +6,7 @@ from typing import Any
 import audit_log as audit
 from fastapi import HTTPException
 
+from services import usejarvis_runtime
 from services.actions.common import MAX_READ_BYTES
 from services.actions.filesystem import list_dir, read_file
 
@@ -74,6 +75,77 @@ READ_ONLY_TOOLS: dict[str, dict[str, Any]] = {
     },
 }
 
+WRITE_TOOLS: dict[str, dict[str, Any]] = {
+    "filesystem.write_text": {
+        "id": "filesystem.write_text",
+        "name": "Textdatei schreiben",
+        "category": "filesystem",
+        "description": "Bereitet das Schreiben einer UTF-8 Textdatei vor. Ausfuehrung erst nach Freigabe.",
+        "risk": "high",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["path", "content"],
+            "properties": {
+                "path": {"type": "string", "description": "Zieldatei innerhalb erlaubter Pfade"},
+                "content": {"type": "string", "description": "Dateiinhalt"},
+                "overwrite": {"type": "boolean", "default": False},
+            },
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"path": {"type": "string"}, "size": {"type": "integer"}},
+        },
+    },
+    "email.create_draft": {
+        "id": "email.create_draft",
+        "name": "E-Mail Entwurf vorbereiten",
+        "category": "email",
+        "description": "Bereitet einen E-Mail-Entwurf lokal vor. Es wird nichts gesendet.",
+        "risk": "high",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["to", "subject", "body"],
+            "properties": {
+                "to": {"type": "string"},
+                "subject": {"type": "string"},
+                "body": {"type": "string"},
+                "cc": {"type": "string"},
+            },
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"draft": {"type": "object"}, "sent": {"type": "boolean"}},
+        },
+    },
+    "calendar.create_draft": {
+        "id": "calendar.create_draft",
+        "name": "Kalenderentwurf vorbereiten",
+        "category": "calendar",
+        "description": "Bereitet einen Kalendertermin lokal vor. Es wird kein Termin erstellt.",
+        "risk": "high",
+        "requires_approval": True,
+        "input_schema": {
+            "type": "object",
+            "required": ["title", "start", "end"],
+            "properties": {
+                "title": {"type": "string"},
+                "start": {"type": "string"},
+                "end": {"type": "string"},
+                "notes": {"type": "string"},
+                "location": {"type": "string"},
+            },
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"draft": {"type": "object"}, "created": {"type": "boolean"}},
+        },
+    },
+}
+
+ENGINE_TOOLS: dict[str, dict[str, Any]] = {**READ_ONLY_TOOLS, **WRITE_TOOLS}
+
 TOOL_CALL_ENVELOPE: dict[str, Any] = {
     "type": "object",
     "required": ["tool", "args"],
@@ -99,14 +171,14 @@ PROTECTED_PREFIXES = (
 
 def registry_payload() -> dict[str, Any]:
     return {
-        "tool_engine": "o2-read-only",
+        "tool_engine": "o5-approval",
         "tool_call_envelope": TOOL_CALL_ENVELOPE,
-        "tools": list(READ_ONLY_TOOLS.values()),
+        "tools": list(ENGINE_TOOLS.values()),
     }
 
 
 def knows_tool(tool_id: str) -> bool:
-    return tool_id in READ_ONLY_TOOLS
+    return tool_id in ENGINE_TOOLS
 
 
 def blocks_unknown_tool(tool_id: str) -> bool:
@@ -125,12 +197,15 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
     reason = str(body.get("reason") or "").strip()
     if not tool_id:
         raise HTTPException(400, "tool fehlt")
-    if tool_id not in READ_ONLY_TOOLS:
+    if tool_id not in ENGINE_TOOLS:
         if blocks_unknown_tool(tool_id):
-            raise HTTPException(403, f"Tool '{tool_id}' ist im O2 MVP nicht freigegeben.")
+            raise HTTPException(403, f"Tool '{tool_id}' ist nicht freigegeben.")
         raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
-    tool = READ_ONLY_TOOLS[tool_id]
+    tool = ENGINE_TOOLS[tool_id]
+    if tool.get("requires_approval"):
+        return _prepare_approval(tool_id, args, reason, tool)
+
     _audit(f"tool_engine_start:{tool_id}", tool_id, tool["risk"], result=reason or "Tool gestartet")
     try:
         result = _execute(tool_id, args)
@@ -170,6 +245,76 @@ def _execute(tool_id: str, args: dict[str, Any]) -> dict[str, Any]:
         if scope == "deep":
             return system_service.api_diagnostic_deep()
         return system_service.api_diagnostic_center()
+    raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
+
+
+def _prepare_approval(
+    tool_id: str, args: dict[str, Any], reason: str, tool: dict[str, Any]
+) -> dict[str, Any]:
+    action_type, payload, summary = _action_for_tool(tool_id, args, reason)
+    action = usejarvis_runtime.create_action_request(
+        action_type=action_type,
+        summary=summary,
+        payload=payload,
+        risk=str(tool["risk"]),
+    )
+    _audit(
+        f"tool_engine_pending:{tool_id}",
+        tool_id,
+        str(tool["risk"]),
+        result=str(action.get("id") or "pending"),
+    )
+    return {
+        "ok": True,
+        "tool_id": tool_id,
+        "requires_confirmation": True,
+        "requires_approval": True,
+        "approval_required": True,
+        "risk": tool["risk"],
+        "action": action,
+        "message": "Diese Aktion wurde vorbereitet und benoetigt eine Freigabe.",
+    }
+
+
+def _action_for_tool(
+    tool_id: str, args: dict[str, Any], reason: str
+) -> tuple[str, dict[str, Any], str]:
+    if tool_id == "filesystem.write_text":
+        payload = {
+            "path": str(args.get("path") or ""),
+            "content": str(args.get("content") or ""),
+            "overwrite": bool(args.get("overwrite") or False),
+        }
+        return (
+            "filesystem.write_text_file",
+            payload,
+            reason or f"Textdatei schreiben: {payload['path']}",
+        )
+    if tool_id == "email.create_draft":
+        payload = {
+            "to": str(args.get("to") or ""),
+            "subject": str(args.get("subject") or ""),
+            "body": str(args.get("body") or ""),
+            "cc": str(args.get("cc") or ""),
+        }
+        return (
+            "email.create_draft",
+            payload,
+            reason or f"E-Mail Entwurf vorbereiten: {payload['to']} · {payload['subject']}",
+        )
+    if tool_id == "calendar.create_draft":
+        payload = {
+            "title": str(args.get("title") or args.get("subject") or ""),
+            "start": str(args.get("start") or ""),
+            "end": str(args.get("end") or ""),
+            "notes": str(args.get("notes") or args.get("body") or ""),
+            "location": str(args.get("location") or ""),
+        }
+        return (
+            "calendar.create_draft",
+            payload,
+            reason or f"Kalenderentwurf vorbereiten: {payload['title']} · {payload['start']}",
+        )
     raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
 

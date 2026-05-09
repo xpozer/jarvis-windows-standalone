@@ -93,7 +93,17 @@ def api_actions_pending():
 def api_actions_confirm(action_id: str):
     runtime_result = usejarvis_runtime.approve_action(action_id=action_id, approve=True)
     if runtime_result.get("ok"):
-        return runtime_result
+        from services.actions.executor import execute_approved_action
+
+        result = execute_approved_action(action_id)
+        return {
+            "ok": bool(result.get("ok")),
+            "action_id": action_id,
+            "status": "executed" if result.get("ok") else "execution_failed",
+            "approval": runtime_result,
+            "executed": True,
+            "result": result,
+        }
     return core.api_actions_confirm(action_id=action_id)
 
 

@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O5 Approval Flow fuer Write Tools** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 bis O4 liefern Memory, sichere Read-only-Tools und sichtbaren Ambient-Modus.
-- Jetzt fehlt der naechste echte Operator-Schritt: kontrollierte Schreibaktionen.
-- HIGH-Tools muessen immer ueber Pending Action, Confirm/Reject und Audit laufen.
-- Delete/Shell bleiben weiterhin nicht Teil dieses Slices.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o5-approval-write-tools
+main
 ```
 
 Nicht jetzt starten:
