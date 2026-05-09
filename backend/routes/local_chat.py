@@ -7,18 +7,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
+import agent_registry
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-
-import agent_registry
-from config import CHAT_SESSIONS_FILE, DEFAULT_MODEL, JARVIS_PROVIDER, OLLAMA_BASE, PROVIDER_CONFIG
 from services import _runtime as core
-from services import plan_engine
-from services import usejarvis_runtime
+from services import context_assembly, plan_engine, usejarvis_runtime
 from services.llm_client import call_llm
 from services.runtime import conversations
 from utils import log, read_json, write_json
+
+from config import CHAT_SESSIONS_FILE, DEFAULT_MODEL, JARVIS_PROVIDER, OLLAMA_BASE, PROVIDER_CONFIG
 
 router = APIRouter(prefix="/api", tags=["local-chat"])
 _sessions_lock = threading.Lock()
@@ -155,29 +154,14 @@ def _request_history(req: ChatRequest) -> list[dict[str, str]]:
     return conversations.recent_history(req.session_id, limit=10)
 
 
-def _memory_system_block(user_text: str) -> list[dict[str, str]]:
-    facts = usejarvis_runtime.memory_context(user_text, limit=6)
-    conversation_hits = conversations.search_messages(user_text, limit=5)
-    if not facts and not conversation_hits:
-        return []
-    blocks = []
-    if facts:
-        blocks.append("Lokale Fakten:\n" + "\n".join(f"- {fact}" for fact in facts))
-    if conversation_hits:
-        lines = [
-            f"- [{hit['time']}] {hit['role']} in {hit['session_title']}: {hit['snippet']}"
-            for hit in conversation_hits
-        ]
-        blocks.append("Relevante fruehere Gespraeche:\n" + "\n".join(lines))
-    compact = "\n\n".join(blocks)
-    return [
-        {
-            "role": "system",
-            "content": "Relevanter lokaler JARVIS Memory Kontext:\n"
-            + compact
-            + "\nNutze diesen Kontext nur, wenn er zur Nutzerfrage passt.",
-        }
-    ]
+def _build_context_bundle(user_text: str, workspace_id: str | None, session_id: str | None) -> tuple[list[dict[str, str]], dict[str, Any]]:
+    """Build context bundle and return (system_messages, summary_for_meta)."""
+    bundle = context_assembly.build_bundle(
+        user_text=user_text,
+        workspace_id=workspace_id,
+        session_id=session_id,
+    )
+    return context_assembly.to_system_message(bundle), context_assembly.bundle_summary(bundle)
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -211,7 +195,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
         confidence = 1.0
 
     model = (req.model or DEFAULT_MODEL or "qwen3:8b").strip()
-    memory_messages = _memory_system_block(user_text)
+    memory_messages, context_summary = _build_context_bundle(user_text, req.workspace_id, req.session_id)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
         history=_request_history(req),
@@ -237,6 +221,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             "provider": JARVIS_PROVIDER,
             "duration_ms": duration_ms,
             "memory": memory,
+            "context_summary": context_summary,
         }
         usejarvis_runtime.audit(
             "primary_agent",
@@ -295,7 +280,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
         confidence = 1.0
 
     model = (req.model or DEFAULT_MODEL or "qwen3:8b").strip()
-    memory_messages = _memory_system_block(user_text)
+    memory_messages, context_summary = _build_context_bundle(user_text, req.workspace_id, req.session_id)
     messages = memory_messages + core.build_messages(
         user_input=user_text,
         history=_request_history(req),
@@ -330,6 +315,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 f"{len(memory_messages)} relevante Memory-Bloecke gefunden.",
             )
             yield _sse("memory", {"facts_used": len(memory_messages)})
+            yield _sse("context", context_summary)
             for plan_step in plan_engine.chat_plan_steps(user_text, len(memory_messages)):
                 yield _sse("plan_step", plan_step)
             if memory_messages:
@@ -383,6 +369,7 @@ def chat_stream(req: ChatRequest) -> StreamingResponse:
                 "provider": JARVIS_PROVIDER,
                 "duration_ms": duration_ms,
                 "memory": memory,
+                "context_summary": context_summary,
             }
             session_id = _append_session_turn(
                 req.session_id,
@@ -500,3 +487,12 @@ def delete_chat_session(session_id: str) -> dict[str, Any]:
             raise HTTPException(status_code=404, detail="Chat Session nicht gefunden")
         _save_sessions(remaining)
     return {"ok": True, "deleted": session_id}
+
+
+@router.get("/chat/context/last")
+def chat_context_last() -> dict[str, Any]:
+    """W11 Debug: returns the most recent context bundle from this process."""
+    bundle = context_assembly.get_last()
+    if not bundle:
+        return {"ok": True, "bundle": None}
+    return {"ok": True, "bundle": bundle, "summary": context_assembly.bundle_summary(bundle)}

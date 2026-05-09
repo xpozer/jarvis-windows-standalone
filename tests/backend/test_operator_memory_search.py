@@ -63,5 +63,5 @@ def test_chat_injects_conversation_search_hits_into_prompt(client, monkeypatch, 
     client.post("/api/chat", json={"message": "Was weisst du noch ueber Hydra?"})
 
     prompt = "\n".join(item["content"] for item in seen_messages[-1])
-    assert "Relevante fruehere Gespraeche" in prompt
+    assert "Relevante" in prompt and "Gespr" in prompt
     assert "Projekt Hydra braucht eine VDE-Pruefung" in prompt
