@@ -312,19 +312,19 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **O7 Memory Editor** sein.
+Der naechste PR sollte **Operator-Stack Review und Merge** sein.
 
 Warum:
 
-- O1 bis O6 liefern persistente Sessions, Memory-Suche, sichere Tools, Ambient-Frontend, Approval-Gates und Tray-Erreichbarkeit.
-- Memory wird jetzt wirklich produktiv, braucht aber eine sichtbare Kontrollflaeche fuer Suchen, Bearbeiten, Loeschen und Vergessen.
-- Der Nutzer muss pruefen koennen, was JARVIS gespeichert hat, bevor automatische Semantic-Memory-Writes sinnvoll sind.
-- O7 bleibt local-first und vermeidet neue Modell- oder Embedding-Abhaengigkeiten.
+- O1 bis O9 liefern Memory, Memory-Kontrolle, sichere Tools, Approval-Gates, Tray-Erreichbarkeit, sichtbare Tool-Plans und kontrollierte proaktive Hinweise.
+- Die Phase ist inhaltlich komplett; jetzt zaehlt Integration statt neuer Scope.
+- Die Draft-PRs sollten in Reihenfolge geprueft und gemergt werden, damit `main` wieder einen zusammenhaengenden Operator-Stand hat.
+- Danach kann entschieden werden, ob Vector-Memory, echter Wakeword-Daemon oder Tool-Plan-LLM-Parsing der naechste grosse Schritt wird.
 
 Branch:
 
 ```text
-feat/operator-o7-memory-editor
+main
 ```
 
 Nicht jetzt starten:
