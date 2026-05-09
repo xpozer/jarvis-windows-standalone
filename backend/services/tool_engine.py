@@ -73,6 +73,50 @@ READ_ONLY_TOOLS: dict[str, dict[str, Any]] = {
             "properties": {"checks": {"type": "array"}, "summary": {"type": "object"}},
         },
     },
+    "desktop.list_windows": {
+        "id": "desktop.list_windows",
+        "name": "Fensterliste abrufen",
+        "category": "desktop",
+        "description": "Listet sichtbare Fenster mit Titel, PID und Prozessname. Nur lesend.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+            },
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {"windows": {"type": "array"}, "count": {"type": "integer"}},
+        },
+    },
+    "desktop.active_window": {
+        "id": "desktop.active_window",
+        "name": "Aktives Fenster abrufen",
+        "category": "desktop",
+        "description": "Gibt das aktuell im Vordergrund aktive Fenster zurueck. Nur lesend.",
+        "risk": "low",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {
+            "type": "object",
+            "properties": {"window": {"type": "object"}},
+        },
+    },
+    "desktop.screenshot_meta": {
+        "id": "desktop.screenshot_meta",
+        "name": "Bildschirmmetadaten abrufen",
+        "category": "desktop",
+        "description": "Liefert Bildschirmgroesse und Zeitstempel. Kein Screenshot-Inhalt.",
+        "risk": "medium",
+        "requires_approval": False,
+        "input_schema": {"type": "object", "properties": {}},
+        "output_schema": {
+            "type": "object",
+            "properties": {"meta": {"type": "object"}},
+        },
+    },
 }
 
 WRITE_TOOLS: dict[str, dict[str, Any]] = {
@@ -166,6 +210,7 @@ PROTECTED_PREFIXES = (
     "shell.",
     "email.",
     "calendar.",
+    "desktop.",
 )
 
 
@@ -245,6 +290,19 @@ def _execute(tool_id: str, args: dict[str, Any]) -> dict[str, Any]:
         if scope == "deep":
             return system_service.api_diagnostic_deep()
         return system_service.api_diagnostic_center()
+    if tool_id == "desktop.list_windows":
+        from services import desktop_observe
+        limit = int(args.get("limit") or 50)
+        windows = desktop_observe.list_windows(limit=limit)
+        return {"ok": True, "windows": windows, "count": len(windows)}
+    if tool_id == "desktop.active_window":
+        from services import desktop_observe
+        window = desktop_observe.active_window()
+        return {"ok": True, "window": window}
+    if tool_id == "desktop.screenshot_meta":
+        from services import desktop_observe
+        meta = desktop_observe.screenshot_meta()
+        return {"ok": True, "meta": meta}
     raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
 
