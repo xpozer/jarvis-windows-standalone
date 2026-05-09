@@ -67,6 +67,7 @@ export const moduleMap: Record<string, DashboardModuleConfig> = {
       { title: "Notizen", description: "Lokale Notizen abrufen.", endpoint: "/notes" },
       { title: "Aufgaben", description: "Aufgaben abrufen.", endpoint: "/tasks" },
       { title: "Automation Audit", description: "Letzte Audit Log Eintraege fuer ausgefuehrte oder vorbereitete Automationen.", endpoint: "/automation/audit?limit=12" },
+      { title: "Proaktive Trigger", description: "Whitelisted Trigger fuer HUD Hinweise, Quiet Hours und Rate Limits.", endpoint: "/proactive/triggers" },
       { title: "Runtime Aktionen", description: "Runtime Aktionen mit Risiko und Status.", endpoint: "/api/runtime/actions?limit=20" },
       { title: "Runtime Ziele", description: "OKR Ziele aus der lokalen Runtime.", endpoint: "/api/runtime/goals" },
       { title: "Runtime Abläufe", description: "Gespeicherte Runtime Abläufe.", endpoint: "/api/runtime/workflows" },
