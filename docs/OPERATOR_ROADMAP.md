@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W6 Voice Plan Control** sein.
+Der naechste PR sollte **W7 Remote/LAN Control** sein.
 
 Erledigter Stand:
 
@@ -582,19 +582,20 @@ Erledigter Stand:
 - W3 Desktop Observe: erledigt (PR #89)
 - W4 Skill Manager: erledigt (PR #90)
 - W5 Memory Explainability: erledigt
+- W6 Voice Plan Control: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W6 als naechstes:
+Warum W7 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
-- Voice kann als Bedienungsschicht fuer Runbooks starten, pausieren und Status vorlesen.
-- W6 bleibt sicher, weil es vorhandene Runbook- und Approval-Gates nutzt.
-- Remote-Control und Desktop Click/Type bleiben weiterhin ausserhalb dieses Blocks.
+- Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
+- W7 darf nur LAN/Remote-Status, Auth, Audit und Opt-in liefern.
+- Desktop Click/Type bleibt weiterhin ausserhalb dieses Blocks.
 
 Branch:
 
 ```text
-feat/operator-w6-voice-plan-control
+feat/operator-w7-remote-lan-control
 ```
 
 Nicht jetzt starten:

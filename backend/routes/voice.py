@@ -28,6 +28,21 @@ def api_voice_microphone_disable():
 async def api_voice_transcript(req: Request):
     return await voice_service.api_voice_transcript(req=req)
 
+
+@router.post("/voice/runbook/command")
+async def api_voice_runbook_command(req: Request):
+    from services import voice_plan_control
+
+    try:
+        payload = await req.json()
+    except Exception:
+        payload = {}
+    text = str(payload.get("text") or payload.get("transcript") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="text fehlt")
+    workspace_id = str(payload.get("workspace_id") or "").strip() or None
+    return voice_plan_control.handle_command(text, workspace_id=workspace_id)
+
 @router.get("/voice/core")
 def api_voice_core():
     return voice_service.api_voice_core()

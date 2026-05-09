@@ -18,6 +18,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Neue Skills bleiben lokal und werden nicht automatisch aus fremden Quellen ausgeführt.
 - W5 Memory Explainability: `/memory/facts`, `/memory/explain`, `/memory/forget/preview` und `/memory/forget/confirm` ergaenzt.
 - W5 Speicherbanken UI: Memory Editor zeigt Fakten, Workspace, Quellen, Explain-Suche und sichere Vergessen-Vorschau mit Bestaetigung.
+- W6 Voice Plan Control: `POST /voice/runbook/command` erkennt gesprochene Runbook-Befehle fuer Start, Status, Pause/Abbruch, Retry und Skip.
+- W6 Voice Pipeline: Push-to-Talk und Wake-Word schicken Transkripte zuerst an den Runbook-Controller; nur nicht erkannte Sprache geht normal in den Chat.
 
 ## [B6.8.1] - 2026-05-09
 

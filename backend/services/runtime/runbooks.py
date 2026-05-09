@@ -141,6 +141,27 @@ def list_runs(runbook_id: str) -> list[dict[str, Any]]:
     return [_run_from_row(row) for row in rows]
 
 
+def list_recent_runs(workspace_id: str | None = None, limit: int = 10) -> list[dict[str, Any]]:
+    init_runbooks()
+    with _connect() as db:
+        if workspace_id:
+            rows = db.execute(
+                """
+                SELECT * FROM runbook_runs
+                WHERE workspace_id = ?
+                ORDER BY started_at DESC
+                LIMIT ?
+                """,
+                (workspace_id, max(1, min(limit, 50))),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                "SELECT * FROM runbook_runs ORDER BY started_at DESC LIMIT ?",
+                (max(1, min(limit, 50)),),
+            ).fetchall()
+    return [_run_from_row(row) for row in rows]
+
+
 def update_run(
     run_id: str,
     status: str,
