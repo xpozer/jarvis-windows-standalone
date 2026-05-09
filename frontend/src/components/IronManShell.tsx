@@ -20,6 +20,8 @@ import { lookupPage } from "../data/pageRegistry";
 import { ConversationStream, type StreamMessage } from "./ConversationStream";
 import { useReplyTts } from "../hooks/useReplyTts";
 import { SettingsModalBody } from "./SettingsModal";
+import { useWorkspaces } from "../hooks/useWorkspaces";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -45,6 +47,7 @@ export function IronManShell({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const modals = useModalStack();
+  const workspaces = useWorkspaces();
 
   const orbChannel = useOrbStateChannel();
   const tts = useReplyTts(conversation);
@@ -171,6 +174,12 @@ export function IronManShell({
 
   return (
     <div className="iron-man-shell" role="application" aria-label="JARVIS Iron Man Shell">
+      <WorkspaceSwitcher
+        workspaces={workspaces.workspaces}
+        active={workspaces.active}
+        onChange={workspaces.setActive}
+      />
+
       <button
         type="button"
         className="iron-man-mode-toggle"
