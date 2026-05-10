@@ -17,8 +17,8 @@ def test_w8_registry_exposes_desktop_control_as_high_risk(client):
 
 
 def test_w8_desktop_click_requires_confirmation_then_executes(client, monkeypatch, tmp_path):
-    from services.runtime import db
     from services import desktop_control
+    from services.runtime import db
 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "jarvis_runtime.db")
     calls: list[dict] = []
@@ -57,8 +57,8 @@ def test_w8_desktop_click_requires_confirmation_then_executes(client, monkeypatc
 
 
 def test_w8_desktop_type_requires_confirmation_then_executes(client, monkeypatch, tmp_path):
-    from services.runtime import db
     from services import desktop_control
+    from services.runtime import db
 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "jarvis_runtime.db")
     calls: list[str] = []
