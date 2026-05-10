@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.11] - 2026-05-10
+
+### Added
+
+- W16 Operator Run Templates MVP: `/operator/templates`, `PATCH /operator/templates/{id}` und `/operator/templates/{id}/run` ergaenzt.
+- Templates speichern Name, Beschreibung, Steps, Risiko, Version, Aktivstatus und Workspace lokal in SQLite.
+- Template-Starts laufen ueber die bestehende Plan Engine, Approval Gates und Operator Timeline.
+- Iron-Man Shell zeigt ein kompaktes Templates-Modal mit Start-Button.
+
 ## [B6.8.10] - 2026-05-10
 
 ### Added

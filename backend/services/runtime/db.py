@@ -133,6 +133,19 @@ def init_runtime() -> None:
               created_at TEXT NOT NULL,
               FOREIGN KEY(run_id) REFERENCES operator_runs(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS operator_templates (
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              description TEXT NOT NULL DEFAULT '',
+              steps_json TEXT NOT NULL DEFAULT '[]',
+              risk TEXT NOT NULL DEFAULT 'low',
+              enabled INTEGER NOT NULL DEFAULT 1,
+              version INTEGER NOT NULL DEFAULT 1,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );
             """
         )
         existing_cols = {row[1] for row in db.execute("PRAGMA table_info(action_requests)").fetchall()}

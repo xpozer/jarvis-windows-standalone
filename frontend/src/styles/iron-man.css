@@ -127,6 +127,77 @@
   background: rgba(0, 212, 255, 0.12);
 }
 
+.iron-man-template-toggle {
+  position: fixed;
+  top: 12px;
+  right: 156px;
+  z-index: 10;
+  background: rgba(10, 14, 20, 0.6);
+  border: 1px solid rgba(0, 212, 255, 0.25);
+  color: var(--jv-cyan, #00d4ff);
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.iron-man-template-toggle:hover {
+  background: rgba(0, 212, 255, 0.12);
+}
+
+.iron-man-template-list {
+  display: grid;
+  gap: 10px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.iron-man-template-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid rgba(0, 212, 255, 0.16);
+  background: rgba(3, 12, 22, 0.68);
+  padding: 12px;
+}
+
+.iron-man-template-card.risk-high,
+.iron-man-template-card.risk-critical {
+  border-color: rgba(255, 184, 0, 0.34);
+}
+
+.iron-man-template-card b {
+  color: #e6f1ff;
+}
+
+.iron-man-template-card p {
+  margin: 5px 0;
+  color: rgba(220, 244, 255, 0.74);
+}
+
+.iron-man-template-card small {
+  color: var(--jv-text-mute, #5b6b82);
+}
+
+.iron-man-template-card button {
+  min-height: 32px;
+  border: 1px solid rgba(0, 212, 255, 0.24);
+  background: rgba(0, 36, 58, 0.42);
+  color: #e6f1ff;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.iron-man-template-card button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 @media (max-width: 720px) {
   .iron-man-shell {
     grid-template-columns: 1fr 1fr;

@@ -50,6 +50,16 @@ type TimelineRun = {
   workspace_id?: string;
 };
 
+type OperatorTemplate = {
+  id: string;
+  name: string;
+  description?: string;
+  risk?: string;
+  enabled?: boolean;
+  version?: number;
+  workspace_id?: string;
+};
+
 export function IronManShell({
   orbState,
   orbSignal,
@@ -143,6 +153,51 @@ export function IronManShell({
         title: "Run Bericht",
         body: <p className="iron-man-run-empty">Bericht konnte nicht geladen werden.</p>,
       });
+    }
+  }
+
+  async function openTemplates() {
+    try {
+      const response = await fetch(`/operator/templates?workspace_id=${encodeURIComponent(workspaces.active)}&limit=20`);
+      const data = await response.json();
+      const templates = Array.isArray(data.templates) ? data.templates as OperatorTemplate[] : [];
+      modals.open({
+        id: "operator-templates",
+        title: "Run Templates",
+        body: (
+          <div className="iron-man-template-list">
+            {templates.map((template) => (
+              <article className={`iron-man-template-card risk-${template.risk || "low"}`} key={template.id}>
+                <div>
+                  <b>{template.name}</b>
+                  <p>{template.description || "Lokale Operator Vorlage"}</p>
+                  <small>v{template.version || 1} · {template.risk || "low"} · {template.enabled === false ? "deaktiviert" : "aktiv"}</small>
+                </div>
+                <button type="button" disabled={template.enabled === false} onClick={() => void runTemplate(template.id)}>
+                  START
+                </button>
+              </article>
+            ))}
+            {!templates.length && <p className="iron-man-run-empty">Noch keine Templates im aktiven Workspace.</p>}
+          </div>
+        ),
+      });
+    } catch {
+      modals.open({
+        id: "operator-templates",
+        title: "Run Templates",
+        body: <p className="iron-man-run-empty">Templates konnten nicht geladen werden.</p>,
+      });
+    }
+  }
+
+  async function runTemplate(templateId: string) {
+    try {
+      const response = await fetch(`/operator/templates/${encodeURIComponent(templateId)}/run`, { method: "POST" });
+      const data = await response.json();
+      if (data.run_id) await openTimeline(String(data.run_id));
+    } catch {
+      // Fehler bleibt serverseitig im Status/Trace sichtbar.
     }
   }
 
@@ -347,6 +402,15 @@ export function IronManShell({
         title="Zurueck zum klassischen Layout"
       >
         Classic
+      </button>
+
+      <button
+        type="button"
+        className="iron-man-template-toggle"
+        onClick={() => void openTemplates()}
+        title="Operator Run Templates"
+      >
+        Templates
       </button>
 
       {tts.supported && (

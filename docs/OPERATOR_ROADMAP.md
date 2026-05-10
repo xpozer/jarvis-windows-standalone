@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W16 Operator Run Templates** sein.
+Der naechste PR sollte **W17 Template Library & Scheduling** sein.
 
 Erledigter Stand:
 
@@ -592,8 +592,9 @@ Erledigter Stand:
 - W13 Operator-Action Feedback: erledigt
 - W14 Agent Run Timeline: erledigt
 - W15 Run Recovery & Resume: erledigt
+- W16 Operator Run Templates: erledigt
 
-Warum W16 als naechstes:
+Warum W17 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
@@ -606,12 +607,13 @@ Warum W16 als naechstes:
 - W13 macht diese Signale im Chat und Audit-HUD sichtbar.
 - W14 baut daraus eine echte Run-Timeline.
 - W15 macht blockierte oder fehlgeschlagene Runs wiederaufnehmbar.
-- W16 sollte haeufige Run-Abläufe als sichere Templates speicherbar machen, damit JARVIS nicht jedes Mal bei null plant.
+- W16 macht haeufige Run-Abläufe als sichere Templates speicherbar.
+- W17 sollte daraus eine kleine Library plus Scheduling machen, damit gute Templates wiedergefunden, geplant und im Alltag genutzt werden.
 
 Branch:
 
 ```text
-feat/operator-w16-run-templates
+feat/operator-w17-template-library-scheduling
 ```
 
 Nicht jetzt starten:
@@ -655,21 +657,24 @@ Arbeitsmodus:
 - Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
 
 Naechster Block:
-W16 Operator Run Templates
+W17 Template Library & Scheduling
 
 Ziel:
-JARVIS soll wiederkehrende Operator-Abläufe als lokale, versionierte Run-Templates speichern, pruefen und starten koennen.
+JARVIS soll Operator Templates kuratieren, kategorisieren und zeit- oder ereignisgesteuert starten koennen.
 
 Backend-Ziel:
-Baue eine kleine Template-Schicht auf Basis von Plan Engine, Runbooks und W14/W15 Timeline.
+Erweitere W16 Templates um Kategorien, Favoriten, naechste Ausfuehrung und sichere Scheduling-Regeln.
 
 Empfohlene Datei:
-backend/services/operator_templates.py
+backend/services/operator_template_library.py
 
 Template-Felder:
 - id: string
 - name: string
 - description: string
+- category: string
+- favorite: bool
+- schedule: dict optional
 - steps: list
 - risk: low | medium | high
 - enabled: bool
@@ -680,37 +685,39 @@ Template-Felder:
 
 Endpoints:
 GET /operator/templates?workspace_id=...
-POST /operator/templates
-PATCH /operator/templates/{template_id}
-POST /operator/templates/{template_id}/run
+GET /operator/templates/library?workspace_id=...
+PATCH /operator/templates/{template_id}/library
+POST /operator/templates/{template_id}/schedule
+DELETE /operator/templates/{template_id}/schedule
 
 Regeln:
 - Templates laufen ueber bestehende Plan Engine / Approval Gates.
 - HIGH-Risk Templates duerfen nicht blind gestartet werden.
-- Versionen erhoehen sich bei Aenderungen.
+- Scheduling fuer HIGH-Risk erzeugt nur Pending/Reminder, keine blinde Ausfuehrung.
 - Keine riskanten Aktionen automatisch ausloesen.
 - API bleibt rueckwaertskompatibel.
 
 Frontend-Ziel:
-Ergaenze ein kompaktes Template Panel in Aufgaben/Automation oder Operator Timeline.
+Erweitere das Template Modal um Suche, Kategorien und Schedule-Hinweise.
 
 Anforderungen:
 - Keine UI-Ueberladung.
-- Templates listen, starten, deaktivieren.
+- Templates suchen, starten, favorisieren.
+- Kategorie/naechster Lauf sichtbar.
 - Risiko sichtbar.
 - Start erzeugt Run Timeline.
 - Statusfarben konsistent: ok, pending, warn, error.
 
 Mindesttests:
 Datei:
-tests/backend/test_operator_templates.py
+tests/backend/test_operator_template_library.py
 
 Tests:
-1. Template kann angelegt und gelistet werden.
-2. Patch erhoeht Version.
-3. Disabled Template kann nicht gestartet werden.
-4. Template Run erzeugt Plan und Operator Timeline.
-5. High-Risk Template erzeugt Approval/blocked statt Blind-Ausfuehrung.
+1. Library gruppiert Templates nach Kategorie.
+2. Favorite kann gesetzt und gefiltert werden.
+3. Schedule kann gesetzt und geloescht werden.
+4. HIGH-Risk Schedule erzeugt keine direkte Ausfuehrung.
+5. Template Modal Daten bleiben workspace-gefiltert.
 
 Verifikation:
 Fuehre aus:
@@ -733,7 +740,7 @@ Aktualisiere:
 - docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
 
 Commit:
-feat: add operator run templates
+feat: add template library scheduling
 
 Antwort nach Abschluss:
 Deutsch, kurz und konkret:
@@ -742,7 +749,7 @@ Deutsch, kurz und konkret:
 - Welche Tests liefen?
 - Wie kann der Nutzer lokal testen?
 
-Nicht bauen in W16:
+Nicht bauen in W17:
 - Autonome neue Tool-Execution
 - Autopilot ohne Approval
 - grosse Chat-UI-Rewrites
