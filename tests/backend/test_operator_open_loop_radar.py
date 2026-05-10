@@ -65,10 +65,9 @@ def test_w9_patch_open_loop_status_due_priority_source(client, monkeypatch, tmp_
 
 
 def test_w9_radar_includes_tasks_reminders_and_pending_actions(client, monkeypatch, tmp_path):
+    import services._runtime as core
     from services import open_loops
     from services.runtime import db
-    from config import TASKS_FILE, REMINDERS_FILE
-    import services._runtime as core
 
     monkeypatch.setattr(open_loops, "OPEN_LOOPS_FILE", tmp_path / "open_loops.json")
     monkeypatch.setattr(core, "TASKS_FILE", tmp_path / "tasks.json")
