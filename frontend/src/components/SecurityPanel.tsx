@@ -29,6 +29,21 @@ type RemoteStatus = {
   token?: string;
 };
 
+type VaultCredential = {
+  id: string;
+  label?: string;
+  status?: string;
+  source?: string;
+  masked?: string;
+  expires_at?: string;
+};
+
+type VaultStatus = {
+  ok?: boolean;
+  credentials?: VaultCredential[];
+  count?: number;
+};
+
 type Props = {
   onSend: (message: string) => void;
 };
@@ -66,6 +81,7 @@ export function SecurityPanel({ onSend }: Props) {
   const [windowsInfo, setWindowsInfo] = useState<WindowsInfo>({});
   const [remoteStatus, setRemoteStatus] = useState<RemoteStatus>({});
   const [remoteToken, setRemoteToken] = useState("");
+  const [vaultStatus, setVaultStatus] = useState<VaultStatus>({});
   const [ports, setPorts] = useState<unknown>(null);
   const [status, setStatus] = useState<LoadState>("idle");
   const [error, setError] = useState("");
@@ -85,17 +101,19 @@ export function SecurityPanel({ onSend }: Props) {
     setStatus("loading");
     setError("");
     try {
-      const [pendingData, windowsData, portsData, remoteData] = await Promise.all([
+      const [pendingData, windowsData, portsData, remoteData, vaultData] = await Promise.all([
         requestJson("/actions/pending"),
         requestJson("/windows/apps"),
         requestJson("/diagnostic/ports"),
         requestJson("/remote/status"),
+        requestJson("/vault/status"),
       ]);
       const nextActions = Array.isArray((pendingData as { actions?: unknown[] }).actions) ? (pendingData as { actions: Action[] }).actions : [];
       setActions(nextActions);
       setWindowsInfo(windowsData as WindowsInfo);
       setPorts(portsData);
       setRemoteStatus(remoteData as RemoteStatus);
+      setVaultStatus(vaultData as VaultStatus);
       if (!selectedId && nextActions[0]) setSelectedId(nextActions[0].id);
       setStatus("ok");
     } catch (err) {
@@ -201,6 +219,7 @@ export function SecurityPanel({ onSend }: Props) {
         <div><b>{(windowsInfo.apps || []).length}</b><span>Apps</span></div>
         <div><b>{(windowsInfo.folders || []).length}</b><span>Ordner</span></div>
         <div><b>{remoteStatus.enabled ? "AN" : "AUS"}</b><span>Remote/LAN</span></div>
+        <div><b>{(vaultStatus.credentials || []).filter((item) => item.status === "present" || item.status === "local").length}</b><span>Vault</span></div>
         <div><b>{status}</b><span>Status</span></div>
       </div>
 
@@ -296,6 +315,18 @@ export function SecurityPanel({ onSend }: Props) {
           <div className="jv-sec-buttons">
             <button onClick={() => void enableRemote()}>60 MIN FREIGEBEN</button>
             <button className="danger" onClick={() => void disableRemote()}>DEAKTIVIEREN</button>
+          </div>
+          <div className="jv-sec-vault">
+            <div className="jv-sec-title"><h2>Credential Vault</h2><span>{vaultStatus.count || 0} Einträge</span></div>
+            <div className="jv-sec-vault-list">
+              {(vaultStatus.credentials || []).slice(0, 8).map((credential) => (
+                <div className={`jv-sec-vault-item ${credential.status || "missing"}`} key={credential.id}>
+                  <b>{credential.label || credential.id}</b>
+                  <span>{credential.status || "unknown"} · {credential.source || "local"}{credential.masked ? ` · ${credential.masked}` : ""}</span>
+                </div>
+              ))}
+            </div>
+            <p>Secrets werden nicht im Klartext angezeigt. Workspace-Rechte greifen pro Tool, sobald eine Policy gesetzt ist.</p>
           </div>
         </section>
 

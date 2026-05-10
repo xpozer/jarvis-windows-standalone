@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W10 Credential & Permission Vault** sein.
+Der naechste PR sollte **W12 Entity Graph & Tags** sein.
 
 Erledigter Stand:
 
@@ -586,21 +586,23 @@ Erledigter Stand:
 - W7 Remote/LAN Control: erledigt
 - W8 Desktop Control: erledigt
 - W9 Open-Loop Radar: erledigt
+- W10 Credential & Permission Vault: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 
-Warum W10 als naechstes:
+Warum W12 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
 - W7 liefert LAN/Remote-Status, Auth, Audit und Opt-in, aber keine Fernsteuerung.
 - W8 liefert kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit.
 - W9 macht offene Punkte, Reminder und blockierte Freigaben sichtbar.
-- W10 ist jetzt faellig, weil weitere Tool- und Provider-Funktionen ohne sichtbaren Rechte-/Credential-Status zu riskant werden.
+- W10 liefert Provider-/Credential-Status und Workspace-Tool-Rechte.
+- W12 verknuepft jetzt die verstreuten Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
 
 Branch:
 
 ```text
-feat/operator-w10-credential-permission-vault
+feat/operator-w12-entity-graph-tags
 ```
 
 Nicht jetzt starten:

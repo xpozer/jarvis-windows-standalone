@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.6] - 2026-05-10
+
+### Added
+
+- W10 Credential & Permission Vault MVP: `/vault/status`, `/vault/credentials`, `/vault/permissions` ergaenzt.
+- Provider-Credentials werden nur maskiert angezeigt; lokale Vault-Eintraege speichern keinen Klartext, sondern Hash, Maske und Metadaten.
+- Tool-Registry deklariert `required_access` und `required_credentials` fuer Engine-Tools.
+- Workspace-Tool-Rechte koennen `none/read/write/full` setzen und werden in `/tools/run` durchgesetzt, sobald eine Policy existiert.
+- Sicherheitszentrale zeigt Credential-Vault-Status, maskierte Provider und Workspace-Policy-Hinweis.
+
 ## [B6.8.5] - 2026-05-09
 
 ### Added

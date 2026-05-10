@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from services import usejarvis_runtime
 from services.actions.common import MAX_READ_BYTES
 from services.actions.filesystem import list_dir, read_file
+from services import vault
 
 READ_ONLY_TOOLS: dict[str, dict[str, Any]] = {
     "filesystem.list_dir": {
@@ -256,7 +257,7 @@ def registry_payload() -> dict[str, Any]:
     return {
         "tool_engine": "o5-approval",
         "tool_call_envelope": TOOL_CALL_ENVELOPE,
-        "tools": list(ENGINE_TOOLS.values()),
+        "tools": [vault.decorate_tool(item) for item in ENGINE_TOOLS.values()],
     }
 
 
@@ -286,6 +287,11 @@ def run(body: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{tool_id}' nicht gefunden")
 
     tool = ENGINE_TOOLS[tool_id]
+    try:
+        workspace_id = str(body.get("workspace_id") or args.get("workspace_id") or "").strip()
+        vault.ensure_tool_allowed(tool_id, workspace_id or None)
+    except PermissionError as exc:
+        raise HTTPException(403, f"Workspace Zugriff verweigert: {exc}") from exc
     if tool.get("requires_approval"):
         return _prepare_approval(tool_id, args, reason, tool)
 
