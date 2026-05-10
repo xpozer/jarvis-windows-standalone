@@ -64,8 +64,8 @@ def test_delete_runbook(client, monkeypatch, tmp_path):
 
 
 def test_start_run(client, monkeypatch, tmp_path):
-    from services.runtime import runbooks
     from services import tool_engine
+    from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
@@ -82,8 +82,8 @@ def test_start_run(client, monkeypatch, tmp_path):
 
 
 def test_list_runs(client, monkeypatch, tmp_path):
-    from services.runtime import runbooks
     from services import tool_engine
+    from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
@@ -101,8 +101,8 @@ def test_list_runs(client, monkeypatch, tmp_path):
 
 
 def test_get_run(client, monkeypatch, tmp_path):
-    from services.runtime import runbooks
     from services import tool_engine
+    from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
@@ -120,8 +120,8 @@ def test_get_run(client, monkeypatch, tmp_path):
 
 
 def test_abort_run(client, monkeypatch, tmp_path):
-    from services.runtime import runbooks
     from services import tool_engine
+    from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     # Blockiere das Tool damit der Run im blocked-Status bleibt
@@ -144,8 +144,8 @@ def test_abort_run(client, monkeypatch, tmp_path):
 
 
 def test_export_report(client, monkeypatch, tmp_path):
-    from services.runtime import runbooks
     from services import tool_engine
+    from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
