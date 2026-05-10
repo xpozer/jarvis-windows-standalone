@@ -16,7 +16,7 @@ from typing import Any, Literal, TypedDict
 
 # ── Datenstrukturen ────────────────────────────────────────────────────
 
-ContextKind = Literal["workspace", "memory_fact", "memory_message", "open_loop", "system_hint"]
+ContextKind = Literal["workspace", "entity", "memory_fact", "memory_message", "open_loop", "system_hint"]
 
 
 class ContextItem(TypedDict, total=False):
@@ -110,6 +110,32 @@ def build_bundle(
                     "reason": "Workspace ist aktiv für diesen Chat.",
                 }
             )
+
+    # Entity Graph (projects, files, customers, systems)
+    if user_text_clean:
+        try:
+            from services import entities
+
+            for entity in entities.search_entities(user_text_clean, workspace_id=workspace_id, limit=6):
+                aliases = ", ".join(str(alias) for alias in entity.get("aliases") or [])
+                tags = ", ".join(str(tag) for tag in entity.get("tags") or [])
+                details = [f"Typ: {entity.get('entity_type') or 'thing'}"]
+                if aliases:
+                    details.append(f"Aliases: {aliases}")
+                if tags:
+                    details.append(f"Tags: {tags}")
+                items.append(
+                    {
+                        "kind": "entity",
+                        "content": f"Entitaet {entity.get('canonical_name')} ({'; '.join(details)})",
+                        "source": f"memory_entities:{entity.get('id', '?')}",
+                        "time": str(entity.get("updated_at") or entity.get("created_at") or ""),
+                        "score": float(entity.get("score") or 0.0),
+                        "reason": "Entity Graph Treffer auf User-Anfrage.",
+                    }
+                )
+        except Exception:
+            pass
 
     # Memory facts (existing memory.search_facts via memory_context)
     if user_text_clean:
@@ -227,7 +253,7 @@ def _serialize_with_budget(
         return items, "", 0, False
 
     # Stable priority sort: workspace first, then facts (by score desc), then messages
-    kind_order = {"workspace": 0, "open_loop": 1, "memory_fact": 2, "memory_message": 3, "system_hint": 4}
+    kind_order = {"workspace": 0, "open_loop": 1, "entity": 2, "memory_fact": 3, "memory_message": 4, "system_hint": 5}
     sorted_items = sorted(
         items,
         key=lambda it: (
@@ -242,6 +268,7 @@ def _serialize_with_budget(
     section_titles = {
         "workspace": "Aktiver Workspace",
         "open_loop": "Offene Schleifen",
+        "entity": "Entitaeten",
         "memory_fact": "Lokale Fakten",
         "memory_message": "Relevante frühere Gespräche",
         "system_hint": "Hinweise",
@@ -279,7 +306,7 @@ def _join_sections(
     titles: dict[str, str],
 ) -> str:
     out: list[str] = []
-    for kind in ["workspace", "open_loop", "memory_fact", "memory_message", "system_hint"]:
+    for kind in ["workspace", "open_loop", "entity", "memory_fact", "memory_message", "system_hint"]:
         lines = sections.get(kind)
         if not lines:
             continue

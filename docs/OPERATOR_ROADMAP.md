@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W12 Entity Graph & Tags** sein.
+Der naechste PR sollte **W13 Operator-Action Feedback** sein.
 
 Erledigter Stand:
 
@@ -588,8 +588,9 @@ Erledigter Stand:
 - W9 Open-Loop Radar: erledigt
 - W10 Credential & Permission Vault: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
+- W12 Entity Graph & Tags: erledigt
 
-Warum W12 als naechstes:
+Warum W13 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
@@ -597,12 +598,14 @@ Warum W12 als naechstes:
 - W8 liefert kontrolliertes Desktop Click/Type mit sichtbarem Plan, Approval-Gate und Audit.
 - W9 macht offene Punkte, Reminder und blockierte Freigaben sichtbar.
 - W10 liefert Provider-/Credential-Status und Workspace-Tool-Rechte.
-- W12 verknuepft jetzt die verstreuten Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
+- W11 baut den strukturierten Antwortkontext.
+- W12 verknuepft verstreute Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
+- W13 sollte diese Signale noch sichtbarer im Chat und Audit-HUD machen, damit der Nutzer jeden Tool-/Entity-/Plan-Schritt nachvollziehen kann.
 
 Branch:
 
 ```text
-feat/operator-w12-entity-graph-tags
+feat/operator-w13-action-feedback
 ```
 
 Nicht jetzt starten:
@@ -646,109 +649,57 @@ Arbeitsmodus:
 - Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
 
 Naechster Block:
-W1 Workspace Layer
+W13 Operator-Action Feedback
 
 Ziel:
-JARVIS soll Arbeitsbereiche bekommen, damit Sessions, Memory, Tool-Kontext und UI-Filter nicht mehr global vermischt werden.
-
-Default Workspaces:
-- arbeit
-- sap_vde
-- lernen
-- code
-- privat
-- system
+JARVIS soll nicht nur handeln, sondern jeden relevanten Schritt sichtbar machen: Context-Treffer, Entity-Treffer, Tool-Calls, Approval-Status, Open-Loops und Fehler muessen in Chatkarten und Audit-HUD nachvollziehbar zusammenlaufen.
 
 Backend-Ziel:
-Baue eine kleine robuste Workspace-Schicht.
+Baue eine kleine Feedback-Schicht, die vorhandene Daten nur buendelt und keine neuen riskanten Aktionen einfuehrt.
 
 Empfohlene Datei:
-backend/services/runtime/workspaces.py
+backend/services/operator_feedback.py
 
-Workspace-Felder:
+Feedback-Felder:
 - id: string
-- name: string
-- description: string
-- icon: string optional
-- color: string optional
-- is_default: bool
-- created_at
-- updated_at
-
-Persistenz:
-- Nutze die bestehende Runtime SQLite DB.
-- Keine neue Datenbank.
-- Migration muss robust sein.
-- Bestehende lokale Daten duerfen nicht kaputtgehen.
+- kind: context | entity | tool | approval | open_loop | error
+- title: string
+- detail: string
+- status: ok | pending | warn | error
+- source: string
+- workspace_id: string
+- created_at: string
 
 Endpoints:
-GET /workspaces
-POST /workspaces
-PATCH /workspaces/{workspace_id}
-DELETE /workspaces/{workspace_id}
+GET /operator/feedback?workspace_id=...
+GET /operator/feedback/latest?workspace_id=...
 
 Regeln:
-- Default Workspaces duerfen nicht versehentlich geloescht werden, ausser explizit sicher erlaubt.
-- Wenn kein workspace_id gesetzt ist, nutze einen Default wie "arbeit".
+- Nur vorhandene Quellen lesen: Context Assembly, Entity Graph, Tool Engine, Pending Actions, Open Loops, Audit.
+- Keine neue Execution-Route.
+- Keine riskanten Aktionen automatisch ausloesen.
 - API bleibt rueckwaertskompatibel.
 
-Conversations erweitern:
-Datei:
-backend/services/runtime/conversations.py
-
-Erweitere chat_sessions um workspace_id.
-
-Anpassen:
-- ensure_session(...)
-- append_turn(...)
-- list_sessions(...)
-- get_session(...)
-- search_messages(...)
-- list_sessions_with_messages(...)
-
-Neue Filter:
-GET /memory/sessions?workspace_id=...
-GET /memory/search?q=...&workspace_id=...
-GET /memory/editor?workspace_id=...
-
-Chat erweitern:
-Datei:
-backend/routes/local_chat.py
-
-ChatRequest akzeptiert optional:
-workspace_id: string | None
-
-/api/chat und /api/chat/stream:
-- lesen workspace_id
-- speichern workspace_id in Conversations
-- geben workspace_id in Response/Meta zurueck
-- Memory-Kontext nutzt denselben Workspace
-
 Frontend-Ziel:
-Baue einen kompakten Workspace Switcher.
+Erweitere ConversationStream oder ein kompaktes Seitenpanel um Operator-Trace Karten.
 
 Anforderungen:
-- Nicht als grosse neue Startseite bauen.
-- Kompakt oben, in Sidebar oder bestehendem Header.
-- activeWorkspaceId in React State.
-- localStorage Persistenz.
-- Chat Requests senden workspace_id mit.
-- Sessions laden passend zum Workspace.
-- MemoryEditorPanel nutzt workspace_id.
-- Neuer Chat bleibt im aktiven Workspace.
+- Keine UI-Ueberladung.
+- Pro Antwort maximal 3-5 sichtbare Trace-Items.
+- Details einklappbar.
+- Statusfarben konsistent: ok, pending, warn, error.
+- Entity- und Tool-Quellen klickbar/oeffnen bestehende Panels, wenn vorhanden.
 
 Mindesttests:
 Datei:
-tests/backend/test_operator_workspaces.py
+tests/backend/test_operator_feedback.py
 
 Tests:
-1. GET /workspaces liefert Default Workspaces.
-2. POST /workspaces legt einen Workspace an.
-3. PATCH /workspaces/{id} aktualisiert Name/Beschreibung.
-4. Chat speichert eine Session mit workspace_id.
-5. /memory/sessions?workspace_id=code liefert nur Code-Sessions.
-6. /memory/search?q=...&workspace_id=... sucht nur im Workspace.
-7. Ohne workspace_id bleibt altes Verhalten gueltig.
+1. Feedback sammelt Entity-Treffer aus dem letzten Context Bundle.
+2. Pending Actions erscheinen als pending Feedback.
+3. Open Loops erscheinen workspace-gefiltert.
+4. Fehlerhafte Tool-Ergebnisse erscheinen als error/warn.
+5. Leere Quellen liefern stabile leere Listen.
 
 Verifikation:
 Fuehre aus:
@@ -771,7 +722,7 @@ Aktualisiere:
 - docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
 
 Commit:
-feat: add workspace layer
+feat: add operator action feedback
 
 Antwort nach Abschluss:
 Deutsch, kurz und konkret:
@@ -780,11 +731,9 @@ Deutsch, kurz und konkret:
 - Welche Tests liefen?
 - Wie kann der Nutzer lokal testen?
 
-Nicht bauen in W1:
-- Desktop Click/Type Control
-- Remote Control
-- Skill Marketplace
-- Always-on Wakeword
-- Shell/Delete Tools
-- grosse UI-Rewrites
+Nicht bauen in W13:
+- Neue Tool-Execution
+- Autopilot ohne Approval
+- grosse Chat-UI-Rewrites
+- neue Dependencies
 ```

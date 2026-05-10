@@ -119,6 +119,15 @@ def init_runtime() -> None:
         memory_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_facts)").fetchall()}
         if "workspace_id" not in memory_cols:
             db.execute("ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+        entity_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_entities)").fetchall()}
+        if "workspace_id" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+        if "source_type" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN source_type TEXT NOT NULL DEFAULT 'manual'")
+        if "source_ref" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN source_ref TEXT")
+        if "tags_json" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'")
 
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:

@@ -39,6 +39,19 @@ type MemoryFact = {
   created_at?: string;
 };
 
+type MemoryEntity = {
+  id: string;
+  entity_type: string;
+  canonical_name: string;
+  aliases?: string[];
+  tags?: string[];
+  workspace_id?: string;
+  source_type?: string;
+  source_ref?: string;
+  metadata?: { sources?: Array<{ type?: string; ref?: string }> };
+  updated_at?: string;
+};
+
 type ExplainItem = {
   kind: "memory_fact" | "memory_message" | string;
   id: string;
@@ -86,7 +99,9 @@ function activeWorkspaceId() {
 export function MemoryEditorPanel({ onSend }: Props) {
   const [sessions, setSessions] = useState<MemorySession[]>([]);
   const [facts, setFacts] = useState<MemoryFact[]>([]);
+  const [entities, setEntities] = useState<MemoryEntity[]>([]);
   const [selectedId, setSelectedId] = useState("");
+  const [selectedEntityId, setSelectedEntityId] = useState("");
   const [query, setQuery] = useState("");
   const [explainQuery, setExplainQuery] = useState("");
   const [explainItems, setExplainItems] = useState<ExplainItem[]>([]);
@@ -100,6 +115,11 @@ export function MemoryEditorPanel({ onSend }: Props) {
   const selected = useMemo(
     () => sessions.find((session) => session.id === selectedId) || sessions[0],
     [sessions, selectedId],
+  );
+
+  const selectedEntity = useMemo(
+    () => entities.find((entity) => entity.id === selectedEntityId) || entities[0],
+    [entities, selectedEntityId],
   );
 
   const filteredSessions = useMemo(() => {
@@ -126,15 +146,20 @@ export function MemoryEditorPanel({ onSend }: Props) {
     try {
       const response = await fetch(`/memory/editor?limit=40&workspace_id=${encodeURIComponent(workspaceId)}`);
       const factsResponse = await fetch(`/memory/facts?limit=24&workspace_id=${encodeURIComponent(workspaceId)}`);
+      const entityResponse = await fetch(`/entities/search?workspace_id=${encodeURIComponent(workspaceId)}&limit=24`);
       const data = (await response.json()) as MemoryEditorResponse;
       const factsData = await factsResponse.json();
+      const entityData = await entityResponse.json();
       if (!response.ok || !data.ok) throw new Error("Memory Editor konnte nicht geladen werden");
       const nextSessions = data.sessions || [];
+      const nextEntities = Array.isArray(entityData.entities) ? entityData.entities : [];
       setSessions(nextSessions);
       setFacts(Array.isArray(factsData.facts) ? factsData.facts : []);
+      setEntities(nextEntities);
       setTotalMessages(data.total_messages || 0);
       const nextSelected = nextSessions.find((session) => session.id === nextSelectedId) || nextSessions[0];
       setSelectedId(nextSelected?.id || "");
+      setSelectedEntityId((current) => nextEntities.find((entity: MemoryEntity) => entity.id === current)?.id || nextEntities[0]?.id || "");
       setTitleDraft(nextSelected?.title || "");
       setStatus(`${nextSessions.length} Sitzungen, ${data.total_messages || 0} Nachrichten`);
     } catch (error) {
@@ -178,9 +203,13 @@ export function MemoryEditorPanel({ onSend }: Props) {
       });
       const data = await response.json();
       if (!response.ok || !data.ok) throw new Error(data.detail || "Vergessen-Vorschau fehlgeschlagen");
-      setForgetItems(Array.isArray(data.items) ? data.items : []);
+      const entityResponse = await fetch(`/entities/forget-preview?q=${encodeURIComponent(needle)}&workspace_id=${encodeURIComponent(workspaceId)}&limit=20`);
+      const entityData = await entityResponse.json();
+      const memoryItems = Array.isArray(data.items) ? data.items : [];
+      const entityItems = Array.isArray(entityData.items) ? entityData.items : [];
+      setForgetItems([...entityItems, ...memoryItems]);
       setExplainItems([]);
-      setStatus(`${data.count || 0} Treffer zur Bestaetigung gefunden`);
+      setStatus(`${(data.count || 0) + (entityData.count || 0)} Treffer zur Bestaetigung gefunden`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error));
     }
@@ -248,6 +277,46 @@ export function MemoryEditorPanel({ onSend }: Props) {
     }
   }
 
+  async function rebuildEntities() {
+    setStatus("Entity Graph wird neu aufgebaut...");
+    try {
+      const response = await fetch("/entities/rebuild", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workspace_id: workspaceId }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.detail || "Entity Rebuild fehlgeschlagen");
+      await loadEditor(selected?.id || "");
+      setStatus(`${data.count || 0} Entitaeten aktualisiert`);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function updateEntity(entity: MemoryEntity, patch: Partial<MemoryEntity>) {
+    setStatus("Entity wird korrigiert...");
+    try {
+      const response = await fetch(`/entities/${encodeURIComponent(entity.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity_type: patch.entity_type ?? entity.entity_type,
+          name: patch.canonical_name ?? entity.canonical_name,
+          aliases: patch.aliases ?? entity.aliases ?? [],
+          tags: patch.tags ?? entity.tags ?? [],
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.detail || "Entity konnte nicht gespeichert werden");
+      await loadEditor(selected?.id || "");
+      setSelectedEntityId(entity.id);
+      setStatus("Entity korrigiert");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   useEffect(() => {
     void loadEditor("");
   }, []);
@@ -276,6 +345,7 @@ export function MemoryEditorPanel({ onSend }: Props) {
         <div><span>Sitzungen</span><b>{sessions.length}</b></div>
         <div><span>Nachrichten</span><b>{totalMessages}</b></div>
         <div><span>Fakten</span><b>{facts.length}</b></div>
+        <div><span>Entitaeten</span><b>{entities.length}</b></div>
         <div><span>Workspace</span><b>{workspaceId}</b></div>
       </div>
 
@@ -300,7 +370,7 @@ export function MemoryEditorPanel({ onSend }: Props) {
           <div className="memory-source-list confirm">
             {forgetItems.map((item) => (
               <article key={`${item.kind}-${item.id}`}>
-                <b>{item.kind === "memory_fact" ? "Fakt wird geloescht" : "Nachricht wird geloescht"}</b>
+                <b>{item.kind === "entity" ? "Entity betroffen" : item.kind === "memory_fact" ? "Fakt wird geloescht" : "Nachricht wird geloescht"}</b>
                 <p>{item.fact_text || item.text}</p>
                 <small>{item.reason}</small>
               </article>
@@ -308,6 +378,50 @@ export function MemoryEditorPanel({ onSend }: Props) {
             <button type="button" className="danger memory-confirm-forget" onClick={() => void confirmForget()}>AUSGEWAEHLTE TREFFER VERGESSEN</button>
           </div>
         )}
+      </div>
+
+      <div className="memory-entity-panel">
+        <header>
+          <div>
+            <small>Entity Graph</small>
+            <b>Projekte, Dateien, Kunden und Systeme</b>
+          </div>
+          <button type="button" onClick={() => void rebuildEntities()}>GRAPH NEU AUFBAUEN</button>
+        </header>
+        <div className="memory-entity-grid">
+          <div className="memory-entity-list">
+            {entities.map((entity) => (
+              <button className={entity.id === selectedEntity?.id ? "active" : ""} key={entity.id} type="button" onClick={() => setSelectedEntityId(entity.id)}>
+                <b>{entity.canonical_name}</b>
+                <span>{entity.entity_type} · {(entity.tags || []).join(", ") || "ohne Tags"}</span>
+              </button>
+            ))}
+            {!entities.length && <p>Noch keine Entitaeten. Rebuild liest Verlauf, Dateien und offene Schleifen ein.</p>}
+          </div>
+          {selectedEntity && (
+            <form
+              key={selectedEntity.id}
+              className="memory-entity-editor"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void updateEntity(selectedEntity, {
+                  canonical_name: String(form.get("name") || selectedEntity.canonical_name),
+                  entity_type: String(form.get("type") || selectedEntity.entity_type),
+                  aliases: String(form.get("aliases") || "").split(",").map((item) => item.trim()).filter(Boolean),
+                  tags: String(form.get("tags") || "").split(",").map((item) => item.trim()).filter(Boolean),
+                });
+              }}
+            >
+              <input name="name" defaultValue={selectedEntity.canonical_name} placeholder="Name" />
+              <input name="type" defaultValue={selectedEntity.entity_type} placeholder="Typ" />
+              <input name="aliases" defaultValue={(selectedEntity.aliases || []).join(", ")} placeholder="Aliases" />
+              <input name="tags" defaultValue={(selectedEntity.tags || []).join(", ")} placeholder="Tags" />
+              <small>Quellen: {(selectedEntity.metadata?.sources || []).map((source) => source.type).filter(Boolean).join(", ") || selectedEntity.source_type || "manual"}</small>
+              <button type="submit">KORRIGIEREN</button>
+            </form>
+          )}
+        </div>
       </div>
 
       <div className="memory-editor-grid">

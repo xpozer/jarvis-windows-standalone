@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.7] - 2026-05-10
+
+### Added
+
+- W12 Entity Graph & Tags MVP: `/entities`, `/entities/search`, `/entities/rebuild`, `/entities/forget-preview` und `PATCH /entities/{id}` ergaenzt.
+- Entities speichern Typ, Name, Aliases, Tags, Workspace, Quelle und Quellen-Metadaten lokal in SQLite.
+- Entity Rebuild liest Gespraeche, offene Schleifen und Datei-Index ein und verknuepft Projekte/Dateien als suchbare Entitaeten.
+- Context Assembly injiziert passende Entities vor Antworten in den strukturierten Kontextblock.
+- Memory Editor zeigt Entity Graph, erlaubt Rebuild und einfache Korrekturen an Name, Typ, Aliases und Tags.
+
 ## [B6.8.6] - 2026-05-10
 
 ### Added
