@@ -1,6 +1,6 @@
 ---
-name: Feature Request
-about: Schlage eine neue Funktion oder Verbesserung vor
+name: Feature request
+about: Verbesserung oder neues Feature vorschlagen
 title: "feat: "
 labels: enhancement
 assignees: ""
@@ -8,40 +8,51 @@ assignees: ""
 
 ## Ziel
 
-Was soll JARVIS danach können?
+Was soll verbessert oder neu gebaut werden?
+
 
 ## Nutzen
 
-Welches Problem löst die Funktion im Alltag?
+Welches echte Problem loest das?
+
 
 ## Betroffener Bereich
 
-```text
-Backend:
-Frontend:
-Installer:
-Voice:
-DiagCenter:
-Knowledge:
-WorkAgent:
-```
+- [ ] Backend
+- [ ] Frontend
+- [ ] Installer
+- [ ] Voice
+- [ ] DiagCenter
+- [ ] Knowledge
+- [ ] Tool Engine
+- [ ] Security / Permissions
+- [ ] Dokumentation
+- [ ] unklar
 
 ## Vorschlag
 
-Beschreibe die gewünschte Lösung.
+Wie koennte die Umsetzung aussehen?
+
 
 ## Alternativen
 
-Welche anderen Lösungswege wären möglich?
+Welche anderen Loesungswege waeren moeglich?
 
-## Risiken
 
-Gibt es Risiken für Datenschutz, Security, Bedienung oder Stabilität?
+## Sicherheitsrelevanz
+
+- [ ] keine
+- [ ] betrifft lokale Daten
+- [ ] betrifft Secrets oder Provider Keys
+- [ ] betrifft Write Tools oder Approval
+- [ ] betrifft Voice oder Mikrofon
+- [ ] betrifft Remote oder Desktop Control
 
 ## Akzeptanzkriterien
 
-```text
-[ ]
-[ ]
-[ ]
-```
+- [ ]
+- [ ]
+- [ ]
+
+## Zusatzinfos
+
