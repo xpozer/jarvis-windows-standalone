@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-
 SAMPLE_STEPS = [
     {"tool": "filesystem.list_dir", "args": {"path": "."}, "title": "Verzeichnis pruefen"},
 ]
