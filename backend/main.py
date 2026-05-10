@@ -4,13 +4,13 @@ import asyncio
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-import audit_log as audit
 import agent_registry
+import audit_log as audit
 import tool_registry
 
 from config import (
@@ -23,38 +23,30 @@ from config import (
 )
 from utils import log, read_json, write_json  # noqa: F401
 
-from routes.chat import router as chat_router
-from routes.local_chat import router as local_chat_router
-from routes.files import router as files_router
-from routes.research import router as research_router
-from routes.notes_tasks import router as notes_tasks_router
-from routes.work import router as work_router
-from routes.windows import router as windows_router
-from routes.voice import router as voice_router
-from routes.backup import router as backup_router
-from routes.knowledge import router as knowledge_router
 from routes.agents import router as agents_router
-from routes.tools import router as tools_router
 from routes.audit import router as audit_router
-from routes.diagnostic import router as diagnostic_router
-from routes.skills import router as skills_router
-from routes.system import router as system_router
-from routes.email import router as email_router
-from routes.export import router as export_router
-from routes.metrics import router as metrics_router
-from routes.realtime import router as realtime_router, telemetry_loop
+from routes.backup import router as backup_router
 from routes.calendar import router as calendar_router
+from routes.chat import router as chat_router
+from routes.credential_vault import router as credential_vault_router
 from routes.day_start import router as day_start_router
-from routes.memory import router as memory_router
-from routes.workspaces import router as workspaces_router
-from routes.usejarvis import router as usejarvis_router
-from routes.updates import router as updates_router
+from routes.desktop import router as desktop_router
+from routes.diagnostic import router as diagnostic_router
+from routes.email import router as email_router
+from routes.entities import router as entities_router
+from routes.export import router as export_router
+from routes.files import router as files_router
+from routes.knowledge import router as knowledge_router
 from routes.lifeos import router as lifeos_router
-from routes.tray import router as tray_router
+from routes.local_chat import router as local_chat_router
+from routes.memory import router as memory_router
+from routes.metrics import router as metrics_router
+from routes.notes_tasks import router as notes_tasks_router
+from routes.open_loops import router as open_loops_router
+from routes.operator import router as operator_router
 from routes.plans import router as plans_router
 from routes.proactive import router as proactive_router
-from routes.runbooks import router as runbooks_router
-from routes.desktop import router as desktop_router
+from routes.realtime import router as realtime_router, telemetry_loop
 from routes.remote import router as remote_router
 from routes.open_loops import router as open_loops_router
 from routes.vault import router as vault_router
@@ -74,6 +66,7 @@ ollama_online = core.ollama_online
 async def lifespan(app: FastAPI):
     await on_startup()
     from services import realtime_bus
+
     realtime_bus.bind_loop(asyncio.get_running_loop())
     telemetry_task = asyncio.create_task(telemetry_loop())
     try:
@@ -98,13 +91,16 @@ app.add_middleware(
 
 
 async def on_startup():
-    write_json(AGENT_STATUS_FILE, {
-        "active": None,
-        "phase": "idle",
-        "last_agent": None,
-        "updated_at": core.now_iso(),
-        "note": "Backend neu gestartet",
-    })
+    write_json(
+        AGENT_STATUS_FILE,
+        {
+            "active": None,
+            "phase": "idle",
+            "last_agent": None,
+            "updated_at": core.now_iso(),
+            "note": "Backend neu gestartet",
+        },
+    )
     try:
         agent_registry.reset_all_status()
         agent_registry.init_registry()
@@ -115,7 +111,13 @@ async def on_startup():
     try:
         usejarvis_runtime.init_runtime()
         usejarvis_workflow.init_workflow_runtime()
-        usejarvis_runtime.audit("system", "runtime.startup", "UseJARVIS Runtime und Workflow Runtime initialisiert", "low", {"version": core.app_version()})
+        usejarvis_runtime.audit(
+            "system",
+            "runtime.startup",
+            "UseJARVIS Runtime und Workflow Runtime initialisiert",
+            "low",
+            {"version": core.app_version()},
+        )
         log("INFO", "UseJARVIS Runtime und Workflow Runtime initialisiert")
     except Exception as e:
         log("WARN", "UseJARVIS Runtime Init fehlgeschlagen", error=str(e))
@@ -180,9 +182,10 @@ app.include_router(desktop_router)
 app.include_router(remote_router)
 app.include_router(open_loops_router)
 app.include_router(vault_router)
+
+app.include_router(credential_vault_router)
 app.include_router(entities_router)
 app.include_router(operator_router)
-app.include_router(credential_vault_router)
 
 
 @app.get("/", include_in_schema=False)
