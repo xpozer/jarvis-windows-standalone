@@ -19,9 +19,9 @@
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
   <a href="#demo-flow"><b>Demo Flow</b></a> ·
+  <a href="#repository-navigation"><b>Repository</b></a> ·
   <a href="#sicherheit"><b>Sicherheit</b></a> ·
-  <a href="PROJECT_STATUS.md"><b>Projektstatus</b></a> ·
-  <a href="CHANGELOG.md"><b>Changelog</b></a>
+  <a href="docs/README.md"><b>Dokumentation</b></a>
 </p>
 
 ---
@@ -136,6 +136,21 @@ Frontend Build pruefen:
 npm run typecheck
 npm run build
 ```
+
+## Repository Navigation
+
+| Bereich | Zweck |
+|---|---|
+| [`backend/`](backend/) | FastAPI Backend, Routes, Services und Runtime Adapter |
+| [`frontend/`](frontend/) | React Frontend, HUD UI, Hooks und Styles |
+| [`jarvis/`](jarvis/) | Python Package und CLI Kern |
+| [`scripts/`](scripts/) | Installer, Start, Update, Repair und Maintenance Skripte |
+| [`docs/`](docs/) | Dokumentation, Roadmaps, Architektur und GitHub Pages Dashboard |
+| [`tests/`](tests/) | automatisierte Tests |
+| [`config/`](config/) | Beispielkonfigurationen und sichere Defaults |
+| [`.github/`](.github/) | GitHub Workflows, Issue Templates und PR Templates |
+
+Mehr Details stehen in [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md), [`docs/ROOT_HYGIENE.md`](docs/ROOT_HYGIENE.md) und [`docs/REPO_CLEANUP_PLAN.md`](docs/REPO_CLEANUP_PLAN.md).
 
 ## Dashboard
 
@@ -299,6 +314,7 @@ Die detaillierte Roadmap steht nicht mehr im README Einstieg, damit der erste Ei
 |---|---|
 | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | aktueller Projektstand, offene Punkte, Risiken und naechster Schritt |
 | [`CHANGELOG.md`](CHANGELOG.md) | versionierte Aenderungen |
+| [`docs/README.md`](docs/README.md) | Dokumentationsindex |
 | [`docs/OPERATOR_ROADMAP.md`](docs/OPERATOR_ROADMAP.md) | Operator Roadmap und Upgrade Linie |
 | [`docs/AI_OPERATOR_BRIEFING.md`](docs/AI_OPERATOR_BRIEFING.md) | Pflicht Briefing fuer Coding KIs |
 | [`docs/AI_IMPROVEMENT_PROMPT.md`](docs/AI_IMPROVEMENT_PROMPT.md) | verbindlicher Verbesserungs Prompt fuer KI gestuetzte Arbeit |
