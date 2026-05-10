@@ -1,8 +1,6 @@
 """W4 Skill Manager — API Tests."""
 from __future__ import annotations
 
-import json
-
 
 def test_list_skills_empty(client, monkeypatch, tmp_path):
     from services import skill_manager
