@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.9] - 2026-05-10
+
+### Added
+
+- W14 Agent Run Timeline MVP: `/operator/runs`, `/operator/runs/{run_id}` und `POST /operator/runs/{run_id}/event` ergaenzt.
+- Timeline speichert Start, Tool, Approval, Retry, Ergebnis und Fehler lokal in SQLite und leitet Run-Status automatisch ab.
+- Plan Engine und Runbook Engine schreiben Timeline Events fuer echte mehrstufige Laeufe.
+- Operator Feedback verlinkt Runs per `run_id`; anklickbare Iron-Man Trace-Chips oeffnen eine kompakte Timeline im Modal.
+
 ## [B6.8.8] - 2026-05-10
 
 ### Added

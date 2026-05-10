@@ -7,6 +7,7 @@ import audit_log as audit
 from fastapi import HTTPException
 
 from services import tool_engine
+from services import operator_timeline
 
 MAX_PLAN_STEPS = 8
 
@@ -41,11 +42,14 @@ def run_plan(body: dict[str, Any]) -> dict[str, Any]:
     goal = str(body.get("goal") or body.get("query") or "Operator Plan").strip()
     steps = normalize_steps(body.get("steps"))
     plan_id = str(body.get("plan_id") or f"plan_{uuid.uuid4().hex}")
+    workspace_id = str(body.get("workspace_id") or "default")
     status = "done"
 
     _audit("plan_engine_start", plan_id, goal, result=f"{len(steps)} Schritte")
+    _timeline(plan_id, "start", goal, "running", workspace_id, detail=f"{len(steps)} Schritte")
     for step in steps:
         step["status"] = "running"
+        _timeline(plan_id, "tool", step["title"], "running", workspace_id, source=str(step["tool"]))
         try:
             result = tool_engine.run(
                 {
@@ -59,12 +63,14 @@ def run_plan(body: dict[str, Any]) -> dict[str, Any]:
             step["error"] = str(exc.detail)
             status = "error"
             _audit("plan_engine_error", plan_id, step["title"], error=str(exc.detail))
+            _timeline(plan_id, "error", step["title"], "error", workspace_id, detail=str(exc.detail), source=str(step["tool"]))
             break
         except Exception as exc:
             step["status"] = "error"
             step["error"] = str(exc)
             status = "error"
             _audit("plan_engine_error", plan_id, step["title"], error=str(exc))
+            _timeline(plan_id, "error", step["title"], "error", workspace_id, detail=str(exc), source=str(step["tool"]))
             break
 
         step["result"] = result
@@ -74,12 +80,25 @@ def run_plan(body: dict[str, Any]) -> dict[str, Any]:
             step["action"] = result.get("action")
             status = "blocked"
             _audit("plan_engine_blocked", plan_id, step["title"], result=str(result.get("tool_id")))
+            action = result.get("action") if isinstance(result.get("action"), dict) else {}
+            _timeline(
+                plan_id,
+                "approval",
+                step["title"],
+                "pending",
+                workspace_id,
+                detail="Freigabe erforderlich",
+                source=f"action:{action.get('id')}" if action.get("id") else str(result.get("tool_id") or step["tool"]),
+            )
             break
         step["status"] = "done"
         _audit("plan_engine_step_done", plan_id, step["title"], result=str(result.get("tool_id")))
+        _timeline(plan_id, "tool", step["title"], "ok", workspace_id, source=str(result.get("tool_id") or step["tool"]))
 
     ok = status == "done"
     _audit("plan_engine_done", plan_id, goal, result=status)
+    if status in {"done", "error"}:
+        _timeline(plan_id, "result" if status == "done" else "error", goal, "done" if status == "done" else "error", workspace_id, detail=status)
     return {
         "ok": ok,
         "plan_id": plan_id,
@@ -127,6 +146,31 @@ def _audit(
             risk_level="low",
             result=result or message,
             error=error,
+        )
+    except Exception:
+        pass
+
+
+def _timeline(
+    run_id: str,
+    kind: str,
+    title: str,
+    status: str,
+    workspace_id: str,
+    detail: str = "",
+    source: str = "",
+) -> None:
+    try:
+        operator_timeline.add_event(
+            run_id,
+            {
+                "kind": kind,
+                "title": title,
+                "status": status,
+                "workspace_id": workspace_id,
+                "detail": detail,
+                "source": source,
+            },
         )
     except Exception:
         pass

@@ -34,6 +34,16 @@ export interface IronManShellProps {
   conversation?: StreamMessage[];
 }
 
+type TimelineEvent = {
+  id: string;
+  kind: string;
+  title: string;
+  detail?: string;
+  status: string;
+  source?: string;
+  created_at?: string;
+};
+
 export function IronManShell({
   orbState,
   orbSignal,
@@ -54,6 +64,40 @@ export function IronManShell({
   const tts = useReplyTts(conversation);
   const ambient = useWakeWord();
   const ambientAuditReady = useRef(false);
+
+  async function openTimeline(runId?: string) {
+    if (!runId) return;
+    try {
+      const response = await fetch(`/operator/runs/${encodeURIComponent(runId)}`);
+      const data = await response.json();
+      const events = Array.isArray(data.events) ? data.events as TimelineEvent[] : [];
+      modals.open({
+        id: `operator-run-${runId}`,
+        title: `Operator Run ${runId}`,
+        body: (
+          <div className="iron-man-run-timeline">
+            {events.map((event) => (
+              <article className={`iron-man-run-event status-${event.status || "ok"}`} key={event.id}>
+                <span>{event.kind}</span>
+                <div>
+                  <b>{event.title}</b>
+                  {event.detail && <p>{event.detail}</p>}
+                  <small>{event.source || event.created_at || "lokal"}</small>
+                </div>
+              </article>
+            ))}
+            {!events.length && <p className="iron-man-run-empty">Noch keine Timeline Events.</p>}
+          </div>
+        ),
+      });
+    } catch {
+      modals.open({
+        id: `operator-run-${runId}`,
+        title: "Operator Timeline",
+        body: <p className="iron-man-run-empty">Timeline konnte nicht geladen werden.</p>,
+      });
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -346,6 +390,7 @@ export function IronManShell({
           messages={conversation}
           thinking={thinking}
           feedback={feedback}
+          onFeedbackSelect={(item) => void openTimeline(item.run_id)}
           onExpand={() => {
             modals.open({
               id: "conversation-full",

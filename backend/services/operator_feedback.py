@@ -18,6 +18,7 @@ def feedback(workspace_id: str | None = None, limit: int = 20) -> dict[str, Any]
     items.extend(_pending_actions(ws))
     items.extend(_open_loop_items(ws))
     items.extend(_audit_items(ws))
+    items.extend(_run_items(ws))
 
     items = _dedupe(items)
     items.sort(key=lambda item: str(item.get("created_at") or ""), reverse=True)
@@ -141,6 +142,31 @@ def _audit_items(workspace_id: str | None) -> list[dict[str, Any]]:
     return out
 
 
+def _run_items(workspace_id: str | None) -> list[dict[str, Any]]:
+    try:
+        from services import operator_timeline
+
+        runs = operator_timeline.list_runs(workspace_id=workspace_id, limit=8).get("runs", [])
+    except Exception:
+        runs = []
+    out: list[dict[str, Any]] = []
+    for run in runs:
+        status = str(run.get("status") or "running")
+        out.append(
+            _item(
+                kind="tool" if status not in {"error"} else "error",
+                title=str(run.get("title") or run.get("id") or "Operator Run"),
+                detail=f"Run Status: {status}",
+                status=_feedback_status(status),
+                source=f"run:{run.get('id')}",
+                workspace_id=str(run.get("workspace_id") or "") or None,
+                created_at=str(run.get("updated_at") or run.get("created_at") or ""),
+                run_id=str(run.get("id") or ""),
+            )
+        )
+    return out
+
+
 def _item(
     *,
     kind: str,
@@ -150,6 +176,7 @@ def _item(
     source: str,
     workspace_id: str | None,
     created_at: str,
+    run_id: str | None = None,
 ) -> dict[str, Any]:
     return {
         "id": f"{kind}:{source}",
@@ -160,6 +187,7 @@ def _item(
         "source": source,
         "workspace_id": workspace_id,
         "created_at": created_at,
+        "run_id": run_id,
     }
 
 
@@ -182,3 +210,13 @@ def _title_from_content(content: str, kind: str) -> str:
     if "(" in clean:
         clean = clean.split("(", 1)[0].strip()
     return clean[:120]
+
+
+def _feedback_status(status: str) -> str:
+    if status == "error":
+        return "error"
+    if status in {"blocked", "running"}:
+        return "pending"
+    if status == "done":
+        return "ok"
+    return "warn"

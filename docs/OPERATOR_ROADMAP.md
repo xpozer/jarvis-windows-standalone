@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W14 Agent Run Timeline** sein.
+Der naechste PR sollte **W15 Run Recovery & Resume** sein.
 
 Erledigter Stand:
 
@@ -590,8 +590,9 @@ Erledigter Stand:
 - W11 Context Assembly Engine: erledigt (PR #87)
 - W12 Entity Graph & Tags: erledigt
 - W13 Operator-Action Feedback: erledigt
+- W14 Agent Run Timeline: erledigt
 
-Warum W14 als naechstes:
+Warum W15 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
@@ -602,12 +603,13 @@ Warum W14 als naechstes:
 - W11 baut den strukturierten Antwortkontext.
 - W12 verknuepft verstreute Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
 - W13 macht diese Signale im Chat und Audit-HUD sichtbar.
-- W14 sollte daraus eine echte Run-Timeline bauen, damit ein mehrstufiger Agentenlauf nicht nur als einzelne Chips, sondern als nachvollziehbare Abfolge mit Start, Tool, Approval, Retry und Ergebnis erscheint.
+- W14 baut daraus eine echte Run-Timeline.
+- W15 sollte blockierte oder fehlgeschlagene Runs wiederaufnehmbar machen, statt nur sichtbar zu sein.
 
 Branch:
 
 ```text
-feat/operator-w14-agent-run-timeline
+feat/operator-w15-run-recovery-resume
 ```
 
 Nicht jetzt starten:
@@ -651,59 +653,60 @@ Arbeitsmodus:
 - Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
 
 Naechster Block:
-W14 Agent Run Timeline
+W15 Run Recovery & Resume
 
 Ziel:
-JARVIS soll mehrstufige Agentenlaeufe als lokale Timeline speichern und anzeigen: Start, Kontext, Plan, Tool-Call, Approval, Retry, Fehler und Ergebnis.
+JARVIS soll blockierte oder fehlgeschlagene Agentenlaeufe wieder aufnehmen koennen: Retry, Resume nach Freigabe, kontrolliertes Abbrechen und Abschlussbericht.
 
 Backend-Ziel:
-Baue eine kleine Run-Timeline-Schicht, die vorhandene Feedback-, Tool-, Plan- und Audit-Daten einem `run_id` zuordnet.
+Baue eine kleine Recovery-Schicht auf Basis der W14 Timeline und vorhandener Plan-/Runbook-Mechanik.
 
 Empfohlene Datei:
-backend/services/operator_timeline.py
+backend/services/operator_recovery.py
 
-Timeline-Felder:
+Recovery-Felder:
 - id: string
 - run_id: string
-- kind: start | context | plan | tool | approval | retry | result | error
-- title: string
-- detail: string
-- status: ok | pending | warn | error
-- source: string
+- action: retry | resume | abort | close
+- status: requested | running | done | error
+- reason: string
 - workspace_id: string
 - created_at: string
 
 Endpoints:
 GET /operator/runs?workspace_id=...
 GET /operator/runs/{run_id}
-POST /operator/runs/{run_id}/event
+POST /operator/runs/{run_id}/retry
+POST /operator/runs/{run_id}/resume
+POST /operator/runs/{run_id}/abort
+GET /operator/runs/{run_id}/report
 
 Regeln:
 - Keine neue Execution-Route erzwingen.
-- Events koennen von Chat, Plan Runner und Tool Engine optional geschrieben werden.
+- Nur Runs mit status blocked/error/running duerfen veraendert werden.
+- HIGH-Risk Resume bleibt an Approval gebunden.
 - Keine riskanten Aktionen automatisch ausloesen.
 - API bleibt rueckwaertskompatibel.
 
 Frontend-Ziel:
-Erweitere die vorhandenen Trace-Chips um ein einklappbares Timeline-Detail.
+Erweitere das Timeline-Modal um sichere Recovery Buttons.
 
 Anforderungen:
 - Keine UI-Ueberladung.
-- Pro Antwort maximal 3-5 sichtbare Trace-Items, Detail im Modal/Drawer.
-- Timeline sortiert nach Zeit und gruppiert pro run_id.
+- Buttons nur anzeigen, wenn Run-Status passt.
+- Retry/Resume/Abort mit sichtbarer Statusmeldung.
 - Statusfarben konsistent: ok, pending, warn, error.
-- Entity- und Tool-Quellen klickbar/oeffnen bestehende Panels, wenn vorhanden.
 
 Mindesttests:
 Datei:
-tests/backend/test_operator_timeline.py
+tests/backend/test_operator_recovery.py
 
 Tests:
-1. Run kann mit Start-Event angelegt werden.
-2. Events werden chronologisch pro run_id geliefert.
-3. Workspace-Filter trennt Runs.
-4. Pending Approval erscheint als Timeline-Event.
-5. Fehlerhafte Tool-Ergebnisse markieren Run als error.
+1. Error-Run kann retry Event erzeugen und auf running wechseln.
+2. Blocked-Run kann nach Freigabe resumed werden.
+3. Abort markiert Run und offene Events als abgebrochen.
+4. Report fasst Events und Status zusammen.
+5. Done-Run lehnt Recovery ab.
 
 Verifikation:
 Fuehre aus:
@@ -726,7 +729,7 @@ Aktualisiere:
 - docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
 
 Commit:
-feat: add operator run timeline
+feat: add operator run recovery
 
 Antwort nach Abschluss:
 Deutsch, kurz und konkret:
@@ -735,7 +738,7 @@ Deutsch, kurz und konkret:
 - Welche Tests liefen?
 - Wie kann der Nutzer lokal testen?
 
-Nicht bauen in W14:
+Nicht bauen in W15:
 - Autonome neue Tool-Execution
 - Autopilot ohne Approval
 - grosse Chat-UI-Rewrites

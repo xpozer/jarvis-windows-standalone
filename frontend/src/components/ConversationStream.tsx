@@ -7,6 +7,7 @@ export interface OperatorFeedbackItem {
   detail?: string;
   status: "ok" | "pending" | "warn" | "error" | string;
   source?: string;
+  run_id?: string;
 }
 
 export interface StreamMessage {
@@ -23,6 +24,7 @@ export interface ConversationStreamProps {
   onExpand?: () => void;
   maxVisible?: number;
   feedback?: OperatorFeedbackItem[];
+  onFeedbackSelect?: (item: OperatorFeedbackItem) => void;
 }
 
 export function ConversationStream({
@@ -31,6 +33,7 @@ export function ConversationStream({
   onExpand,
   maxVisible = 3,
   feedback = [],
+  onFeedbackSelect,
 }: ConversationStreamProps) {
   const tail = messages.slice(-maxVisible);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -57,7 +60,15 @@ export function ConversationStream({
       {feedback.length > 0 && (
         <div className="iron-man-feedback-strip" aria-label="Operator Trace">
           {feedback.slice(0, 5).map((item) => (
-            <span className={`iron-man-feedback-item status-${item.status || "ok"}`} key={item.id || `${item.kind}-${item.title}`}>
+            <span
+              className={`iron-man-feedback-item status-${item.status || "ok"} ${item.run_id ? "clickable" : ""}`}
+              key={item.id || `${item.kind}-${item.title}`}
+              onClick={(event) => {
+                if (!item.run_id || !onFeedbackSelect) return;
+                event.stopPropagation();
+                onFeedbackSelect(item);
+              }}
+            >
               <b>{labelFor(item.kind)}</b>
               <em>{item.title}</em>
             </span>

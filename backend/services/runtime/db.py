@@ -109,6 +109,30 @@ def init_runtime() -> None:
               payload_json TEXT NOT NULL DEFAULT '{}',
               created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS operator_runs (
+              id TEXT PRIMARY KEY,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              title TEXT NOT NULL,
+              status TEXT NOT NULL DEFAULT 'running',
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL,
+              finished_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS operator_run_events (
+              id TEXT PRIMARY KEY,
+              run_id TEXT NOT NULL,
+              kind TEXT NOT NULL,
+              title TEXT NOT NULL,
+              detail TEXT NOT NULL DEFAULT '',
+              status TEXT NOT NULL DEFAULT 'ok',
+              source TEXT NOT NULL DEFAULT '',
+              payload_json TEXT NOT NULL DEFAULT '{}',
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              created_at TEXT NOT NULL,
+              FOREIGN KEY(run_id) REFERENCES operator_runs(id) ON DELETE CASCADE
+            );
             """
         )
         existing_cols = {row[1] for row in db.execute("PRAGMA table_info(action_requests)").fetchall()}

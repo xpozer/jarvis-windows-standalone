@@ -456,6 +456,64 @@
   color: var(--jv-red, #ff3b5c);
 }
 
+.iron-man-feedback-item.clickable {
+  cursor: zoom-in;
+}
+
+.iron-man-feedback-item.clickable:hover {
+  border-color: rgba(0, 212, 255, 0.62);
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.18);
+}
+
+.iron-man-run-timeline {
+  display: grid;
+  gap: 10px;
+  max-height: 70vh;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.iron-man-run-event {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 212, 255, 0.16);
+  background: rgba(3, 12, 22, 0.68);
+}
+
+.iron-man-run-event > span {
+  color: var(--jv-cyan, #00d4ff);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.iron-man-run-event b {
+  color: #e6f1ff;
+}
+
+.iron-man-run-event p {
+  margin: 5px 0;
+  color: rgba(220, 244, 255, 0.74);
+  line-height: 1.45;
+}
+
+.iron-man-run-event small,
+.iron-man-run-empty {
+  color: var(--jv-text-mute, #5b6b82);
+}
+
+.iron-man-run-event.status-error {
+  border-color: rgba(255, 59, 92, 0.38);
+}
+
+.iron-man-run-event.status-pending,
+.iron-man-run-event.status-blocked,
+.iron-man-run-event.status-running {
+  border-color: rgba(255, 184, 0, 0.28);
+}
+
 .iron-man-conversation-list {
   display: flex;
   flex-direction: column;
