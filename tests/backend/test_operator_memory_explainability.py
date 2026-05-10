@@ -21,9 +21,8 @@ def test_memory_facts_lists_workspace_scoped_facts(client, monkeypatch, tmp_path
 
 
 def test_memory_explain_returns_sources_and_reason(client, monkeypatch, tmp_path):
-    from services.runtime import conversations
+    from services.runtime import conversations, memory
     from services.runtime import db as runtime_db
-    from services.runtime import memory
 
     monkeypatch.setattr(runtime_db, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(conversations, "DB_PATH", tmp_path / "jarvis_conversations.db")
@@ -62,9 +61,8 @@ def test_memory_explain_returns_sources_and_reason(client, monkeypatch, tmp_path
 
 
 def test_memory_forget_preview_and_confirm_delete_matching_items(client, monkeypatch, tmp_path):
-    from services.runtime import conversations
+    from services.runtime import conversations, memory
     from services.runtime import db as runtime_db
-    from services.runtime import memory
 
     monkeypatch.setattr(runtime_db, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(conversations, "DB_PATH", tmp_path / "jarvis_conversations.db")
