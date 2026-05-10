@@ -1,56 +1,71 @@
 ---
-name: Bug Report
-about: Melde einen reproduzierbaren Fehler
-title: "fix: "
+name: Bug report
+about: Fehler melden
+title: "bug: "
 labels: bug
 assignees: ""
 ---
 
-## Beschreibung
+## Fehlerbeschreibung
 
 Was ist passiert?
 
+
 ## Erwartetes Verhalten
 
-Was hättest du erwartet?
+Was sollte eigentlich passieren?
 
-## Reproduktion
 
-```text
+## Schritte zum Nachstellen
+
 1.
 2.
 3.
-```
 
 ## Betroffener Bereich
 
-```text
-Backend:
-Frontend:
-Installer:
-Voice:
-DiagCenter:
-Knowledge:
-```
+- [ ] Backend
+- [ ] Frontend
+- [ ] Installer
+- [ ] Voice
+- [ ] DiagCenter
+- [ ] Knowledge
+- [ ] Tool Engine
+- [ ] Security / Permissions
+- [ ] unklar
 
 ## Umgebung
 
+| Punkt | Wert |
+|---|---|
+| Windows Version |  |
+| Python Version |  |
+| Node Version |  |
+| PowerShell Version |  |
+| JARVIS Version |  |
+| Startweg | START_JARVIS / INSTALL_JARVIS / dev / anderes |
+
+## Logs oder Screenshots
+
+Bitte relevante Fehlermeldung einfuegen. Keine privaten Daten, Tokens oder Kundeninformationen posten.
+
 ```text
-JARVIS Version:
-Windows Version:
-Python Version:
-Node Version:
-PowerShell Version:
+
 ```
 
-## Logs
+## Diagnose
 
-Bitte relevante Logs einfügen. Keine Secrets, Tokens, Kundendaten oder lokalen privaten Pfade posten.
+Falls moeglich ausfuehren:
+
+```powershell
+DIAGNOSE.bat
+```
+
+Ergebnis kurz einfuegen:
 
 ```text
 
 ```
 
-## Zusatzinfo
+## Zusatzinfos
 
-Screenshots, Terminalausgabe oder weitere Hinweise.
