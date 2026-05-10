@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W13 Operator-Action Feedback** sein.
+Der naechste PR sollte **W14 Agent Run Timeline** sein.
 
 Erledigter Stand:
 
@@ -589,8 +589,9 @@ Erledigter Stand:
 - W10 Credential & Permission Vault: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
 - W12 Entity Graph & Tags: erledigt
+- W13 Operator-Action Feedback: erledigt
 
-Warum W13 als naechstes:
+Warum W14 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
@@ -600,12 +601,13 @@ Warum W13 als naechstes:
 - W10 liefert Provider-/Credential-Status und Workspace-Tool-Rechte.
 - W11 baut den strukturierten Antwortkontext.
 - W12 verknuepft verstreute Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
-- W13 sollte diese Signale noch sichtbarer im Chat und Audit-HUD machen, damit der Nutzer jeden Tool-/Entity-/Plan-Schritt nachvollziehen kann.
+- W13 macht diese Signale im Chat und Audit-HUD sichtbar.
+- W14 sollte daraus eine echte Run-Timeline bauen, damit ein mehrstufiger Agentenlauf nicht nur als einzelne Chips, sondern als nachvollziehbare Abfolge mit Start, Tool, Approval, Retry und Ergebnis erscheint.
 
 Branch:
 
 ```text
-feat/operator-w13-action-feedback
+feat/operator-w14-agent-run-timeline
 ```
 
 Nicht jetzt starten:
@@ -649,20 +651,21 @@ Arbeitsmodus:
 - Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
 
 Naechster Block:
-W13 Operator-Action Feedback
+W14 Agent Run Timeline
 
 Ziel:
-JARVIS soll nicht nur handeln, sondern jeden relevanten Schritt sichtbar machen: Context-Treffer, Entity-Treffer, Tool-Calls, Approval-Status, Open-Loops und Fehler muessen in Chatkarten und Audit-HUD nachvollziehbar zusammenlaufen.
+JARVIS soll mehrstufige Agentenlaeufe als lokale Timeline speichern und anzeigen: Start, Kontext, Plan, Tool-Call, Approval, Retry, Fehler und Ergebnis.
 
 Backend-Ziel:
-Baue eine kleine Feedback-Schicht, die vorhandene Daten nur buendelt und keine neuen riskanten Aktionen einfuehrt.
+Baue eine kleine Run-Timeline-Schicht, die vorhandene Feedback-, Tool-, Plan- und Audit-Daten einem `run_id` zuordnet.
 
 Empfohlene Datei:
-backend/services/operator_feedback.py
+backend/services/operator_timeline.py
 
-Feedback-Felder:
+Timeline-Felder:
 - id: string
-- kind: context | entity | tool | approval | open_loop | error
+- run_id: string
+- kind: start | context | plan | tool | approval | retry | result | error
 - title: string
 - detail: string
 - status: ok | pending | warn | error
@@ -671,35 +674,36 @@ Feedback-Felder:
 - created_at: string
 
 Endpoints:
-GET /operator/feedback?workspace_id=...
-GET /operator/feedback/latest?workspace_id=...
+GET /operator/runs?workspace_id=...
+GET /operator/runs/{run_id}
+POST /operator/runs/{run_id}/event
 
 Regeln:
-- Nur vorhandene Quellen lesen: Context Assembly, Entity Graph, Tool Engine, Pending Actions, Open Loops, Audit.
-- Keine neue Execution-Route.
+- Keine neue Execution-Route erzwingen.
+- Events koennen von Chat, Plan Runner und Tool Engine optional geschrieben werden.
 - Keine riskanten Aktionen automatisch ausloesen.
 - API bleibt rueckwaertskompatibel.
 
 Frontend-Ziel:
-Erweitere ConversationStream oder ein kompaktes Seitenpanel um Operator-Trace Karten.
+Erweitere die vorhandenen Trace-Chips um ein einklappbares Timeline-Detail.
 
 Anforderungen:
 - Keine UI-Ueberladung.
-- Pro Antwort maximal 3-5 sichtbare Trace-Items.
-- Details einklappbar.
+- Pro Antwort maximal 3-5 sichtbare Trace-Items, Detail im Modal/Drawer.
+- Timeline sortiert nach Zeit und gruppiert pro run_id.
 - Statusfarben konsistent: ok, pending, warn, error.
 - Entity- und Tool-Quellen klickbar/oeffnen bestehende Panels, wenn vorhanden.
 
 Mindesttests:
 Datei:
-tests/backend/test_operator_feedback.py
+tests/backend/test_operator_timeline.py
 
 Tests:
-1. Feedback sammelt Entity-Treffer aus dem letzten Context Bundle.
-2. Pending Actions erscheinen als pending Feedback.
-3. Open Loops erscheinen workspace-gefiltert.
-4. Fehlerhafte Tool-Ergebnisse erscheinen als error/warn.
-5. Leere Quellen liefern stabile leere Listen.
+1. Run kann mit Start-Event angelegt werden.
+2. Events werden chronologisch pro run_id geliefert.
+3. Workspace-Filter trennt Runs.
+4. Pending Approval erscheint als Timeline-Event.
+5. Fehlerhafte Tool-Ergebnisse markieren Run als error.
 
 Verifikation:
 Fuehre aus:
@@ -722,7 +726,7 @@ Aktualisiere:
 - docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
 
 Commit:
-feat: add operator action feedback
+feat: add operator run timeline
 
 Antwort nach Abschluss:
 Deutsch, kurz und konkret:
@@ -731,8 +735,8 @@ Deutsch, kurz und konkret:
 - Welche Tests liefen?
 - Wie kann der Nutzer lokal testen?
 
-Nicht bauen in W13:
-- Neue Tool-Execution
+Nicht bauen in W14:
+- Autonome neue Tool-Execution
 - Autopilot ohne Approval
 - grosse Chat-UI-Rewrites
 - neue Dependencies

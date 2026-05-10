@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.8] - 2026-05-10
+
+### Added
+
+- W13 Operator-Action Feedback MVP: `/operator/feedback` und `/operator/feedback/latest` ergaenzt.
+- Feedback buendelt letzten Context Bundle, Entity-Treffer, Pending Actions, offene Schleifen und Audit-Fehler in ein einheitliches Trace-Format.
+- Iron-Man Conversation zeigt kompakte Operator-Trace-Chips fuer Kontext, Entities, offene Punkte, Freigaben und Fehler.
+
 ## [B6.8.7] - 2026-05-10
 
 ### Added

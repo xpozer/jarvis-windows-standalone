@@ -17,7 +17,7 @@ import { SLASH_COMMANDS, type SlashCommand } from "../hooks/useSlashCommands";
 import { Modal } from "./Modal";
 import { useModalStack } from "../hooks/useModalStack";
 import { lookupPage } from "../data/pageRegistry";
-import { ConversationStream, type StreamMessage } from "./ConversationStream";
+import { ConversationStream, type OperatorFeedbackItem, type StreamMessage } from "./ConversationStream";
 import { useReplyTts } from "../hooks/useReplyTts";
 import { SettingsModalBody } from "./SettingsModal";
 import { useWorkspaces } from "../hooks/useWorkspaces";
@@ -48,11 +48,32 @@ export function IronManShell({
 
   const modals = useModalStack();
   const workspaces = useWorkspaces();
+  const [feedback, setFeedback] = useState<OperatorFeedbackItem[]>([]);
 
   const orbChannel = useOrbStateChannel();
   const tts = useReplyTts(conversation);
   const ambient = useWakeWord();
   const ambientAuditReady = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      fetch(`/operator/feedback/latest?workspace_id=${encodeURIComponent(workspaces.active)}&limit=5`)
+        .then((response) => response.json())
+        .then((data) => {
+          if (!cancelled) setFeedback(Array.isArray(data.items) ? data.items : []);
+        })
+        .catch(() => {
+          if (!cancelled) setFeedback([]);
+        });
+    };
+    load();
+    const timer = window.setInterval(load, thinking ? 2200 : 6000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [workspaces.active, thinking, conversation.length]);
 
   function openSlashTarget(cmd: SlashCommand) {
     // Special case: /settings opens the in-shell SettingsModal
@@ -324,6 +345,7 @@ export function IronManShell({
         <ConversationStream
           messages={conversation}
           thinking={thinking}
+          feedback={feedback}
           onExpand={() => {
             modals.open({
               id: "conversation-full",

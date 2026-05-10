@@ -1,5 +1,14 @@
 import { useEffect, useRef } from "react";
 
+export interface OperatorFeedbackItem {
+  id?: string;
+  kind: "context" | "entity" | "tool" | "approval" | "open_loop" | "error" | string;
+  title: string;
+  detail?: string;
+  status: "ok" | "pending" | "warn" | "error" | string;
+  source?: string;
+}
+
 export interface StreamMessage {
   role: "user" | "jarvis" | "system";
   text: string;
@@ -13,6 +22,7 @@ export interface ConversationStreamProps {
   thinking?: boolean;
   onExpand?: () => void;
   maxVisible?: number;
+  feedback?: OperatorFeedbackItem[];
 }
 
 export function ConversationStream({
@@ -20,6 +30,7 @@ export function ConversationStream({
   thinking = false,
   onExpand,
   maxVisible = 3,
+  feedback = [],
 }: ConversationStreamProps) {
   const tail = messages.slice(-maxVisible);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -43,6 +54,16 @@ export function ConversationStream({
         <span>GESPRAECH</span>
         {thinking && <em>denkt nach...</em>}
       </div>
+      {feedback.length > 0 && (
+        <div className="iron-man-feedback-strip" aria-label="Operator Trace">
+          {feedback.slice(0, 5).map((item) => (
+            <span className={`iron-man-feedback-item status-${item.status || "ok"}`} key={item.id || `${item.kind}-${item.title}`}>
+              <b>{labelFor(item.kind)}</b>
+              <em>{item.title}</em>
+            </span>
+          ))}
+        </div>
+      )}
       <div ref={containerRef} className="iron-man-conversation-list">
         {tail.map((m, idx) => (
           <div
@@ -59,4 +80,13 @@ export function ConversationStream({
       </div>
     </button>
   );
+}
+
+function labelFor(kind: string) {
+  if (kind === "entity") return "ENTITY";
+  if (kind === "approval") return "FREIGABE";
+  if (kind === "open_loop") return "OFFEN";
+  if (kind === "error") return "FEHLER";
+  if (kind === "tool") return "TOOL";
+  return "KONTEXT";
 }
