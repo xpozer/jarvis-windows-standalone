@@ -573,7 +573,7 @@ Aufwand: 6-9 Personentage.
 
 ## Naechster konkreter Einstieg
 
-Der naechste PR sollte **W15 Run Recovery & Resume** sein.
+Der naechste PR sollte **W16 Operator Run Templates** sein.
 
 Erledigter Stand:
 
@@ -591,8 +591,9 @@ Erledigter Stand:
 - W12 Entity Graph & Tags: erledigt
 - W13 Operator-Action Feedback: erledigt
 - W14 Agent Run Timeline: erledigt
+- W15 Run Recovery & Resume: erledigt
 
-Warum W15 als naechstes:
+Warum W16 als naechstes:
 
 - W1-W5 bilden jetzt die kontrollierte Basis aus Workspace, Runbook, Desktop Observe, Skills und erklaerbarer Memory.
 - Voice kann Runbooks bereits starten, pausieren und Status vorlesen.
@@ -604,12 +605,13 @@ Warum W15 als naechstes:
 - W12 verknuepft verstreute Objekte aus Memory, Open Loops, Dateien und Workspaces zu nutzbaren Entitaeten.
 - W13 macht diese Signale im Chat und Audit-HUD sichtbar.
 - W14 baut daraus eine echte Run-Timeline.
-- W15 sollte blockierte oder fehlgeschlagene Runs wiederaufnehmbar machen, statt nur sichtbar zu sein.
+- W15 macht blockierte oder fehlgeschlagene Runs wiederaufnehmbar.
+- W16 sollte haeufige Run-Abläufe als sichere Templates speicherbar machen, damit JARVIS nicht jedes Mal bei null plant.
 
 Branch:
 
 ```text
-feat/operator-w15-run-recovery-resume
+feat/operator-w16-run-templates
 ```
 
 Nicht jetzt starten:
@@ -653,60 +655,62 @@ Arbeitsmodus:
 - Neue Funktionen kommen als eigene Module, Panels oder klar begrenzte Bereiche.
 
 Naechster Block:
-W15 Run Recovery & Resume
+W16 Operator Run Templates
 
 Ziel:
-JARVIS soll blockierte oder fehlgeschlagene Agentenlaeufe wieder aufnehmen koennen: Retry, Resume nach Freigabe, kontrolliertes Abbrechen und Abschlussbericht.
+JARVIS soll wiederkehrende Operator-Abläufe als lokale, versionierte Run-Templates speichern, pruefen und starten koennen.
 
 Backend-Ziel:
-Baue eine kleine Recovery-Schicht auf Basis der W14 Timeline und vorhandener Plan-/Runbook-Mechanik.
+Baue eine kleine Template-Schicht auf Basis von Plan Engine, Runbooks und W14/W15 Timeline.
 
 Empfohlene Datei:
-backend/services/operator_recovery.py
+backend/services/operator_templates.py
 
-Recovery-Felder:
+Template-Felder:
 - id: string
-- run_id: string
-- action: retry | resume | abort | close
-- status: requested | running | done | error
-- reason: string
+- name: string
+- description: string
+- steps: list
+- risk: low | medium | high
+- enabled: bool
+- version: int
 - workspace_id: string
 - created_at: string
+ - updated_at: string
 
 Endpoints:
-GET /operator/runs?workspace_id=...
-GET /operator/runs/{run_id}
-POST /operator/runs/{run_id}/retry
-POST /operator/runs/{run_id}/resume
-POST /operator/runs/{run_id}/abort
-GET /operator/runs/{run_id}/report
+GET /operator/templates?workspace_id=...
+POST /operator/templates
+PATCH /operator/templates/{template_id}
+POST /operator/templates/{template_id}/run
 
 Regeln:
-- Keine neue Execution-Route erzwingen.
-- Nur Runs mit status blocked/error/running duerfen veraendert werden.
-- HIGH-Risk Resume bleibt an Approval gebunden.
+- Templates laufen ueber bestehende Plan Engine / Approval Gates.
+- HIGH-Risk Templates duerfen nicht blind gestartet werden.
+- Versionen erhoehen sich bei Aenderungen.
 - Keine riskanten Aktionen automatisch ausloesen.
 - API bleibt rueckwaertskompatibel.
 
 Frontend-Ziel:
-Erweitere das Timeline-Modal um sichere Recovery Buttons.
+Ergaenze ein kompaktes Template Panel in Aufgaben/Automation oder Operator Timeline.
 
 Anforderungen:
 - Keine UI-Ueberladung.
-- Buttons nur anzeigen, wenn Run-Status passt.
-- Retry/Resume/Abort mit sichtbarer Statusmeldung.
+- Templates listen, starten, deaktivieren.
+- Risiko sichtbar.
+- Start erzeugt Run Timeline.
 - Statusfarben konsistent: ok, pending, warn, error.
 
 Mindesttests:
 Datei:
-tests/backend/test_operator_recovery.py
+tests/backend/test_operator_templates.py
 
 Tests:
-1. Error-Run kann retry Event erzeugen und auf running wechseln.
-2. Blocked-Run kann nach Freigabe resumed werden.
-3. Abort markiert Run und offene Events als abgebrochen.
-4. Report fasst Events und Status zusammen.
-5. Done-Run lehnt Recovery ab.
+1. Template kann angelegt und gelistet werden.
+2. Patch erhoeht Version.
+3. Disabled Template kann nicht gestartet werden.
+4. Template Run erzeugt Plan und Operator Timeline.
+5. High-Risk Template erzeugt Approval/blocked statt Blind-Ausfuehrung.
 
 Verifikation:
 Fuehre aus:
@@ -729,7 +733,7 @@ Aktualisiere:
 - docs/OPERATOR_ROADMAP.md falls der naechste Schritt angepasst werden muss
 
 Commit:
-feat: add operator run recovery
+feat: add operator run templates
 
 Antwort nach Abschluss:
 Deutsch, kurz und konkret:
@@ -738,7 +742,7 @@ Deutsch, kurz und konkret:
 - Welche Tests liefen?
 - Wie kann der Nutzer lokal testen?
 
-Nicht bauen in W15:
+Nicht bauen in W16:
 - Autonome neue Tool-Execution
 - Autopilot ohne Approval
 - grosse Chat-UI-Rewrites

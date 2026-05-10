@@ -67,7 +67,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F1 Shell | erledigt | Iron-Man-Skelett opt-in via `?iron=1`; Default bleibt classic bis F6 abgeschlossen ist |
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
-| Operator Roadmap W1-W14 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control, W7 Remote/LAN Guard, W8 Desktop Control, W9 Open-Loop Radar, W10 Vault, W11 Context Assembly, W12 Entity Graph, W13 Operator Feedback und W14 Run Timeline sind umgesetzt |
+| Operator Roadmap W1-W15 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control, W7 Remote/LAN Guard, W8 Desktop Control, W9 Open-Loop Radar, W10 Vault, W11 Context Assembly, W12 Entity Graph, W13 Operator Feedback, W14 Run Timeline und W15 Recovery sind umgesetzt |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
@@ -82,6 +82,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | W12 Entity Graph & Tags | erledigt | Entities fuer Projekte, Dateien und offene Punkte; Suche, Rebuild, Forget-Preview und Memory-Editor-Korrektur |
 | W13 Operator-Action Feedback | erledigt | `/operator/feedback` buendelt Kontext, Entities, Freigaben, offene Schleifen und Audit-Fehler; Iron-Man Chat zeigt Trace-Chips |
 | W14 Agent Run Timeline | erledigt | `/operator/runs` speichert Run-Events; Plan/Runbook Engine schreiben Timeline; Trace-Chips oeffnen Timeline-Modal |
+| W15 Run Recovery & Resume | erledigt | Retry, Resume, Abort und Report fuer Operator Runs; Timeline-Modal zeigt passende Recovery Buttons |
 | W1 Workspace Layer | erledigt | PR #86: Workspaces, DB-Migration, workspace_id in Chat/Memory |
 | W11 Context Assembly Engine | erledigt | PR #87: Context Bundle vor Antworten und Tool-Plaenen |
 | W2 Runbook Runner | erledigt | Runbooks speichern, laden, ausführen, retry/skip/abort, Report-Export |
@@ -270,7 +271,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W15 Run Recovery & Resume, damit blockierte oder fehlgeschlagene Agent-Laeufe wieder aufgenommen, wiederholt oder sauber abgeschlossen werden koennen.
+Naechster sinnvoller Produktschritt: W16 Operator Run Templates, damit wiederkehrende Aufgaben als sichere, versionierte Run-Vorlagen gestartet werden koennen.
 
 ## Pflege Ablauf
 

@@ -44,6 +44,12 @@ type TimelineEvent = {
   created_at?: string;
 };
 
+type TimelineRun = {
+  id: string;
+  status: string;
+  workspace_id?: string;
+};
+
 export function IronManShell({
   orbState,
   orbSignal,
@@ -71,22 +77,32 @@ export function IronManShell({
       const response = await fetch(`/operator/runs/${encodeURIComponent(runId)}`);
       const data = await response.json();
       const events = Array.isArray(data.events) ? data.events as TimelineEvent[] : [];
+      const run = data.run as TimelineRun | undefined;
       modals.open({
         id: `operator-run-${runId}`,
         title: `Operator Run ${runId}`,
         body: (
-          <div className="iron-man-run-timeline">
-            {events.map((event) => (
-              <article className={`iron-man-run-event status-${event.status || "ok"}`} key={event.id}>
-                <span>{event.kind}</span>
-                <div>
-                  <b>{event.title}</b>
-                  {event.detail && <p>{event.detail}</p>}
-                  <small>{event.source || event.created_at || "lokal"}</small>
-                </div>
-              </article>
-            ))}
-            {!events.length && <p className="iron-man-run-empty">Noch keine Timeline Events.</p>}
+          <div className="iron-man-run-shell">
+            <div className="iron-man-run-actions">
+              <span>Status: {run?.status || "unbekannt"}</span>
+              <button type="button" disabled={run?.status !== "error"} onClick={() => void recoverRun(runId, "retry")}>RETRY</button>
+              <button type="button" disabled={run?.status !== "blocked"} onClick={() => void recoverRun(runId, "resume")}>RESUME</button>
+              <button type="button" disabled={!["running", "blocked", "error"].includes(run?.status || "")} onClick={() => void recoverRun(runId, "abort")}>ABORT</button>
+              <button type="button" onClick={() => void openRunReport(runId)}>BERICHT</button>
+            </div>
+            <div className="iron-man-run-timeline">
+              {events.map((event) => (
+                <article className={`iron-man-run-event status-${event.status || "ok"}`} key={event.id}>
+                  <span>{event.kind}</span>
+                  <div>
+                    <b>{event.title}</b>
+                    {event.detail && <p>{event.detail}</p>}
+                    <small>{event.source || event.created_at || "lokal"}</small>
+                  </div>
+                </article>
+              ))}
+              {!events.length && <p className="iron-man-run-empty">Noch keine Timeline Events.</p>}
+            </div>
           </div>
         ),
       });
@@ -95,6 +111,37 @@ export function IronManShell({
         id: `operator-run-${runId}`,
         title: "Operator Timeline",
         body: <p className="iron-man-run-empty">Timeline konnte nicht geladen werden.</p>,
+      });
+    }
+  }
+
+  async function recoverRun(runId: string, action: "retry" | "resume" | "abort") {
+    try {
+      await fetch(`/operator/runs/${encodeURIComponent(runId)}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: `UI ${action}` }),
+      });
+      await openTimeline(runId);
+    } catch {
+      // Modal bleibt offen; Fehler ist im naechsten Refresh sichtbar.
+    }
+  }
+
+  async function openRunReport(runId: string) {
+    try {
+      const response = await fetch(`/operator/runs/${encodeURIComponent(runId)}/report`);
+      const data = await response.json();
+      modals.open({
+        id: `operator-run-report-${runId}`,
+        title: `Run Bericht ${runId}`,
+        body: <pre className="iron-man-run-report">{data.report || "Kein Bericht verfuegbar."}</pre>,
+      });
+    } catch {
+      modals.open({
+        id: `operator-run-report-${runId}`,
+        title: "Run Bericht",
+        body: <p className="iron-man-run-empty">Bericht konnte nicht geladen werden.</p>,
       });
     }
   }

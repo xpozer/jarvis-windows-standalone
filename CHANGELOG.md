@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [B6.8.10] - 2026-05-10
+
+### Added
+
+- W15 Run Recovery & Resume MVP: `/operator/runs/{run_id}/retry`, `/resume`, `/abort` und `/report` ergaenzt.
+- Fehlerhafte Runs koennen kontrolliert auf Retry gesetzt werden; blockierte Runs koennen nach Freigabe resumed werden.
+- Timeline-Modal zeigt Recovery Buttons passend zum Run-Status und kann einen lokalen Run-Bericht oeffnen.
+
 ## [B6.8.9] - 2026-05-10
 
 ### Added

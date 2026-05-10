@@ -109,6 +109,16 @@ def record_feedback(run_id: str, item: dict[str, Any]) -> dict[str, Any]:
 def _derive_status(run_id: str, db) -> str:
     rows = db.execute("SELECT kind, status FROM operator_run_events WHERE run_id = ? ORDER BY created_at ASC", (run_id,)).fetchall()
     values = [(str(row["kind"]), str(row["status"])) for row in rows]
+    if values:
+        last_kind, last_status = values[-1]
+        if last_kind == "retry" and last_status == "running":
+            return "running"
+        if last_kind == "result" or last_status == "done":
+            return "done"
+        if last_kind == "error" or last_status == "error":
+            return "error"
+        if last_kind == "approval" or last_status in {"pending", "blocked"}:
+            return "blocked"
     if any(kind == "error" or status == "error" for kind, status in values):
         return "error"
     if any(kind == "approval" or status in {"pending", "blocked"} for kind, status in values):
