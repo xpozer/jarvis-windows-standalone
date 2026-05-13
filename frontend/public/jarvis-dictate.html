@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Dictate Anywhere</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 25% 0%,rgba(0,212,255,.18),transparent 34rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1120px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:760px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    textarea { width:100%; min-height:180px; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:16px; padding:14px; font-size:16px; line-height:1.5; resize:vertical; outline:none; }
+    textarea:focus { border-color:var(--accent); }
+    label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    input { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    .status, .drafts { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; }
+    .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); }
+    @media (max-width:860px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Dictate Anywhere Foundation</div>
+      <h1>Prepare dictated text safely.</h1>
+      <p class="lead">This foundation keeps microphone control explicit. Create a transcript draft, review it and copy or mark it inserted. Real global hotkey support comes on top of this state model.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <label for="transcript">Transcript draft</label>
+        <textarea id="transcript" placeholder="Type or paste a dictated transcript here. Later this will be filled by push-to-talk speech recognition."></textarea>
+
+        <label for="target">Target</label>
+        <input id="target" value="clipboard" />
+
+        <div class="actions">
+          <button class="primary" id="start">Start push-to-talk session</button>
+          <button id="stop">Stop session</button>
+          <button id="draft">Create draft</button>
+          <button id="copy">Copy transcript</button>
+          <button id="refresh">Refresh</button>
+          <button id="clear">Clear drafts</button>
+        </div>
+
+        <div class="status" id="status">Loading dictation state...</div>
+        <div class="drafts" id="drafts">Loading drafts...</div>
+      </div>
+
+      <aside class="card">
+        <h2>Safety model</h2>
+        <p style="color:var(--muted);line-height:1.5">Dictate Anywhere starts with a safe foundation: push-to-talk state, transcript drafts and review-first insertion. Direct app insertion is intentionally not enabled in this first step.</p>
+        <div class="pill-list">
+          <span class="pill ok">Mic default off</span>
+          <span class="pill ok">Push-to-talk</span>
+          <span class="pill ok">Draft before insert</span>
+          <span class="pill warn">Direct insert disabled</span>
+        </div>
+        <h2 style="margin-top:24px">Next steps</h2>
+        <p style="color:var(--muted);line-height:1.5">Next layers can add real STT capture, global hotkey registration and controlled Windows insertion using ConfirmationFlow.</p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const draftsEl = document.getElementById("drafts");
+    const transcriptEl = document.getElementById("transcript");
+    const targetEl = document.getElementById("target");
+    let latestDraftId = null;
+
+    function renderStatus(data) {
+      const state = data.state || {};
+      const safety = data.safety || {};
+      statusEl.textContent = [
+        `Active: ${state.active ? "yes" : "no"}`,
+        `Mode: ${state.mode || "push_to_talk"}`,
+        `Session: ${state.current_session_id || "none"}`,
+        `Mic default off: ${safety.mic_default_off ? "yes" : "yes"}`,
+        `Direct insert enabled: ${safety.direct_insert_enabled ? "yes" : "no"}`,
+        `Default insert policy: ${safety.default_insert_policy || "clipboard_review"}`,
+      ].join("\n");
+      if (state.last_transcript && !transcriptEl.value) transcriptEl.value = state.last_transcript;
+    }
+
+    function renderDrafts(items) {
+      if (!items.length) {
+        draftsEl.textContent = "No drafts yet.";
+        return;
+      }
+      draftsEl.textContent = items.slice(0, 8).map((d, index) => {
+        if (index === 0) latestDraftId = d.id;
+        return `${index + 1}. ${d.status} | ${d.target} | ${d.text}`;
+      }).join("\n\n");
+    }
+
+    async function refresh() {
+      try {
+        const stateRes = await fetch("/dictation/status", { cache: "no-store" });
+        renderStatus(await stateRes.json());
+        const draftsRes = await fetch("/dictation/drafts", { cache: "no-store" });
+        const drafts = await draftsRes.json();
+        renderDrafts(drafts.drafts || []);
+      } catch (err) {
+        statusEl.textContent = `Could not load dictation state: ${err}`;
+      }
+    }
+
+    async function start() {
+      await fetch("/dictation/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"dictate_page"}) });
+      await refresh();
+    }
+
+    async function stop() {
+      await fetch("/dictation/stop", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({transcript: transcriptEl.value}) });
+      await refresh();
+    }
+
+    async function draft() {
+      const res = await fetch("/dictation/drafts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text: transcriptEl.value, source:"dictate_page", target: targetEl.value || "clipboard"}) });
+      const data = await res.json();
+      if (data.draft) latestDraftId = data.draft.id;
+      await refresh();
+    }
+
+    async function copyTranscript() {
+      const text = transcriptEl.value || "";
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      if (latestDraftId) {
+        await fetch(`/dictation/drafts/${latestDraftId}/inserted`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({method:"clipboard_review"}) });
+      }
+      await refresh();
+    }
+
+    async function clearDrafts() {
+      await fetch("/dictation/drafts", { method:"DELETE" });
+      latestDraftId = null;
+      await refresh();
+    }
+
+    document.getElementById("start").addEventListener("click", start);
+    document.getElementById("stop").addEventListener("click", stop);
+    document.getElementById("draft").addEventListener("click", draft);
+    document.getElementById("copy").addEventListener("click", copyTranscript);
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("clear").addEventListener("click", clearDrafts);
+    refresh();
+  </script>
+</body>
+</html>
