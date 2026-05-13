@@ -68,6 +68,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
 | Operator Roadmap W1-W16 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control, W7 Remote/LAN Guard, W8 Desktop Control, W9 Open-Loop Radar, W10 Vault, W11 Context Assembly, W12 Entity Graph, W13 Operator Feedback, W14 Run Timeline, W15 Recovery und W16 Templates sind umgesetzt |
+| Real Assist Quick Capture | in Arbeit | Drei Quick-Capture-Schnitte fertig: lokale Klassifikation, SQLite Speicherung, Popup Workflow, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription und Reklassifikation |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
@@ -238,7 +239,9 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 
 ## Offene Updates und Todos
 
-Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schnitten mit gruenen Tests.
+| Thema | Naechster Schritt |
+|---|---|
+| Real Assist Quick Capture | Windows Smoke Test fuer `jarvis quickcapture --hotkey` und spaeter sichtbares Mikrofon-UI-Feedback planen; danach Tray Feedback und Daily Review angehen |
 
 ## Roadmap Dokumente
 
@@ -272,7 +275,7 @@ Keine aktiven Repo-Todos. Strukturelle Verbesserungen laufen nur in kleinen Schn
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: W17 Template Library & Scheduling, damit Templates geplant, kuratiert und in LifeOS/Automation wiederverwendet werden koennen.
+Naechster sinnvoller Produktschritt: Real Assist Quick Capture Block 1 abschliessen, bevor W17 Template Library & Scheduling wieder aufgenommen wird.
 
 ## Pflege Ablauf
 

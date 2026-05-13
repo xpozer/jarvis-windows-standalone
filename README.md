@@ -300,6 +300,7 @@ Die detaillierte Roadmap steht nicht mehr im README Einstieg, damit der erste Ei
 | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | aktueller Projektstand, offene Punkte, Risiken und naechster Schritt |
 | [`CHANGELOG.md`](CHANGELOG.md) | versionierte Aenderungen |
 | [`docs/OPERATOR_ROADMAP.md`](docs/OPERATOR_ROADMAP.md) | Operator Roadmap und Upgrade Linie |
+| [`docs/real-assist-roadmap.md`](docs/real-assist-roadmap.md) | Real Assist Produktlinie mit Quick Capture, Meeting Briefing, Akten, Energy Calendar und Reflection |
 | [`docs/AI_OPERATOR_BRIEFING.md`](docs/AI_OPERATOR_BRIEFING.md) | Pflicht Briefing fuer Coding KIs |
 | [`docs/AI_IMPROVEMENT_PROMPT.md`](docs/AI_IMPROVEMENT_PROMPT.md) | verbindlicher Verbesserungs Prompt fuer KI gestuetzte Arbeit |
 | [`docs/REPO_POLISH_REVIEW.md`](docs/REPO_POLISH_REVIEW.md) | Review der Repo Aussenwirkung und naechste PR Empfehlungen |

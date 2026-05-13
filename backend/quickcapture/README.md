@@ -1,0 +1,77 @@
+# Quick Capture
+
+Quick Capture ist der schnelle lokale Eingang fuer Gedanken, Reminder, Aufgaben und Arbeitsnotizen.
+
+## Modulstruktur
+
+```text
+app.py           verbindet Popup, Klassifikation und Speicherung
+hotkey.py        globaler Hotkey Listener, spaeter Strg Shift Space
+popup.py         kleines Always On Top Eingabefenster
+classifier.py    lokale Erstklassifikation
+voice_input.py   vorbereiteter Voice Stub
+persistence.py   lokale SQLite Speicherung
+__main__.py      einmaliger lokaler Teststart
+```
+
+## Lokaler Teststart
+
+Aus dem Repository Root:
+
+```powershell
+jarvis quickcapture --status
+python -m backend.quickcapture
+```
+
+Optionaler Hotkey Start:
+
+```powershell
+jarvis quickcapture --hotkey
+```
+
+Der Hotkey bleibt ein bewusster Startmodus. Ohne `--hotkey` wird kein globaler Listener aktiviert.
+
+Voice Capture ist ebenfalls opt-in. Der aktuelle Stand nimmt keine dauerhafte Mikrofonaufnahme vor, sondern stellt einen lokalen Audio-Transkriptionspfad fuer bewusst uebergebene Audio-Daten bereit. Die Transkription nutzt den bestehenden lokalen Whisper Wrapper, sofern `faster-whisper` installiert ist.
+
+Manuelle Reklassifikation:
+
+```powershell
+jarvis quickcapture reclassify <capture-id> task
+```
+
+Die urspruengliche Kategorie bleibt erhalten; die Korrektur wird lokal als `corrected_category` gespeichert.
+
+## Bedienung
+
+```text
+Enter          speichert mit Auto Klassifikation
+Strg Enter     speichert ohne Klassifikation als plain note
+Esc            schliesst ohne Speicherung
+Strg M         reserviert fuer Voice Capture
+Strg R         reserviert fuer Reklassifikation
+```
+
+## Datenschutz
+
+Quick Capture speichert lokal unter:
+
+```text
+local_data/quickcapture.sqlite3
+```
+
+Der Ordner `local_data/` ist in `.gitignore` ausgeschlossen.
+
+## Aktuelle Kategorien
+
+```text
+reminder
+banf-vorbereitung
+learning
+task
+idea
+note
+```
+
+## Stand
+
+Aufgabe 1.1 bis 1.5 sind als lokaler Kernpfad umgesetzt. Sichtbares Mikrofon-Feedback, Tray Feedback und Daily Review folgen in den naechsten Aufgaben.

@@ -67,7 +67,7 @@ jarvis-diagnose = "jarvis.diagcenter.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["jarvis*"]
+include = ["jarvis*", "backend*"]
 exclude = ["tests*", "frontend*", "docs*"]
 
 [tool.black]

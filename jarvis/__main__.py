@@ -5,6 +5,8 @@ from __future__ import annotations
 import platform
 import socket
 import sys
+import time
+from os import getenv
 from pathlib import Path
 
 import typer
@@ -26,6 +28,12 @@ app = typer.Typer(
     add_completion=False,
     help="JARVIS Windows Standalone · Local-First Operator Console",
     no_args_is_help=False,
+    rich_markup_mode="rich",
+)
+quickcapture_cli = typer.Typer(
+    add_completion=False,
+    help="Local Quick Capture workflow.",
+    invoke_without_command=True,
     rich_markup_mode="rich",
 )
 
@@ -138,6 +146,83 @@ def banner() -> None:
     """Print the cyan boot banner only (useful for splash scripts)."""
     print_banner()
     print_subline(__version__)
+
+
+def _quickcapture_store_path() -> Path | str:
+    return getenv("JARVIS_QUICKCAPTURE_DB") or "local_data/quickcapture.sqlite3"
+
+
+def _quickcapture_store():
+    from backend.quickcapture import QuickCaptureStore
+
+    return QuickCaptureStore(_quickcapture_store_path())
+
+
+@quickcapture_cli.callback(invoke_without_command=True)
+def quickcapture(
+    ctx: typer.Context,
+    status: bool = typer.Option(False, "--status", help="Show Quick Capture readiness."),
+    hotkey: bool = typer.Option(False, "--hotkey", help="Start the global Quick Capture hotkey."),
+    shortcut: str = typer.Option("<ctrl>+<shift>+<space>", "--shortcut", help="pynput hotkey."),
+) -> None:
+    """Start or inspect the local Quick Capture workflow."""
+    if ctx.invoked_subcommand is not None:
+        return
+
+    from backend.quickcapture import QuickCaptureApp
+    from backend.quickcapture.hotkey import HotkeyConfig
+
+    store = _quickcapture_store()
+    if status:
+        voice_status = quickcapture_module_status()
+        console.print(
+            Panel.fit(
+                Text.from_markup(
+                    "[j.cyan]Quick Capture[/]\n"
+                    f"[j.label]storage[/]  [j.text]{store.db_path}[/]\n"
+                    f"[j.label]voice[/]    [j.text]{voice_status}[/]\n"
+                    "[j.label]privacy[/]  [j.text]local-first, no cloud call by default[/]"
+                ),
+                border_style="j.cyan",
+                padding=(1, 4),
+            )
+        )
+        return
+
+    quickcapture_app = QuickCaptureApp(store=store)
+    if hotkey:
+        quickcapture_app.start_hotkey_listener(HotkeyConfig(shortcut=shortcut))
+        console.print(f"Quick Capture hotkey active: [j.cyan]{shortcut}[/]")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            return
+
+    quickcapture_app.open_popup()
+
+
+@quickcapture_cli.command("reclassify")
+def quickcapture_reclassify(capture_id: str, category: str) -> None:
+    """Store a manual category correction for a local capture."""
+    from backend.quickcapture import QuickCaptureApp
+
+    updated = QuickCaptureApp(store=_quickcapture_store()).reclassify_capture(capture_id, category)
+    corrected = updated.corrected_category.value if updated.corrected_category else ""
+    console.print(f"Quick Capture {updated.id} reclassified as [j.cyan]{corrected}[/]")
+
+
+def quickcapture_module_status() -> str:
+    """Return the optional Quick Capture voice status without starting capture."""
+    from backend.quickcapture.voice_input import QuickCaptureVoiceInput
+
+    status = QuickCaptureVoiceInput().status()
+    state = "available" if status.available else "missing"
+    opt_in = "enabled" if status.enabled else "opt-in off"
+    return f"{state}, {opt_in}"
+
+
+app.add_typer(quickcapture_cli, name="quickcapture")
 
 
 if __name__ == "__main__":

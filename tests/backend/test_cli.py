@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import tomllib
+from pathlib import Path
+
 from typer.testing import CliRunner
 
 from jarvis import __version__
@@ -37,6 +40,36 @@ def test_jarvis_banner_command() -> None:
     result = runner.invoke(main_app, ["banner"])
     assert result.exit_code == 0
     assert "Local-First" in result.output
+
+
+def test_jarvis_quickcapture_status_command() -> None:
+    result = runner.invoke(main_app, ["quickcapture", "--status"])
+    assert result.exit_code == 0
+    assert "Quick Capture" in result.output
+    assert "local_data" in result.output
+    assert "voice" in result.output.lower()
+
+
+def test_jarvis_quickcapture_reclassify_command(tmp_path, monkeypatch) -> None:
+    from backend.quickcapture.classifier import CaptureCategory, QuickCaptureClassifier
+    from backend.quickcapture.persistence import QuickCaptureStore
+
+    db_path = tmp_path / "quickcapture.sqlite3"
+    monkeypatch.setenv("JARVIS_QUICKCAPTURE_DB", str(db_path))
+    store = QuickCaptureStore(db_path)
+    saved = store.save(QuickCaptureClassifier().classify("Morgen Angebot pruefen"))
+
+    result = runner.invoke(main_app, ["quickcapture", "reclassify", saved.id, "task"])
+
+    assert result.exit_code == 0
+    assert saved.id in result.output
+    assert store.get(saved.id).corrected_category == CaptureCategory.TASK
+
+
+def test_packaging_includes_backend_modules() -> None:
+    config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    includes = config["tool"]["setuptools"]["packages"]["find"]["include"]
+    assert "backend*" in includes
 
 
 # ----- jarvis-diagnose -------------------------------------------------------
