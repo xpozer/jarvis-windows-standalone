@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Approval Center</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; --bad:#ff6b6b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 20% 0%,rgba(0,212,255,.18),transparent 34rem),radial-gradient(circle at 90% 18%,rgba(255,204,102,.12),transparent 28rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1180px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:860px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    input, select, textarea { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    textarea { min-height:100px; resize:vertical; line-height:1.5; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button.deny { border-color:rgba(255,107,107,.42); background:rgba(255,107,107,.12); }
+    button.warn { border-color:rgba(255,204,102,.42); background:rgba(255,204,102,.12); }
+    .box { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; line-height:1.5; }
+    .item { padding:14px; border:1px solid rgba(138,161,189,.18); border-radius:16px; margin-top:12px; background:rgba(255,255,255,.03); }
+    .item h3 { margin:0 0 8px; color:var(--text); }
+    .meta { color:var(--muted); font-size:13px; }
+    .risk-low { color:var(--ok); }
+    .risk-medium { color:var(--warn); }
+    .risk-high { color:var(--bad); }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Approval Center</div>
+      <h1>Review risky actions before JARVIS runs them.</h1>
+      <p class="lead">Pending actions are shown with RiskLevel, source, payload preview and explicit approve or deny controls.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Create approval request</h2>
+        <label for="title">Title</label>
+        <input id="title" value="Copy dictation draft to active app" />
+        <label for="description">Description</label>
+        <textarea id="description">Review first action before direct execution.</textarea>
+        <label for="risk">Risk level</label>
+        <select id="risk"><option value="low">low</option><option value="medium" selected>medium</option><option value="high">high</option></select>
+        <label for="actionType">Action type</label>
+        <input id="actionType" value="dictation.insert_plan" />
+        <label for="payload">Payload JSON</label>
+        <textarea id="payload">{"target_app":"active_app","method":"planned_direct_insert"}</textarea>
+        <div class="actions">
+          <button class="primary" id="create">Create request</button>
+          <button id="demo">Seed demo</button>
+          <button id="refresh">Refresh</button>
+          <button class="warn" id="clear">Clear decided</button>
+        </div>
+        <div class="box" id="status">Loading approval status...</div>
+      </div>
+
+      <div class="card">
+        <h2>Pending approvals</h2>
+        <div id="items" class="box">No approvals loaded yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const itemsEl = document.getElementById("items");
+
+    function riskClass(risk) { return `risk-${risk || "medium"}`; }
+
+    function renderItems(items) {
+      if (!items || !items.length) { itemsEl.innerHTML = "No pending approvals."; return; }
+      itemsEl.innerHTML = items.map(item => `
+        <div class="item">
+          <h3>${item.title}</h3>
+          <div class="meta">Risk: <span class="${riskClass(item.risk_level)}">${item.risk_level}</span> | Type: ${item.action_type} | Source: ${item.source}</div>
+          <p>${item.description || "No description."}</p>
+          <pre class="meta">${JSON.stringify(item.payload || {}, null, 2)}</pre>
+          <div class="actions">
+            <button class="primary" onclick="approve('${item.id}')">Approve</button>
+            <button class="deny" onclick="deny('${item.id}')">Deny</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function refresh() {
+      try {
+        const status = await (await fetch("/approvals/status", { cache:"no-store" })).json();
+        statusEl.textContent = `Pending: ${status.pending_count}\nTotal: ${status.total_count}\nRisk levels: ${(status.risk_levels || []).join(", ")}`;
+        const data = await (await fetch("/approvals?status=pending", { cache:"no-store" })).json();
+        renderItems(data.items || []);
+      } catch (err) { statusEl.textContent = `Could not load approvals: ${err}`; }
+    }
+
+    function readPayload() {
+      try { return JSON.parse(document.getElementById("payload").value || "{}"); }
+      catch { return { raw: document.getElementById("payload").value || "" }; }
+    }
+
+    async function createRequest() {
+      const body = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        risk_level: document.getElementById("risk").value,
+        action_type: document.getElementById("actionType").value,
+        payload: readPayload(),
+        source: "approvals_page",
+      };
+      const res = await fetch("/approvals", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      if (!res.ok) statusEl.textContent = JSON.stringify(await res.json(), null, 2);
+      await refresh();
+    }
+
+    async function approve(id) {
+      await fetch(`/approvals/${id}/approve`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({reason:"approved from Approval Center"}) });
+      await refresh();
+    }
+
+    async function deny(id) {
+      await fetch(`/approvals/${id}/deny`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({reason:"denied from Approval Center"}) });
+      await refresh();
+    }
+
+    async function seedDemo() { await fetch("/approvals/demo", { method:"POST" }); await refresh(); }
+    async function clearDecided() { await fetch("/approvals/decided", { method:"DELETE" }); await refresh(); }
+
+    document.getElementById("create").addEventListener("click", createRequest);
+    document.getElementById("demo").addEventListener("click", seedDemo);
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("clear").addEventListener("click", clearDecided);
+    refresh();
+  </script>
+</body>
+</html>

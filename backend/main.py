@@ -24,6 +24,7 @@ from config import (
 from utils import log, read_json, write_json  # noqa: F401
 
 from routes.agents import router as agents_router
+from routes.approval_center import router as approval_center_router
 from routes.audit import router as audit_router
 from routes.backup import router as backup_router
 from routes.calendar import router as calendar_router
@@ -172,6 +173,7 @@ app.include_router(windows_router)
 app.include_router(voice_router)
 app.include_router(dictation_router)
 app.include_router(document_chat_router)
+app.include_router(approval_center_router)
 app.include_router(backup_router)
 app.include_router(knowledge_router)
 app.include_router(agents_router)
@@ -228,6 +230,8 @@ def root():
         "documents_page": "/documents.html",
         "research_capture": "/research/status",
         "research_page": "/research.html",
+        "approvals": "/approvals/status",
+        "approvals_page": "/approvals.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -264,6 +268,14 @@ def frontend_research():
     return {"status": "jarvis-research.html fehlt"}
 
 
+@app.get("/approvals.html", include_in_schema=False)
+def frontend_approvals():
+    candidate = FRONTEND_PUBLIC / "jarvis-approvals.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-approvals.html fehlt"}
+
+
 @app.get("/diagnose.html", include_in_schema=False)
 def frontend_diagnose():
     if FRONTEND_DIST.joinpath("diagnose.html").exists():
@@ -288,7 +300,7 @@ def spa_fallback(full_path: str):
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
         "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
-        "document-chat/", "documents.html", "research/", "research.html",
+        "document-chat/", "documents.html", "research/", "research.html", "approvals/", "approvals.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
