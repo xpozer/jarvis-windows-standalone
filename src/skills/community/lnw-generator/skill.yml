@@ -1,0 +1,58 @@
+schema_version: "1.0"
+name: "lnw-generator"
+version: "1.0.0"
+description: "Generates reviewable Leistungsnachweis draft records for industrial service work."
+author:
+  name: "JARVIS Industrial Contributors"
+  url: "https://github.com/xpozer/jarvis-windows-standalone"
+license: "MIT"
+risk_level: "medium"
+permissions:
+  - name: "write:file"
+    scope: "lnw-draft"
+    access: "write-draft"
+    required: true
+    reason: "Generate a local reviewable draft file, never submit or sign automatically."
+inputs:
+  - name: "work_performed"
+    type: "string"
+    required: true
+    description: "Description of completed work."
+  - name: "hours"
+    type: "number"
+    required: true
+    description: "Hours to include in the draft."
+  - name: "location"
+    type: "string"
+    required: false
+    description: "Building, lab or work area."
+  - name: "language"
+    type: "string"
+    required: false
+    default: "de"
+    enum: ["de", "en"]
+    description: "Output language."
+outputs:
+  - name: "lnw_draft"
+    type: "markdown"
+    description: "Reviewable performance record draft with missing-field warnings."
+examples:
+  - title: "Generate LNW draft"
+    input:
+      work_performed: "Checked and documented electrical sockets after modification."
+      hours: 3.5
+      location: "Industrial lab"
+      language: "en"
+    output:
+      lnw_draft: "Creates a draft with review warning and missing fields."
+tags:
+  - "industrial"
+  - "lnw"
+  - "leistungsnachweis"
+  - "draft"
+  - "medium-risk"
+runtime:
+  type: "python"
+  entrypoint: "handler.py"
+  timeout_seconds: 30
+  network: false
