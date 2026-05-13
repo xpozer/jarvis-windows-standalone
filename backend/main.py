@@ -33,6 +33,7 @@ from routes.day_start import router as day_start_router
 from routes.desktop import router as desktop_router
 from routes.diagnostic import router as diagnostic_router
 from routes.dictation import router as dictation_router
+from routes.document_chat import router as document_chat_router
 from routes.email import router as email_router
 from routes.entities import router as entities_router
 from routes.export import router as export_router
@@ -168,6 +169,7 @@ app.include_router(work_router)
 app.include_router(windows_router)
 app.include_router(voice_router)
 app.include_router(dictation_router)
+app.include_router(document_chat_router)
 app.include_router(backup_router)
 app.include_router(knowledge_router)
 app.include_router(agents_router)
@@ -220,6 +222,8 @@ def root():
         "first_run_wizard": "/first-run.html",
         "dictation": "/dictation/status",
         "dictate_page": "/dictate.html",
+        "document_chat": "/document-chat/status",
+        "documents_page": "/documents.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -238,6 +242,14 @@ def frontend_dictate():
     if candidate.exists():
         return FileResponse(candidate)
     return {"status": "jarvis-dictate.html fehlt"}
+
+
+@app.get("/documents.html", include_in_schema=False)
+def frontend_documents():
+    candidate = FRONTEND_PUBLIC / "jarvis-documents.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-documents.html fehlt"}
 
 
 @app.get("/diagnose.html", include_in_schema=False)
@@ -264,6 +276,7 @@ def spa_fallback(full_path: str):
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
         "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
+        "document-chat/", "documents.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
