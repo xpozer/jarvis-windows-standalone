@@ -10,6 +10,7 @@ The first foundation is intentionally small:
 
 - persistent first-run state
 - setup status endpoint
+- setup readiness endpoint
 - setup completion endpoint
 - setup reset endpoint
 - privacy-safe defaults
@@ -35,18 +36,42 @@ This page intentionally avoids touching the large existing React app shell. It g
 The page can:
 
 - load `/first-run/status`
+- run `/first-run/readiness`
 - complete setup through `/first-run/complete`
 - reset setup through `/first-run/reset`
 - show local-first privacy defaults
 - store provider mode, provider, model and workspace path
+- show provider, microphone safety and workspace readiness hints
 
 ## Endpoints
 
 ```text
 GET  /first-run/status
+GET  /first-run/readiness
 POST /first-run/complete
 POST /first-run/reset
 ```
+
+## Readiness checks
+
+`GET /first-run/readiness` returns a safe setup readiness summary.
+
+It checks:
+
+| Check | Behavior |
+|---|---|
+| Provider | Ollama reachability or cloud provider secret configuration |
+| Microphone | safety state only, does not enable or open microphone |
+| Workspace | whether selected path exists, is a directory and is writable |
+| Privacy | confirms telemetry off, mic default off and approval requirement |
+
+Example:
+
+```text
+GET /first-run/readiness?provider=ollama&workspace_path=C:/Users/Example/Documents/JARVIS
+```
+
+The microphone check is intentionally conservative. It confirms the B7 safety baseline but does not probe devices or start listening.
 
 ## State file
 

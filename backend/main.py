@@ -49,8 +49,19 @@ from routes.plans import router as plans_router
 from routes.proactive import router as proactive_router
 from routes.realtime import router as realtime_router, telemetry_loop
 from routes.remote import router as remote_router
+from routes.research import router as research_router
 from routes.runbooks import router as runbooks_router
+from routes.skills import router as skills_router
+from routes.system import router as system_router
+from routes.tools import router as tools_router
+from routes.tray import router as tray_router
+from routes.updates import router as updates_router
+from routes.usejarvis import router as usejarvis_router
 from routes.vault import router as vault_router
+from routes.voice import router as voice_router
+from routes.windows import router as windows_router
+from routes.work import router as work_router
+from routes.workspaces import router as workspaces_router
 from routes.app_control import router as app_control_router
 from routes.spotify import router as spotify_router
 

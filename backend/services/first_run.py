@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+from urllib import request
 
 import audit_log as audit
-from config import DATA_DIR
+from config import DATA_DIR, OLLAMA_BASE, PROVIDER_CONFIG
 from utils import read_json, write_json
 
 FIRST_RUN_FILE = DATA_DIR / "first_run.json"
@@ -15,6 +18,8 @@ DEFAULT_STEPS = {
     "workspace_folder": False,
     "privacy_summary": False,
 }
+
+KNOWN_PROVIDERS = {"ollama", "openai", "anthropic", "groq", "gemini", "openrouter"}
 
 
 def now_iso() -> str:
@@ -75,6 +80,112 @@ def setup_status() -> dict[str, Any]:
     }
 
 
+def _ollama_reachable(timeout: float = 1.5) -> bool:
+    url = OLLAMA_BASE.rstrip("/") + "/api/tags"
+    try:
+        with request.urlopen(url, timeout=timeout) as response:
+            return 200 <= int(response.status) < 500
+    except Exception:
+        return False
+
+
+def provider_readiness(provider: str | None = None) -> dict[str, Any]:
+    provider_id = str(provider or load_state().get("provider") or "ollama").strip().lower()
+    if provider_id not in KNOWN_PROVIDERS:
+        provider_id = "ollama"
+
+    if provider_id == "ollama":
+        reachable = _ollama_reachable()
+        return {
+            "ok": True,
+            "provider": "ollama",
+            "mode": "local",
+            "ready": reachable,
+            "configured": True,
+            "message": "Ollama is reachable." if reachable else "Ollama is not reachable yet.",
+            "next_action": "Start Ollama or choose a cloud/hybrid provider." if not reachable else "Continue setup.",
+            "secret_required": False,
+            "base_url": OLLAMA_BASE,
+        }
+
+    config = PROVIDER_CONFIG.get(provider_id) or {}
+    api_key = config.get("api_key")
+    configured = bool(api_key)
+    env_hint = {
+        "openai": "OPENAI_API_KEY",
+        "anthropic": "ANTHROPIC_API_KEY",
+        "groq": "GROQ_API_KEY",
+        "gemini": "GEMINI_API_KEY",
+        "openrouter": "OPENROUTER_API_KEY",
+    }.get(provider_id, "PROVIDER_API_KEY")
+    return {
+        "ok": True,
+        "provider": provider_id,
+        "mode": "cloud",
+        "ready": configured,
+        "configured": configured,
+        "message": f"{provider_id} API key is configured." if configured else f"{provider_id} API key is not configured.",
+        "next_action": "Continue setup." if configured else f"Set {env_hint} in your local environment or .env file.",
+        "secret_required": True,
+        "secret_env": env_hint,
+    }
+
+
+def microphone_readiness() -> dict[str, Any]:
+    # Safe baseline: do not open or probe the microphone here. This is a readiness and safety state only.
+    return {
+        "ok": True,
+        "ready": True,
+        "mic_default_off": True,
+        "push_to_talk_required": True,
+        "message": "Microphone stays off by default. Real device testing belongs to the next voice readiness step.",
+        "next_action": "Continue setup. Device probing will be added without enabling always-on listening.",
+    }
+
+
+def workspace_readiness(path: str | None = None) -> dict[str, Any]:
+    raw_path = str(path or load_state().get("workspace_path") or "").strip()
+    if not raw_path:
+        return {
+            "ok": True,
+            "ready": False,
+            "path": None,
+            "exists": False,
+            "writable": False,
+            "message": "No workspace folder selected yet.",
+            "next_action": "Select or type a local workspace folder.",
+        }
+    candidate = Path(raw_path).expanduser()
+    exists = candidate.exists()
+    is_dir = candidate.is_dir() if exists else False
+    writable = False
+    if exists and is_dir:
+        try:
+            writable = os.access(candidate, os.W_OK)
+        except Exception:
+            writable = False
+    return {
+        "ok": True,
+        "ready": bool(exists and is_dir and writable),
+        "path": str(candidate),
+        "exists": exists,
+        "is_dir": is_dir,
+        "writable": writable,
+        "message": "Workspace folder is ready." if exists and is_dir and writable else "Workspace folder is not ready yet.",
+        "next_action": "Continue setup." if exists and is_dir and writable else "Create the folder or choose another writable local folder.",
+    }
+
+
+def readiness(provider: str | None = None, workspace_path: str | None = None) -> dict[str, Any]:
+    return {
+        "ok": True,
+        "provider": provider_readiness(provider),
+        "microphone": microphone_readiness(),
+        "workspace": workspace_readiness(workspace_path),
+        "privacy": default_state()["privacy"],
+    }
+
+
 def complete_setup(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     payload = payload or {}
     state = load_state()
@@ -85,7 +196,7 @@ def complete_setup(payload: dict[str, Any] | None = None) -> dict[str, Any]:
 
     if mode not in {"local", "cloud", "hybrid"}:
         mode = "local"
-    if not provider:
+    if provider not in KNOWN_PROVIDERS:
         provider = "ollama"
 
     steps = dict(DEFAULT_STEPS)
