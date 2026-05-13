@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+
+def test_b7_first_run_status_creates_default_state(client, monkeypatch, tmp_path):
+    from services import first_run
+
+    monkeypatch.setattr(first_run, "FIRST_RUN_FILE", tmp_path / "first_run.json")
+
+    response = client.get("/first-run/status")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is True
+    assert data["setup_required"] is True
+    assert data["state"]["completed"] is False
+    assert data["state"]["privacy"]["mic_default_off"] is True
+    assert data["state"]["privacy"]["telemetry"] is False
+    assert set(data["next_steps"]) == {
+        "provider_choice",
+        "microphone_test",
+        "workspace_folder",
+        "privacy_summary",
+    }
+
+
+def test_b7_first_run_complete_persists_state(client, monkeypatch, tmp_path):
+    from services import first_run
+
+    monkeypatch.setattr(first_run, "FIRST_RUN_FILE", tmp_path / "first_run.json")
+
+    response = client.post(
+        "/first-run/complete",
+        json={
+            "mode": "hybrid",
+            "provider": "ollama",
+            "model": "qwen3:8b",
+            "workspace_path": "C:/Users/Test/Documents/JARVIS",
+            "steps": {
+                "provider_choice": True,
+                "microphone_test": True,
+                "workspace_folder": True,
+                "privacy_summary": True,
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is True
+    assert data["setup_required"] is False
+    assert data["state"]["completed"] is True
+    assert data["state"]["mode"] == "hybrid"
+    assert data["state"]["provider"] == "ollama"
+    assert data["state"]["model"] == "qwen3:8b"
+    assert data["state"]["workspace_path"] == "C:/Users/Test/Documents/JARVIS"
+
+    status = client.get("/first-run/status").json()
+    assert status["setup_required"] is False
+    assert status["next_steps"] == []
+
+
+def test_b7_first_run_complete_sanitizes_invalid_mode(client, monkeypatch, tmp_path):
+    from services import first_run
+
+    monkeypatch.setattr(first_run, "FIRST_RUN_FILE", tmp_path / "first_run.json")
+
+    response = client.post("/first-run/complete", json={"mode": "invalid", "provider": ""})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["state"]["mode"] == "local"
+    assert data["state"]["provider"] == "ollama"
+
+
+def test_b7_first_run_reset(client, monkeypatch, tmp_path):
+    from services import first_run
+
+    monkeypatch.setattr(first_run, "FIRST_RUN_FILE", tmp_path / "first_run.json")
+    client.post("/first-run/complete", json={"mode": "cloud", "provider": "openai"})
+
+    response = client.post("/first-run/reset")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is True
+    assert data["setup_required"] is True
+    assert data["state"]["completed"] is False
+    assert data["state"]["mode"] == "local"
+    assert data["state"]["provider"] == "ollama"
