@@ -83,3 +83,52 @@ def test_b7_dictation_clear_drafts(client, monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.json()["drafts"] == []
     assert client.get("/dictation/drafts").json()["drafts"] == []
+
+
+def test_b7_dictation_transcribe_creates_review_draft(client, monkeypatch, tmp_path):
+    from services import dictation, whisper_stt
+
+    monkeypatch.setattr(dictation, "DICTATION_STATE_FILE", tmp_path / "dictation_state.json")
+    monkeypatch.setattr(dictation, "DICTATION_DRAFTS_FILE", tmp_path / "dictation_drafts.json")
+    monkeypatch.setattr(whisper_stt, "is_available", lambda: True)
+    monkeypatch.setattr(
+        whisper_stt,
+        "transcribe",
+        lambda audio_bytes, language="de": {
+            "ok": True,
+            "text": "transcribed text",
+            "language": language or "de",
+            "language_probability": 0.99,
+            "duration": 1.0,
+            "segments": [],
+        },
+    )
+
+    response = client.post(
+        "/dictation/transcribe?language=de&target=clipboard",
+        files={"audio": ("sample.wav", b"fake wav bytes", "audio/wav")},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is True
+    assert data["transcript"]["text"] == "transcribed text"
+    assert data["draft"]["text"] == "transcribed text"
+    assert data["draft"]["source"] == "whisper"
+    assert data["review_policy"] == "clipboard_review"
+
+
+def test_b7_dictation_transcribe_requires_whisper(client, monkeypatch, tmp_path):
+    from services import dictation, whisper_stt
+
+    monkeypatch.setattr(dictation, "DICTATION_STATE_FILE", tmp_path / "dictation_state.json")
+    monkeypatch.setattr(dictation, "DICTATION_DRAFTS_FILE", tmp_path / "dictation_drafts.json")
+    monkeypatch.setattr(whisper_stt, "is_available", lambda: False)
+
+    response = client.post(
+        "/dictation/transcribe?language=de&target=clipboard",
+        files={"audio": ("sample.wav", b"fake wav bytes", "audio/wav")},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"]["review_policy"] == "manual transcript draft is still available through /dictation/drafts"
