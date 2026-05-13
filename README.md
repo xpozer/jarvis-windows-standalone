@@ -11,122 +11,126 @@
 </p>
 
 <p align="center">
-  <b>Local-first Windows Operator fuer technische Elektro-Arbeitsplanung.</b><br/>
-  Memory · Tools · Approval · Runbooks · Voice · DiagCenter · VDE · DGUV · Kosten · LNW
+  <b>Local-first Windows AI operator for everyday PC work.</b><br/>
+  Dictation · Local Documents · Research · Safe Actions · Memory Control · DiagCenter · Voice
 </p>
 
 <p align="center">
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
-  <a href="#demo-flow"><b>Demo Flow</b></a> ·
-  <a href="#roadmap-extension"><b>Roadmap</b></a> ·
-  <a href="#sicherheit"><b>Sicherheit</b></a> ·
+  <a href="#b7-everyday-operator"><b>Everyday Operator</b></a> ·
+  <a href="#roadmap-priority"><b>Roadmap</b></a> ·
+  <a href="#security-model"><b>Security</b></a> ·
   <a href="ROADMAP.md"><b>Full Roadmap</b></a>
 </p>
 
 ---
 
-## Was ist JARVIS?
+## What is JARVIS?
 
-JARVIS ist ein lokaler Windows Operator fuer technische Arbeitsplanung. Das Projekt verbindet Chat, Memory, Diagnose, Tool Execution, Voice, Runbooks und Approval Gates zu einem Assistenten, der Arbeitsablaeufe vorbereiten kann, ohne private Daten ungefragt in externe Dienste zu senden.
+JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, draft everyday text, automate safe actions and keep your data private.
 
-Der Fokus liegt auf Elektro Arbeitsplanung in industriellen Umgebungen: Meldungen strukturieren, Normbezug herstellen, Kostenrahmen klaeren, offene Punkte verfolgen, technische Nachweise vorbereiten und lokale Diagnosewege sichtbar machen.
+JARVIS started with strong industrial workflow capabilities, but the strategic priority is now broader: make the local Windows assistant useful for normal people first, then extend it through skills and specialist plugins.
 
-JARVIS ist bewusst kein generischer Spielzeug Assistant. Das Ziel ist ein lokales Werkzeug fuer echte Arbeitsablaeufe auf Windows.
+The differentiator is industrial-grade safety for everyday use:
 
-## Was JARVIS heute kann
+- RiskLevels for tools and actions
+- ConfirmationFlow before side effects
+- AuditLog for traceability
+- DiagCenter 2.0 for self-healing diagnostics
+- WindowsAllowlist for local filesystem boundaries
+- microphone default off
 
-| Bereich | Stand | Nutzen |
+## What JARVIS should become
+
+| User job | Everyday value | Safety model |
 |---|---|---|
-| Windows Standalone | vorhanden | Start, Installation, Diagnose und Wartung ueber klare Batch Einstiege |
-| Operator UI | vorhanden | Iron Man HUD, Dashboard, Pages, Telemetrie und Audit Ansichten |
-| Memory | vorhanden | lokale Sessions, Suche, Editor und workspacebezogener Kontext |
-| Tool Engine | vorhanden | Read Tools, Write Tools mit Approval und sichtbare RiskLevel |
-| Runbooks | vorhanden | mehrstufige Ablaeufe speichern, ausfuehren, abbrechen und berichten |
-| Open Loop Radar | vorhanden | offene Punkte, Aufgaben, Erinnerungen und Pending Actions zusammenfuehren |
-| Voice | vorhanden | Push to Talk, lokale Whisper Option, Edge TTS und Piper Fallback |
-| Diagnose | vorhanden | Health Check, DiagCenter, Runtime Status, Ports, Logs und Dependencies |
-| Security | vorhanden | Mic off by default, AuditLog, Approval Flow, lokale Datenkontrolle |
+| Dictate anywhere | Press hotkey, speak, insert text into any active app | visible recording state, approval policy where needed |
+| Understand documents | Drop PDFs, Word, Excel, text files and ask questions | local-first document processing, source references |
+| Research with sources | Research a topic and get cited summaries | source-first output, confidence notes |
+| Draft text | Emails, messages, notes, summaries and checklists | drafts before send or write |
+| Plan tasks | Daily plans, reminders and open loops | user-visible task state |
+| Safe actions | Let JARVIS prepare changes, then approve or deny | read/draft/execute model |
+| Memory control | Save only what you choose and delete it anytime | memory viewer, edit, delete and forget controls |
 
 ## Demo Flow
 
-Der wichtigste Kernflow fuer JARVIS ist technische Arbeitsplanung aus einer realen Anfrage.
+The new mass-user demo flow is not industrial first. It is everyday first:
 
 ```text
-Eingabe:
-Kunde meldet Steckdosenpruefung nach Umbau im Labor. Bitte Arbeitsplan, Normbezug, Aufwand, offene Fragen und LNW Hinweis vorbereiten.
+1. Install JARVIS.
+2. Complete first-run setup without a terminal.
+3. Press a hotkey and dictate into any active app.
+4. Drop a PDF or document folder into JARVIS.
+5. Ask a question and receive an answer with source references.
+6. Run a browser research task with citations.
+7. Create a draft email or message.
+8. Approve or reject any action before JARVIS changes something.
+9. View, edit or delete what JARVIS remembers.
 ```
 
-JARVIS soll daraus einen strukturierten Operator Output erzeugen:
+## B7 Everyday Operator
 
-```text
-1. Arbeitsplan
-2. VDE und DGUV Bezug
-3. grober Aufwand und Kostenrahmen
-4. offene Rueckfragen an Kunde oder Betrieb
-5. Risiko Einschaetzung
-6. Hinweis fuer Leistungsnachweis
-7. optionales Runbook oder Markdown Protokoll
-```
+B7 is the new top roadmap priority.
 
-Dieser Flow ist der wichtigste Produktanker. Neue Features sollen diesen Ablauf stabiler, sicherer oder verstaendlicher machen.
+Goal:
 
-## Roadmap Extension
+> Make JARVIS useful for a normal Windows user within the first 10 minutes.
 
-JARVIS is built on six completed core blocks and now expands into ecosystem compatibility and industrial plugin distribution.
+B7 focuses on:
+
+- one-click Windows onboarding
+- first-run wizard
+- plain language model/provider setup
+- microphone test and push-to-talk
+- global dictation hotkey
+- local document ingestion and chat
+- browser research with citations
+- draft writer for emails, messages and notes
+- Approval Center for safe actions
+- personal memory viewer/editor/delete
+- friendly diagnostics and repair
+
+Architecture: [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md)
+
+## Roadmap Priority
+
+JARVIS is built on six completed core blocks and now shifts toward a mass-usable product path.
+
+| Priority | Block | Status | Purpose |
+|---:|---|---:|---|
+| 1 | B7 Everyday Operator | Planned | Mass adoption layer for normal Windows users |
+| 2 | B8 SkillCompat | Planned | agentskills.io-compatible skill ecosystem bridge |
+| 3 | B9 IndustrialPlugin | Planned | specialist industrial skill pack and domain credibility |
+
+Existing foundation:
 
 | Block | Status | Capability |
 |---|---:|---|
-| B1 Foundation | Complete | Data model, 14 JSON stores, AuditLog, AgentRegistry |
+| B1 Foundation | Complete | Data model, JSON stores, AuditLog, AgentRegistry |
 | B2 Agent System | Complete | ToolRegistry, RiskLevels, ConfirmationFlow, schema validation, DiagAgent |
 | B3 WorkAgent + Knowledge | Complete | SAP, Mail, LNW, FSM, VDE, DGUV, cost logic, source-based knowledge chunks |
 | B4 DiagCenter 2.0 + Security | Complete | Log analysis, error-to-fix mapping, WindowsAllowlist |
-| B5 Dashboard + UI | Complete | 13 UI pages, GitHub Pages dashboard, voice with mic default off |
+| B5 Dashboard + UI | Complete | UI pages, GitHub Pages dashboard, voice with mic default off |
 | B6 Installer + QA | Complete | Windows installer, repair flow, QA suite, code-signing-ready release path |
-| B7 SkillCompat | Planned | agentskills.io-compatible skill installation, sandboxing, RiskLevel mapping and AuditLog integration |
-| B8 IndustrialPlugin | Planned | `jarvis-industrial-de` as OpenJarvis-compatible skill pack and JARVIS-native industrial plugin |
 
-### B7 SkillCompat
+Full roadmap: [`ROADMAP.md`](ROADMAP.md)
 
-B7 makes JARVIS compatible with agentskills.io-style skill manifests without copying external code. JARVIS will discover, validate, install, sandbox, execute, audit and revoke compatible skills while preserving AgentRegistry, ToolRegistry, RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
-
-Target users:
-
-- local-first AI users who want community skills without giving up auditability
-- skill authors who want a Windows-native runtime with safety boundaries
-- Hermes Agent and OpenClaw-compatible skill catalog users
-- OpenJarvis ecosystem users who need an industrial Windows operator
-
-### B8 IndustrialPlugin
-
-B8 creates `jarvis-industrial-de`, a separate industrial skill repository distributed as both an OpenJarvis-compatible skill pack and a JARVIS-native plugin. Initial modules: VDE Lookup, SAP Offer Builder, Leistungsnachweis Generator, Cable Calc and IM Quizmaster.
-
-Target users:
-
-- German-speaking electrical planners and maintenance teams
-- industrial service providers
-- OpenJarvis users looking for domain-specific skills
-- Industriemeister learners preparing BwHa, MIKP, ZIB and NTG
-
-### Why JARVIS over alternatives
+## Why JARVIS over alternatives
 
 | Capability | JARVIS | OpenJarvis | isair/jarvis | Microsoft JARVIS |
 |---|---|---|---|---|
-| Primary focus | Windows-native industrial operator | Local-first personal AI framework | Private local voice assistant | Research system connecting LLMs with ML models |
-| Windows standalone | Yes | Partial via WSL2 | Limited / project-dependent | Not Windows-operator focused |
-| Industrial workflows | First-class | Not core focus | Not core focus | Not core focus |
-| German electrical planning focus | First-class | No | No | No |
-| AgentRegistry | Yes | Agent framework primitives | Agent-like assistant | Research orchestration |
-| Tool RiskLevels | Yes | Different model | MCP/tool control, different model | Research tool orchestration |
-| ConfirmationFlow | Yes | Varies by agent | Different UX | Research oriented |
-| AuditLog | First-class | Traces/eval focus | Privacy/redaction focus | Research logs |
-| Self-healing diagnostics | DiagCenter 2.0 | Doctor-style diagnostics | Local assistant diagnostics vary | Not productized for Windows operations |
-| WindowsAllowlist boundary | Yes | No dedicated Windows allowlist model | Not the same model | No |
-| Skill ecosystem bridge | B7 planned | Native skill ecosystem | MCP/tool ecosystem | Not agentskills.io focused |
-| Industrial plugin strategy | B8 planned | Can host compatible skill pack | No industrial distribution focus | No |
-| License | MIT | Apache 2.0 | Project license applies | MIT |
+| Primary focus | local-first Windows everyday operator | local-first personal AI framework | private local voice assistant | research system connecting LLMs with ML models |
+| Windows mass-user target | first-class roadmap priority | developer/research leaning | macOS-first emphasis in many flows | not a Windows product |
+| Dictation anywhere | B7 priority | not primary differentiator | strong feature direction | no |
+| Local document chat | B7 priority | possible through ecosystem | possible through tools | research-oriented |
+| Safe action model | RiskLevels + ConfirmationFlow + AuditLog | varies by agent | different control model | research orchestration |
+| Self-healing diagnostics | DiagCenter 2.0 | doctor-style checks | local diagnostics vary | no productized Windows layer |
+| WindowsAllowlist boundary | yes | no dedicated equivalent | no dedicated equivalent | no |
+| Industrial plugin depth | B9 planned | compatible target | no | no |
+| License | MIT | Apache 2.0 | project license applies | MIT |
 
-Full roadmap: [`ROADMAP.md`](ROADMAP.md). Architecture docs: [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md) and [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md).
+See [`COMPARISON.md`](COMPARISON.md) for the full comparison.
 
 ## Quick Install
 
@@ -134,7 +138,7 @@ Full roadmap: [`ROADMAP.md`](ROADMAP.md). Architecture docs: [`docs/architecture
 INSTALL_JARVIS.bat
 ```
 
-Fuer Endnutzer bleiben nur sechs Batch Einstiegspunkte sichtbar im Root:
+Visible end-user entrypoints stay limited to:
 
 ```text
 INSTALL_JARVIS.bat
@@ -145,58 +149,39 @@ DIAGNOSE.bat
 REPAIR.bat
 ```
 
-Falls Windows Skripte blockiert, starte die Batch Datei aus einem Terminal mit normalen Benutzerrechten. Der Installer startet PowerShell intern mit passender Execution Policy.
-
-## Schnellstart fuer Entwicklung
-
-Repository klonen:
+## Development Quickstart
 
 ```powershell
 git clone https://github.com/xpozer/jarvis-windows-standalone.git
 cd jarvis-windows-standalone
-```
-
-Python Umgebung vorbereiten:
-
-```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -e .[dev]
 ```
 
-Backend pruefen:
+Backend:
 
 ```powershell
 jarvis version
 jarvis status
 jarvis-api
-```
-
-Health Check:
-
-```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-Frontend starten:
+Frontend:
 
 ```powershell
 cd frontend
 npm install
 npm run dev
-```
-
-Frontend Build pruefen:
-
-```powershell
 npm run typecheck
 npm run build
 ```
 
 ## Dashboard
 
-Das HUD Dashboard liegt unter [`docs/index.html`](docs/index.html) und ist live erreichbar:
+The HUD dashboard lives in [`docs/index.html`](docs/index.html) and is published through GitHub Pages:
 
 ```text
 https://xpozer.github.io/jarvis-windows-standalone/
@@ -204,64 +189,29 @@ https://xpozer.github.io/jarvis-windows-standalone/
 
 ![JARVIS Dashboard](docs/assets/jarvis-hero.svg)
 
-## Sicherheit
+## Security Model
 
-JARVIS folgt einem lokalen Sicherheitsmodell.
-
-| Prinzip | Umsetzung |
+| Principle | Meaning |
 |---|---|
-| Local first | keine externe Telemetrie, lokale Runtime Daten bleiben auf dem Arbeitsgeraet |
-| Mic off by default | Voice startet nicht dauerhaft im Hintergrund |
-| Push to Talk | Sprache wird bewusst aktiviert |
-| Approval Gates | Write Tools und riskante Aktionen werden vorbereitet, nicht blind ausgefuehrt |
-| RiskLevel | Tools werden nach Risiko sichtbar eingeordnet |
-| AuditLog | relevante Aktionen werden lokal protokolliert |
-| Private Config | lokale Runtime Daten, Tokens und private Einstellungen gehoeren nicht ins Repo |
+| Local first | no external telemetry by default |
+| Mic default off | voice is never silently always-on |
+| Push to talk | speech is intentionally triggered |
+| Read / Draft / Execute | normal-user language for RiskLevels |
+| Approval Gates | JARVIS asks before side effects |
+| AuditLog | important actions are locally traceable |
+| WindowsAllowlist | local file access stays scoped |
+| Memory control | memory can be viewed, edited and deleted |
 
-Sicherheitsluecken bitte nicht oeffentlich als Issue melden. Details stehen in [`SECURITY.md`](SECURITY.md).
+Report security issues privately. See [`SECURITY.md`](SECURITY.md).
 
-## Architektur
+## Architecture
 
-See [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md), [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md) and [`COMPARISON.md`](COMPARISON.md).
-
-## Skriptstruktur
-
-Der Root bleibt bewusst schlank. Operative PowerShell Logik liegt unter `scripts/`.
-
-```text
-scripts/install/
-  INSTALL_JARVIS.ps1
-  FIRST_SETUP.ps1
-  PRODUCT_INSTALLER.ps1
-  REPAIR.ps1
-  JARVIS_INSTALL_CONFIG.json
-
-scripts/maintenance/
-  CHECK_GITHUB_UPDATE.ps1
-  SELF_CHECK.ps1
-  check-installer-readiness.ps1
-  setup-lifeos-config.ps1
-
-scripts/dev/
-  START_JARVIS.ps1
-  START_DEV_FRONTEND.bat
-  START_FRONTEND_CMD.bat
-
-scripts/lib/
-  Invoke-JarVISCore.ps1
-```
-
-## Systemanforderungen
-
-| Komponente | Empfehlung |
+| Document | Purpose |
 |---|---|
-| Betriebssystem | Windows 10 oder Windows 11 |
-| Python | 3.11 oder 3.12 |
-| Node.js | aktuelle LTS Version |
-| PowerShell | Windows PowerShell 5.1 oder PowerShell 7 |
-| Speicher | mindestens 4 GB RAM, empfohlen 8 GB |
-| Netzwerk | fuer Installation und Updates erforderlich, Betrieb lokal moeglich |
-| Audio | optional fuer Voice Modul und Piper TTS |
+| [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture |
+| [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md) | legacy B7 name, now B8 SkillCompat details |
+| [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md) | legacy B8 name, now B9 IndustrialPlugin details |
+| [`COMPARISON.md`](COMPARISON.md) | project comparison |
 
 ## Tests
 
@@ -282,31 +232,20 @@ npm run typecheck
 npm run build
 ```
 
-## Roadmap und Status
+## Roadmap and Status
 
-| Datei | Zweck |
+| File | Purpose |
 |---|---|
-| [`ROADMAP.md`](ROADMAP.md) | B1 to B8 roadmap |
-| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | aktueller Projektstand, offene Punkte, Risiken und naechster Schritt |
-| [`CHANGELOG.md`](CHANGELOG.md) | versionierte Aenderungen |
-| [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan for B7 and B8 |
-| [`COMPARISON.md`](COMPARISON.md) | comparison against OpenJarvis, isair/jarvis and Microsoft JARVIS |
-| [`docs/AI_IMPROVEMENT_PROMPT.md`](docs/AI_IMPROVEMENT_PROMPT.md) | verbindlicher Verbesserungs Prompt fuer KI gestuetzte Arbeit |
+| [`ROADMAP.md`](ROADMAP.md) | B1 to B9 roadmap with B7 as top priority |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | current status, risks and next steps |
+| [`CHANGELOG.md`](CHANGELOG.md) | versioned changes |
+| [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan |
+| [`COMPARISON.md`](COMPARISON.md) | comparison against alternatives |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | contribution guide |
+| [`NOTICE.md`](NOTICE.md) | acknowledgments and compatibility notes |
 
-## Mitwirken
+## License
 
-Bitte lies zuerst [`CONTRIBUTING.md`](CONTRIBUTING.md). Dort stehen Branch Strategie, Commit Konventionen, lokales Testen und Pull Request Hinweise.
-
-Empfohlener Ablauf:
-
-```powershell
-git checkout main
-git pull
-git checkout -b feature/mein-thema
-```
-
-## Lizenz
-
-Dieses Projekt steht unter der MIT License. Details stehen in [`LICENSE`](LICENSE).
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE).
 
 Copyright Julien Negro.
