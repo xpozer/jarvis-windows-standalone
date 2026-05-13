@@ -18,10 +18,12 @@
     textarea { width:100%; min-height:180px; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:16px; padding:14px; font-size:16px; line-height:1.5; resize:vertical; outline:none; }
     textarea:focus { border-color:var(--accent); }
     label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
-    input { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    input, select { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    input[type="file"] { padding:10px; }
     .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
     button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
     button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
     .status, .drafts { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; }
     .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
     .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
@@ -34,19 +36,30 @@
     <header>
       <div class="eyebrow">B7 Dictate Anywhere Foundation</div>
       <h1>Prepare dictated text safely.</h1>
-      <p class="lead">This foundation keeps microphone control explicit. Create a transcript draft, review it and copy or mark it inserted. Real global hotkey support comes on top of this state model.</p>
+      <p class="lead">Upload an audio clip for Whisper transcription, review the transcript, then copy or mark it inserted. Global hotkey support comes next.</p>
     </header>
 
     <section class="grid">
       <div class="card">
+        <label for="audio">Audio file for Whisper STT</label>
+        <input id="audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" />
+
+        <label for="language">Language</label>
+        <select id="language">
+          <option value="de">German</option>
+          <option value="en">English</option>
+          <option value="">Auto detect</option>
+        </select>
+
         <label for="transcript">Transcript draft</label>
-        <textarea id="transcript" placeholder="Type or paste a dictated transcript here. Later this will be filled by push-to-talk speech recognition."></textarea>
+        <textarea id="transcript" placeholder="Type, paste or transcribe audio here. The text stays as a draft until you review it."></textarea>
 
         <label for="target">Target</label>
         <input id="target" value="clipboard" />
 
         <div class="actions">
-          <button class="primary" id="start">Start push-to-talk session</button>
+          <button class="primary" id="transcribe">Transcribe audio</button>
+          <button id="start">Start push-to-talk session</button>
           <button id="stop">Stop session</button>
           <button id="draft">Create draft</button>
           <button id="copy">Copy transcript</button>
@@ -60,15 +73,16 @@
 
       <aside class="card">
         <h2>Safety model</h2>
-        <p style="color:var(--muted);line-height:1.5">Dictate Anywhere starts with a safe foundation: push-to-talk state, transcript drafts and review-first insertion. Direct app insertion is intentionally not enabled in this first step.</p>
+        <p style="color:var(--muted);line-height:1.5">Whisper output is always saved as a draft first. JARVIS does not type into another application directly in this layer.</p>
         <div class="pill-list">
           <span class="pill ok">Mic default off</span>
           <span class="pill ok">Push-to-talk</span>
           <span class="pill ok">Draft before insert</span>
+          <span class="pill ok">Whisper draft capture</span>
           <span class="pill warn">Direct insert disabled</span>
         </div>
         <h2 style="margin-top:24px">Next steps</h2>
-        <p style="color:var(--muted);line-height:1.5">Next layers can add real STT capture, global hotkey registration and controlled Windows insertion using ConfirmationFlow.</p>
+        <p style="color:var(--muted);line-height:1.5">The next layer can add browser recording, global hotkey registration and controlled Windows insertion using ConfirmationFlow.</p>
       </aside>
     </section>
   </main>
@@ -78,6 +92,8 @@
     const draftsEl = document.getElementById("drafts");
     const transcriptEl = document.getElementById("transcript");
     const targetEl = document.getElementById("target");
+    const audioEl = document.getElementById("audio");
+    const languageEl = document.getElementById("language");
     let latestDraftId = null;
 
     function renderStatus(data) {
@@ -95,13 +111,10 @@
     }
 
     function renderDrafts(items) {
-      if (!items.length) {
-        draftsEl.textContent = "No drafts yet.";
-        return;
-      }
+      if (!items.length) { draftsEl.textContent = "No drafts yet."; return; }
       draftsEl.textContent = items.slice(0, 8).map((d, index) => {
         if (index === 0) latestDraftId = d.id;
-        return `${index + 1}. ${d.status} | ${d.target} | ${d.text}`;
+        return `${index + 1}. ${d.status} | ${d.source} | ${d.target} | ${d.text}`;
       }).join("\n\n");
     }
 
@@ -112,9 +125,24 @@
         const draftsRes = await fetch("/dictation/drafts", { cache: "no-store" });
         const drafts = await draftsRes.json();
         renderDrafts(drafts.drafts || []);
-      } catch (err) {
-        statusEl.textContent = `Could not load dictation state: ${err}`;
-      }
+      } catch (err) { statusEl.textContent = `Could not load dictation state: ${err}`; }
+    }
+
+    async function transcribeAudio() {
+      const file = audioEl.files && audioEl.files[0];
+      if (!file) { statusEl.textContent = "Choose an audio file first."; return; }
+      statusEl.textContent = "Transcribing audio with Whisper...";
+      const form = new FormData();
+      form.append("audio", file);
+      const query = new URLSearchParams({ language: languageEl.value, target: targetEl.value || "clipboard" });
+      try {
+        const res = await fetch(`/dictation/transcribe?${query.toString()}`, { method:"POST", body: form });
+        const data = await res.json();
+        if (!res.ok) { statusEl.textContent = JSON.stringify(data, null, 2); return; }
+        transcriptEl.value = data.transcript && data.transcript.text ? data.transcript.text : "";
+        if (data.draft) latestDraftId = data.draft.id;
+        await refresh();
+      } catch (err) { statusEl.textContent = `Could not transcribe audio: ${err}`; }
     }
 
     async function start() {
@@ -150,6 +178,7 @@
       await refresh();
     }
 
+    document.getElementById("transcribe").addEventListener("click", transcribeAudio);
     document.getElementById("start").addEventListener("click", start);
     document.getElementById("stop").addEventListener("click", stop);
     document.getElementById("draft").addEventListener("click", draft);
