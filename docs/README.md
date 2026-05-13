@@ -1,0 +1,63 @@
+# JARVIS Documentation
+
+This directory contains the project documentation for JARVIS Windows Standalone.
+
+The root `README.md` explains the product direction. This index helps contributors find the deeper documentation.
+
+## Product direction
+
+| Document | Purpose |
+|---|---|
+| [`../README.md`](../README.md) | project front page and Everyday Operator positioning |
+| [`../ROADMAP.md`](../ROADMAP.md) | B1 to B9 roadmap with B7 as top priority |
+| [`../PROJECT_STATUS.md`](../PROJECT_STATUS.md) | current project status and open risks |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | versioned changes |
+| [`../LAUNCH.md`](../LAUNCH.md) | 90-day launch plan |
+| [`../COMPARISON.md`](../COMPARISON.md) | comparison against other projects |
+| [`../STRATEGY_INTERNAL.md`](../STRATEGY_INTERNAL.md) | internal strategy memo and positioning notes |
+
+## Architecture
+
+| Document | Purpose |
+|---|---|
+| [`architecture/B7_EVERYDAY_OPERATOR.md`](architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture for everyday Windows users |
+| [`architecture/B7_SKILLCOMPAT.md`](architecture/B7_SKILLCOMPAT.md) | agentskills.io-compatible skill runtime architecture, now strategically B8 |
+| [`architecture/B8_INDUSTRIAL_PLUGIN.md`](architecture/B8_INDUSTRIAL_PLUGIN.md) | industrial plugin architecture, now strategically B9 |
+
+## Ecosystem and strategy
+
+| Document | Purpose |
+|---|---|
+| [`ECOSYSTEM_REFERENCES.md`](ECOSYSTEM_REFERENCES.md) | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM references with clean-room adoption rules |
+| [`B7_EVERYDAY_OPERATOR_BACKLOG.md`](B7_EVERYDAY_OPERATOR_BACKLOG.md) | prioritized B7 backlog for implementation |
+| [`AI_IMPROVEMENT_PROMPT.md`](AI_IMPROVEMENT_PROMPT.md) | working prompt for AI-assisted project improvements |
+| [`REPO_POLISH_REVIEW.md`](REPO_POLISH_REVIEW.md) | repository polish and first-impression review |
+
+## Operations
+
+| Document | Purpose |
+|---|---|
+| [`installer-readiness.md`](installer-readiness.md) | installer readiness checks |
+| [`backend-health-check.md`](backend-health-check.md) | backend health check behavior |
+| [`diagcenter.md`](diagcenter.md) | DiagCenter overview |
+| [`release-zip-workflow.md`](release-zip-workflow.md) | release ZIP workflow |
+| [`credential-permission-vault.md`](credential-permission-vault.md) | credential and permission vault design |
+
+## Main folders
+
+| Folder | Purpose |
+|---|---|
+| [`../backend/`](../backend/) | FastAPI runtime, routes and services |
+| [`../frontend/`](../frontend/) | React and TypeScript UI |
+| [`../scripts/`](../scripts/) | installer, maintenance and development scripts |
+| [`../config/`](../config/) | safe configuration examples and non-secret defaults |
+| [`../tests/`](../tests/) | automated tests and safety checks |
+
+Each main folder now has its own README entrypoint.
+
+## Documentation rules
+
+- Keep the root README focused on product value and first impression.
+- Put detailed architecture and roadmap material in `docs/`.
+- Do not commit private customer data, real credentials, protected norm text or local runtime files.
+- Link new relevant documents from this index.
