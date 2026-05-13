@@ -1,8 +1,37 @@
 # JARVIS Roadmap
 
-JARVIS is a modular Windows-standalone assistant for local-first industrial workflows. The roadmap is organized into production blocks. Every new block must preserve the core identity: AgentRegistry, ToolRegistry with RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
+JARVIS is a modular Windows-standalone assistant for local-first everyday work and safe personal automation. The roadmap is organized into production blocks. Every new block must preserve the core identity: AgentRegistry, ToolRegistry with RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
 
 Assumption: the project context describes v17 FINAL / B6.5.1 as the current strategic baseline. Later repository build numbers may continue the same block model.
+
+## Strategic Priority Shift
+
+JARVIS must move from a niche industrial assistant toward a mass-usable local Windows operator.
+
+The new priority order is:
+
+1. **B7 Everyday Operator**: mass adoption layer for normal Windows users.
+2. **B8 SkillCompat**: ecosystem compatibility and community skill growth.
+3. **B9 IndustrialPlugin**: specialized industrial credibility and domain depth.
+
+The industrial use case stays important, but it moves behind the broader everyday product layer. The first public value proposition must be understandable without SAP, VDE, DGUV or industrial planning knowledge.
+
+## Product North Star
+
+JARVIS should become:
+
+> A local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, automate safe actions and keep your data private.
+
+Industrial-grade safety remains the differentiator:
+
+- AgentRegistry
+- ToolRegistry with RiskLevels
+- ConfirmationFlow
+- AuditLog
+- DiagCenter 2.0
+- WindowsAllowlist
+
+---
 
 ## B1 Foundation
 
@@ -20,7 +49,7 @@ ToolRegistry, RiskLevels, ConfirmationFlow, schema validation and DiagAgent.
 
 **Status:** Complete
 
-SAP, Mail, LNW, FSM, VDE, DGUV, cost logic and source-based knowledge chunks.
+SAP, Mail, LNW, FSM, VDE, DGUV, cost logic and source-based knowledge chunks. This remains a strong niche module but is no longer the primary mass-market positioning.
 
 ## B4 DiagCenter 2.0 + Security
 
@@ -42,44 +71,230 @@ Windows installer, repair flow, QA suite and code-signing-ready release path.
 
 ---
 
-# B7 SkillCompat: agentskills.io Compatibility Layer
+# B7 Everyday Operator: Mass Adoption Layer
 
 ## Goal and Strategic Lever
 
-B7 makes JARVIS compatible with agentskills.io-style skills without copying external code. JARVIS loads, validates, installs, sandboxes, executes, audits and revokes skills through its own local runtime.
+B7 turns JARVIS into a local-first everyday Windows operator for non-developers.
 
-Strategic lever: use interface compatibility to reach existing skill ecosystems such as Hermes Agent and OpenClaw while keeping JARVIS-specific advantages: Role-based AgentRegistry, RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
+Strategic lever: broad user value before ecosystem expansion. A normal Windows user should install JARVIS, speak to it, dictate into any app, drag in a document, ask questions, research with sources and approve safe actions without understanding Python, Node, Ollama, ports or developer tooling.
+
+B7 is the new top priority because most users do not need an industrial plugin first. They need a private assistant that helps with daily PC work.
+
+## Target Users
+
+Primary users:
+
+- normal Windows users who want a private local AI assistant
+- students and learners who work with PDFs and notes
+- office workers who write emails, reports and summaries
+- power users who want safe automation without giving an agent uncontrolled access
+- self-hosted and local AI users who want a polished Windows experience
+
+Secondary users:
+
+- developers who want a local operator shell
+- industrial users who later benefit from B9 skills
+- OpenJarvis and AI-agent users who want a Windows-first alternative
+
+## Core User Jobs
+
+B7 must solve these jobs before anything else:
+
+1. **Dictate anywhere**: press a hotkey, speak, insert text into any active app.
+2. **Understand documents locally**: drop PDFs, Word, Excel, images or folders and ask questions.
+3. **Research with sources**: run browser research, summarize findings and cite sources.
+4. **Find and explain files**: search local files, summarize them and show where answers came from.
+5. **Draft everyday text**: emails, messages, notes, summaries and checklists.
+6. **Plan small tasks**: reminders, checklists, follow-up lists and daily plans.
+7. **Execute safe actions**: read-only by default, draft before write, approval before side effects.
+8. **Remember with control**: user-visible memory with edit, delete and forget controls.
 
 ## Scope
 
 In scope:
 
-- agentskills.io-compatible manifest parsing.
-- Manifest schema validation through Pydantic.
-- Local skill registry.
-- Permission-to-RiskLevel mapping.
-- Skill installation from local folder or GitHub source URL.
-- Subprocess sandbox execution.
-- Timeout and output-size limits.
-- WindowsAllowlist filesystem boundary.
-- ConfirmationFlow for medium and high-risk skills.
-- AuditLog events for install, execution, failure and revocation.
-- DiagCenter health checks for installed skills.
-- Rollback to previous installed skill versions.
-- GitHub Actions workflow for community skill validation.
+- one-click Windows onboarding
+- first-run setup wizard
+- model/provider selection with plain language explanations
+- microphone test and push-to-talk setup
+- global dictation hotkey
+- insert dictated text into active application
+- local document ingestion for PDF, DOCX, TXT, Markdown, CSV and XLSX
+- OCR-ready image ingestion as optional extension
+- local workspace chat with source references
+- browser research workflow with citations
+- personal memory viewer/editor/delete
+- safe action center for pending approvals
+- clear everyday dashboard cards
+- beginner-friendly diagnostics and repair
+- telemetry-off default
 
-Out of scope:
+Out of scope for B7:
 
-- Copying OpenJarvis, Hermes Agent or OpenClaw code.
-- Running untrusted skill code inside the FastAPI process.
-- Shell access by default.
-- Cloud-only skill execution.
-- Automatic network access.
-- Always-on microphone triggers.
+- SAP workflows
+- VDE/DGUV industrial specialization
+- agentskills.io catalog compatibility
+- OpenJarvis plugin distribution
+- direct write actions without review
+- always-on microphone
+- cloud-only setup
+- enterprise device management
 
 ## Dependencies to B1 to B6
 
 | Existing block | Dependency | Usage in B7 |
+|---|---|---|
+| B1 | AgentRegistry | Everyday roles: DictationAgent, DocumentAgent, ResearchAgent, TaskAgent |
+| B1 | AuditLog | Records dictation insertion, document indexing, research and approvals |
+| B2 | ToolRegistry | Everyday actions are still governed tools |
+| B2 | RiskLevels | read/draft/execute model for normal users |
+| B2 | ConfirmationFlow | Any write, send, click or file change requires approval |
+| B3 | Knowledge | Reframed as Local Documents and Personal Library |
+| B4 | DiagCenter 2.0 | Friendly diagnostics and one-click repair hints |
+| B4 | WindowsAllowlist | Document folders and output folders stay scoped |
+| B5 | UI | Everyday dashboard replaces industrial-first positioning |
+| B6 | Installer + QA | One-click onboarding and smoke-tested release packaging |
+
+## Risks with Mitigation
+
+| Risk | Impact | Mitigation |
+|---|---:|---|
+| Setup remains too technical | High | First-run wizard, plain language provider setup, no CLI required |
+| Dictation unreliable | High | push-to-talk baseline, audio device test, fallback engine, clear error messages |
+| Users fear automation | High | read/draft/execute model, visible approvals, no hidden actions |
+| Local document ingestion leaks data | High | local-only default, source visibility, no external upload unless explicitly enabled |
+| Browser research gives weak sources | Medium | source-first output, browser citations, confidence warnings |
+| Memory feels creepy | High | opt-in save, memory viewer, edit/delete/forget controls |
+| Performance is poor on normal PCs | High | small-model mode, queued indexing, file size limits, progress UI |
+| UI still feels like a developer tool | Medium | everyday language, task cards, fewer internal terms in main views |
+
+## Acceptance Criteria
+
+B7 is done when a normal Windows user can:
+
+- install JARVIS through a single visible setup path
+- complete first-run setup without opening a terminal
+- test microphone and push-to-talk
+- dictate text into at least three common apps through a global hotkey
+- add a local folder or document collection
+- ask questions about documents and see source references
+- run a browser research task and receive cited results
+- create an email/message draft without sending it
+- see pending approvals in one place
+- approve or reject a medium-risk action
+- view, edit and delete saved memory items
+- run diagnostics and understand the next step in plain language
+- use JARVIS with telemetry off by default
+
+## Milestones
+
+### M1: First-Run and Everyday Positioning
+
+Estimated effort: 10 person-days
+
+- [ ] Replace industrial-first product copy with everyday operator copy.
+- [ ] Add first-run wizard screen.
+- [ ] Add setup path: local model, cloud model or hybrid.
+- [ ] Add plain language provider descriptions.
+- [ ] Add microphone test panel.
+- [ ] Add workspace folder picker.
+- [ ] Add privacy summary page.
+- [ ] Add everyday dashboard cards: Dictate, Documents, Research, Draft, Tasks, Approvals.
+- [ ] Add beginner-friendly DiagCenter messages.
+- [ ] Add smoke test for first-run state.
+
+### M2: Dictation Anywhere and Local Documents
+
+Estimated effort: 16 person-days
+
+- [ ] Add global push-to-talk hotkey.
+- [ ] Add dictation pipeline with visible recording state.
+- [ ] Add active-app text insertion tool with medium-risk policy if needed.
+- [ ] Add clipboard fallback for text insertion.
+- [ ] Add dictation correction prompt.
+- [ ] Add PDF ingestion.
+- [ ] Add DOCX ingestion.
+- [ ] Add TXT and Markdown ingestion.
+- [ ] Add CSV and XLSX ingestion.
+- [ ] Add source-linked local document chat.
+- [ ] Add file size and indexing progress UI.
+- [ ] Add document forget/delete controls.
+
+### M3: Research, Safe Actions and Memory Control
+
+Estimated effort: 18 person-days
+
+- [ ] Add browser research workflow with citations.
+- [ ] Add research result confidence markers.
+- [ ] Add draft writer for email, messages and notes.
+- [ ] Add approval center page for pending actions.
+- [ ] Add read/draft/execute language to UI.
+- [ ] Add personal memory viewer.
+- [ ] Add memory edit/delete/forget controls.
+- [ ] Add daily task planner.
+- [ ] Add exportable activity summary.
+- [ ] Add AuditLog user-facing explanation.
+- [ ] Add B7 onboarding documentation.
+- [ ] Add release smoke test for everyday user flow.
+
+## KPIs after Release
+
+Measured 90 days after public B7 release:
+
+| KPI | Target |
+|---|---:|
+| GitHub stars | +500 |
+| Forks | +75 |
+| External contributors | 10 |
+| Release downloads | 2,500 |
+| First-run completion rate | >70% |
+| Dictation success rate | >90% |
+| Document chat success rate | >85% |
+| Approval rejection visibility | 100% of medium/high-risk actions |
+| Discord/GitHub Discussion posts | 200 |
+| Critical privacy/security incidents | 0 |
+
+---
+
+# B8 SkillCompat: agentskills.io Compatibility Layer
+
+## Goal and Strategic Lever
+
+B8 makes JARVIS compatible with agentskills.io-style skills without copying external code. JARVIS loads, validates, installs, sandboxes, executes, audits and revokes skills through its own local runtime.
+
+Strategic lever: once B7 gives JARVIS mass-user value, B8 expands it through community skills and interface compatibility with ecosystems such as Hermes Agent and OpenClaw.
+
+## Scope
+
+In scope:
+
+- agentskills.io-compatible manifest parsing
+- manifest schema validation through Pydantic
+- local skill registry
+- permission-to-RiskLevel mapping
+- skill installation from local folder or GitHub source URL
+- subprocess sandbox execution
+- timeout and output-size limits
+- WindowsAllowlist filesystem boundary
+- ConfirmationFlow for medium and high-risk skills
+- AuditLog events for install, execution, failure and revocation
+- DiagCenter health checks for installed skills
+- rollback to previous installed skill versions
+- GitHub Actions workflow for community skill validation
+
+Out of scope:
+
+- copying OpenJarvis, Hermes Agent or OpenClaw code
+- running untrusted skill code inside the FastAPI process
+- shell access by default
+- cloud-only skill execution
+- automatic network access
+- always-on microphone triggers
+
+## Dependencies to B1 to B7
+
+| Existing block | Dependency | Usage in B8 |
 |---|---|---|
 | B1 | AgentRegistry | Skills execute under explicit agent roles |
 | B1 | AuditLog | Skill lifecycle events |
@@ -91,6 +306,7 @@ Out of scope:
 | B4 | WindowsAllowlist | Filesystem boundary for sandbox execution |
 | B5 | UI | Skill management and status views |
 | B6 | QA | Skill validation workflow and release smoke tests |
+| B7 | Everyday Operator | Mass-user workflows become extension points |
 
 ## Risks with Mitigation
 
@@ -167,67 +383,67 @@ Estimated effort: 10 person-days
 - [ ] Add GitHub Actions skill validation workflow.
 - [ ] Add UI status card for installed skills.
 - [ ] Add compatibility notes for Hermes Agent and OpenClaw.
-- [ ] Add B7 release checklist.
+- [ ] Add B8 release checklist.
 
 ## KPIs after Release
 
-Measured 90 days after public B7 release:
+Measured 90 days after public B8 release:
 
 | KPI | Target |
 |---|---:|
-| GitHub stars | +150 |
-| Forks | +30 |
-| External contributors | 5 |
-| Community skill PRs | 10 |
-| Validated skill manifests | 25 |
-| Skill installs | 250 |
+| GitHub stars | +250 |
+| Forks | +40 |
+| External contributors | 8 |
+| Community skill PRs | 20 |
+| Validated skill manifests | 50 |
+| Skill installs | 500 |
 | Skill execution success rate | >95% |
 | Critical skill execution incidents | 0 |
-| Documentation page visits | +1,000 |
+| Documentation page visits | +1,500 |
 
 ---
 
-# B8 IndustrialPlugin: OpenJarvis Skill Pack + JARVIS Native Plugin
+# B9 IndustrialPlugin: OpenJarvis Skill Pack + JARVIS Native Plugin
 
 ## Goal and Strategic Lever
 
-B8 creates a separate repository, `jarvis-industrial-de`, distributed as both an OpenJarvis-compatible skill pack and a JARVIS-native plugin.
+B9 creates a separate repository, `jarvis-industrial-de`, distributed as both an OpenJarvis-compatible skill pack and a JARVIS-native plugin.
 
-Strategic lever: reach the OpenJarvis and broader AI-agent community through domain-specific industrial skills without competing as a generic assistant platform and without copying OpenJarvis code.
+Strategic lever: after JARVIS has a broad everyday operator layer and a skill compatibility layer, the industrial plugin demonstrates serious domain depth and creates a niche moat without limiting the main product positioning.
 
 ## Scope
 
 In scope:
 
-- Separate plugin repository structure.
-- Dual distribution: OpenJarvis skill pack and JARVIS-native plugin.
-- Five initial industrial modules:
+- separate plugin repository structure
+- dual distribution: OpenJarvis skill pack and JARVIS-native plugin
+- five initial industrial modules:
   - `vde-lookup`
   - `sap-offer-builder`
   - `lnw-generator`
   - `cable-calc`
   - `im-quizmaster`
-- agentskills.io-compatible manifests.
-- German and English localization.
-- Compliance-safe norm metadata index.
-- Source references to VDE Verlag, Beuth and DGUV.
-- Update mechanism for norm indices.
-- Smoke tests for all modules.
-- Contributor guide for industrial skills.
+- agentskills.io-compatible manifests
+- German and English localization
+- compliance-safe norm metadata index
+- source references to VDE Verlag, Beuth and DGUV
+- update mechanism for norm indices
+- smoke tests for all modules
+- contributor guide for industrial skills
 
 Out of scope:
 
-- Protected VDE, DIN, Beuth or DGUV text in code or fixtures.
-- Legal advice.
-- Direct SAP writes without explicit user approval.
-- Automatic LNW submission or signing.
-- OpenJarvis code distribution.
-- Cloud API requirement.
-- Customer-specific sample data.
+- protected VDE, DIN, Beuth or DGUV text in code or fixtures
+- legal advice
+- direct SAP writes without explicit user approval
+- automatic LNW submission or signing
+- OpenJarvis code distribution
+- cloud API requirement
+- customer-specific sample data
 
-## Dependencies to B1 to B6
+## Dependencies to B1 to B8
 
-| Existing block | Dependency | Usage in B8 |
+| Existing block | Dependency | Usage in B9 |
 |---|---|---|
 | B1 | AgentRegistry | WorkAgent and learning-agent roles |
 | B1 | AuditLog | Native plugin execution trace |
@@ -239,6 +455,8 @@ Out of scope:
 | B4 | WindowsAllowlist | Local source and output restrictions |
 | B5 | UI | Skill result and review cards |
 | B6 | Installer + QA | Plugin install and smoke tests |
+| B7 | Everyday Operator | Main user experience and onboarding |
+| B8 | SkillCompat | Manifest compatibility and skill validation |
 
 ## Risks with Mitigation
 
@@ -317,7 +535,7 @@ Estimated effort: 9 person-days
 
 ## KPIs after Release
 
-Measured 90 days after public B8 release:
+Measured 90 days after public B9 release:
 
 | KPI | Target |
 |---|---:|
