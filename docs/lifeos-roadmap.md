@@ -11,7 +11,7 @@ LifeOS bleibt Local First. Private Daten gehören in lokale Dateien wie `config/
 | Priorität | Modul | Ziel | Status |
 |---|---|---|---|
 | Hoch | Daily Command Center | Tageslage, Fokus und nächster Schritt | geplant |
-| Hoch | Work Radar 2.0 | SAP, FSM, LNW, Mail, Angebote und Rückfragen strukturieren | erledigt |
+| Low | Work Radar 2.0 | job-spezifisch, low priority | low priority |
 | Hoch | LifeOS persönliche Vorlage | lokale `config/lifeos.json` einfacher erzeugen | erledigt |
 | Mittel | Learning Coach | Meister, AEVO und Lernstände aktiv verfolgen | erledigt |
 | Mittel | Decision Assistant | Optionen, Risiken und Empfehlung strukturiert bewerten | vorbereitet |
@@ -63,6 +63,8 @@ Akzeptanzkriterien:
 ```
 
 ## 2. Work Radar 2.0
+
+> **Low Priority**: Dieser Block enthaelt stark job-spezifische Inhalte (FSM, SAP, LNW). Er wird erst wieder aufgenommen wenn eine allgemeine Version fuer viele Nutzer sinnvoll ist.
 
 Ziel: Arbeitsthemen sollen nicht nur als Notizen existieren, sondern als strukturierte offene Vorgänge.
 
@@ -415,16 +417,15 @@ Akzeptanzkriterien:
 ## Empfohlene Reihenfolge
 
 ```text
-1. LifeOS persönliche Vorlage erstellen
-2. Daily Command Center erweitern
-3. Work Radar 2.0 strukturieren
-4. Installer Robustheit prüfen
-5. Learning Coach ergänzen
-6. Decision Assistant ergänzen
-7. Private Project Manager ergänzen
-8. Health und Energy Radar ergänzen
-9. Finance und Contract Radar ergänzen
-10. Memory und Knowledge Layer konkretisieren
-11. Voice und Push to Talk planen
-12. Automation Layer mit Audit Log vorbereiten
+1. Daily Command Center erweitern
+2. LifeOS persoenliche Vorlage erstellen
+3. Learning Coach ergaenzen
+4. Decision Assistant ergaenzen
+5. Private Project Manager ergaenzen
+6. Health und Energy Radar ergaenzen
+7. Finance und Contract Radar ergaenzen
+8. Memory und Knowledge Layer konkretisieren
+9. Voice und Push to Talk planen
+10. Automation Layer mit Audit Log vorbereiten
+11. Work Radar 2.0 (nur wenn allgemein reformuliert)
 ```

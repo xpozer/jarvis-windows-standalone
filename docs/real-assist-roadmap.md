@@ -1,6 +1,6 @@
 # Real Assist Roadmap
 
-Diese Roadmap archiviert die Real Assist Produktlinie im Repository. Sie ersetzt verstreute Chat-Todos durch eine klare, lokale und privacy-first Arbeitsgrundlage.
+Diese Roadmap beschreibt JARVIS als realen Assistenten fuer viele Menschen, nicht als job-spezifisches Tool.
 
 ## Leitlinien
 
@@ -9,156 +9,184 @@ Diese Roadmap archiviert die Real Assist Produktlinie im Repository. Sie ersetzt
 - Pro Block ein eigener Branch.
 - Pro Aufgabe erst weiterarbeiten, wenn der vorherige Schritt wirklich erledigt ist.
 - Kritische Aktionen bleiben bestaetigungspflichtig.
-- Roadmap-Arbeit wird in `PROJECT_STATUS.md` und `CHANGELOG.md` nachgezogen.
+- Jedes Feature muss bestehen: Nutzt das vielen Menschen oder nur einem spezifischen Job?
 
 ## Status
 
-| Block | Thema | Status | Hinweis |
+| Prioritaet | Block | Thema | Status |
 |---|---|---|---|
-| 1 | Quick Capture | erledigt | 100% von Block 1 fertig; ca. 20% der gesamten Real Assist Roadmap. Lokale Erfassung, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, sichtbares Voice Feedback, Reklassifikation, Status-Feedback, Review Queue und Smoke Check sind angebunden |
-| 2 | Pre Meeting Briefing und Post Meeting Capture | geplant | Nur lokale Kalender- und Notizquellen verwenden |
-| 3 | Anlagen Akte und Personen Akte | geplant | Strikte Trennung zwischen Arbeitsdaten, privaten Daten und Projektwissen |
-| 4 | Energy Calendar und Cognitive Load Tracking | geplant | Planungshilfe, keine medizinische Bewertung |
-| 5 | Honest Reflection und Anti Pattern Watch | geplant | Kurze Reflexion, keine permanente Ueberwachung |
+| 1 | 1 | Quick Capture | erledigt |
+| 2 | 2 | Capture Action Pipeline | geplant |
+| 3 | 3 | Proaktiver Push-Modus | geplant |
+| 4 | 4 | Wachsendes User-Modell | geplant |
+| 5 | 5 | Onboarding und Setup-Wizard | geplant |
+| 6 | 6 | Messaging Gateway | geplant |
+| 7 | 7 | Email-Triage und Inbox Intelligence | geplant |
+| 8 | 8 | Meeting Intelligence | geplant |
+| 9 | 9 | Pre Meeting Briefing und Post Meeting Capture | geplant |
+| 10 | 10 | Honest Reflection und Anti Pattern Watch | geplant |
+| Low | - | Anlagen Akte und Personen Akte | geparkt |
+| Low | - | Energy Calendar und Cognitive Load Tracking | geparkt |
 
 ## 1. Quick Capture
 
-Ziel: Gedanken, Aufgaben und kurze Fundstellen schnell lokal erfassen, ohne den Arbeitsfluss zu brechen.
-
-Module:
-
-```text
-backend/quickcapture/app.py
-backend/quickcapture/classifier.py
-backend/quickcapture/hotkey.py
-backend/quickcapture/popup.py
-backend/quickcapture/persistence.py
-backend/quickcapture/voice_input.py
-```
+Ziel: Gedanken, Aufgaben und kurze Fundstellen schnell lokal erfassen.
 
 Privacy Regeln:
 
 - Standardziel ist lokale Speicherung.
 - Erfasste Inhalte werden nicht automatisch an LLMs oder Cloud APIs gesendet.
 - Voice Input bleibt bewusst aktiviert und ist nicht dauerhaft offen.
-- Hotkeys duerfen keine riskanten Aktionen direkt ausfuehren.
 
 Testplan:
 
-```text
-[ ] Quick Capture startet ohne Backend Crash
-[x] Hotkey ist optional und abschaltbar
-[x] Eintrag wird lokal gespeichert
-[x] Klassifikation kann ohne Cloud Provider laufen
-[x] Voice Capture ist opt-in und nutzt nur den lokalen Whisper Pfad
-[x] Reklassifikation speichert Korrekturen lokal als Negative Sample Basis
-[x] Status-Feedback zeigt lokale Capture-Zahlen, Korrekturen und letzten Eintrag
-[x] Review Queue zeigt offene Captures und kann Eintraege lokal als gesichtet markieren
-[x] Sichtbares Mikrofon-UI-Feedback ist vor echter Mikrofonaufnahme vorhanden
-[x] Smoke Check dokumentiert lokale Pruefung und manuelle Windows-Hotkey-Schritte
-[x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation, Status-Feedback, Review Queue, Voice Feedback, Smoke Check und Voice Opt-in ab
-[x] Windows Hotkey Loopback Smoke fuer globalen Hotkey ist ausgefuehrt (`HOTKEY_LOOPBACK_OK`, 2026-05-13)
-```
+- [x] Quick Capture startet ohne Backend Crash
+- [x] Hotkey ist optional und abschaltbar
+- [x] Eintrag wird lokal gespeichert
+- [x] Klassifikation kann ohne Cloud Provider laufen
+- [x] Voice Capture ist opt-in und nutzt nur den lokalen Whisper Pfad
+- [x] Reklassifikation speichert Korrekturen lokal
+- [x] Status-Feedback zeigt lokale Capture-Zahlen, Korrekturen und letzten Eintrag
+- [x] Review Queue zeigt offene Captures und kann Eintraege lokal als gesichtet markieren
+- [x] Sichtbares Mikrofon-UI-Feedback ist vor echter Mikrofonaufnahme vorhanden
+- [x] Smoke Check dokumentiert lokale Pruefung und manuelle Windows-Hotkey-Schritte
+- [x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation, Status-Feedback, Review Queue, Voice Feedback, Smoke Check und Voice Opt-in ab
+- [x] Windows Hotkey Loopback Smoke fuer globalen Hotkey ist ausgefuehrt (`HOTKEY_LOOPBACK_OK`, 2026-05-13)
 
-## 2. Pre Meeting Briefing und Post Meeting Capture
+## 2. Capture Action Pipeline
 
-Ziel: Vor Terminen kompakte Vorbereitung liefern und danach offene Punkte erfassen.
+Ziel: Captures nicht nur speichern, sondern automatisch klassifizieren, priorisieren und bis zur Erledigung verfolgen. Quick Capture ohne Follow-Through ist ein Notizblock, mit Pipeline ist es ein echter Assistent.
 
-Modulstruktur:
+Verhalten:
 
-```text
-meeting_briefing/
-  sources.py
-  briefing.py
-  capture.py
-  storage.py
-```
+- Capture wird automatisch klassifiziert: Aufgabe, Idee, Frage, Erinnerung
+- Klassifizierte Eintraege fliessen in das Daily Briefing
+- Offene Captures werden sichtbar verfolgt bis erledigt
+- Taeglich eine One-Thing-Empfehlung: die eine naechste Aktion
+
+Testplan:
+
+- Capture wird korrekt klassifiziert
+- Offene Aufgaben erscheinen im Daily Briefing
+- One Thing wird taeglich generiert
+- Erledigte Captures werden sauber abgeschlossen
+
+## 3. Proaktiver Push-Modus
+
+Ziel: JARVIS meldet sich aktiv, nicht nur wenn gefragt. Das ist der fundamentale Unterschied zwischen Chatbot und Assistent.
+
+Verhalten:
+
+- Trigger-System auf Basis von Zeit, Kalender-Events und offenem Capture-Status
+- Nutzer konfiguriert welche Push-Typen aktiv sind
+- Kein Notification-Overload: maximal sinnvolle Meldungen pro Tag
+- Alle Trigger-Regeln bleiben lokal
+
+Testplan:
+
+- Proaktive Meldung erscheint zum richtigen Zeitpunkt
+- Nutzer kann Push-Typen einzeln deaktivieren
+- Keine Meldungen wenn Nutzer im Focus Mode ist
+
+## 4. Wachsendes User-Modell
+
+Ziel: JARVIS baut ueber Zeit ein Profil und wird dadurch automatisch nuetzlicher ohne manuelle Konfiguration.
+
+Compounding-Effekt: Wer 3 Monate JARVIS nutzt, bekommt einen Assistenten der ihn wirklich kennt.
+
+Verhalten:
+
+- Energie-Muster werden aus tatsaechlichem Nutzungsverhalten abgeleitet
+- Haeufige Capture-Typen beeinflussen Priorisierung
+- Bevorzugte Arbeitszeiten fliessen in Empfehlungen ein
+- Modell bleibt vollstaendig lokal
+
+Testplan:
+
+- User-Modell wird nach 7 Tagen sichtbar aktiv
+- Empfehlungen aendern sich messbar nach 30 Tagen
+- Nutzer kann Modell einsehen und zuruecksetzen
+
+## 5. Onboarding und Setup-Wizard
+
+Ziel: Neuer Nutzer startet JARVIS und ist in 5 Minuten beim ersten Aha-Moment.
+
+Schritte:
+
+1. Name und bevorzugte Sprache
+2. Ersten Capture eintragen (direkte Erfolgserfahrung)
+3. Optionale Kalender-Verbindung einrichten
+4. Ersten Daily Briefing ansehen
+5. Push-Modus konfigurieren
+
+Testplan:
+
+- Onboarding laeuft ohne Fehler durch
+- Erster Capture ist innerhalb von 2 Minuten moeglich
+- Setup erklaert Privacy-Modell klar
+- Nutzer kann jeden Schritt ueberspringen
+
+## 6. Messaging Gateway
+
+Ziel: JARVIS ist ueber Telegram oder andere Messenger erreichbar. Always in pocket macht aus einem Desktop-Tool ein taegliches Ritual.
+
+Verhalten:
+
+- Telegram Bot als erster Kanal
+- Kurze Captures per Nachricht moeglich
+- JARVIS antwortet auf Fragen mit Kontext aus lokalem Wissen
+- Gateway laeuft lokal, kein Cloud-Proxy
+
+Testplan:
+
+- Telegram Bot empfaengt Captures und speichert lokal
+- Antworten kommen in unter 3 Sekunden
+- Bot funktioniert auch wenn JARVIS-Frontend geschlossen ist
+
+## 7. Email-Triage und Inbox Intelligence
+
+Ziel: JARVIS liest Posteingang, clustert nach Dringlichkeit, fasst zusammen und schlaegt Antworten vor.
 
 Privacy Regeln:
 
-- Kalenderdaten werden nur lokal oder ueber bewusst eingerichtete Connectoren gelesen.
-- Meeting Notes werden nicht ungefragt synchronisiert.
-- Zusammenfassungen duerfen lokale Quellen nennen, aber keine privaten Rohdaten in Logs schreiben.
+- Nur lokal eingerichtete Mail-Quellen
+- Keine automatische Cloud-Synchronisation
+- Zusammenfassungen bleiben lokal
+- Opt-in pro Mail-Konto
 
 Testplan:
 
-```text
-[ ] Briefing funktioniert mit Beispieltermin
-[ ] Post Meeting Capture erzeugt offene Punkte
-[ ] Keine Rohdaten in Logs
-[ ] Fehlende Kalenderquelle fuehrt zu klarer Meldung
-```
+- Triage clustert nach Dringlichkeit korrekt
+- Fehlende Mail-Quelle fuehrt zu klarer Meldung
+- Antwort-Vorschlaege koennen abgelehnt werden
 
-## 3. Anlagen Akte und Personen Akte
+## 8. Meeting Intelligence
 
-Ziel: Wiederkehrende technische Anlagen, Ansprechpartner und Kontext lokal nachvollziehbar machen.
+Ziel: JARVIS erkennt Meetings automatisch, erstellt Pre-Briefing und danach Auto-Summary mit Action Items.
 
-Modulstruktur:
+Verhalten:
 
-```text
-records/
-  assets.py
-  people.py
-  links.py
-  audit.py
-```
-
-Privacy Regeln:
-
-- Personenbezogene Daten minimal halten.
-- Quellen, Datum und Zweck speichern.
-- Export nur bewusst ausloesen.
+- Automatische Meeting-Erkennung via Kalender
+- Pre-Briefing 15 Minuten vor Beginn
+- Post-Meeting: Summary und Action Items lokal gespeichert
+- Optionale lokale Transkription
 
 Testplan:
 
-```text
-[ ] Anlage kann lokal angelegt und gefunden werden
-[ ] Personeneintrag hat klare Quelle
-[ ] Export ist explizit
-[ ] Loeschen entfernt lokale Eintraege nachvollziehbar
-```
+- Meeting wird aus Kalender korrekt erkannt
+- Pre-Briefing erscheint 15 Minuten vor Beginn
+- Action Items werden in Capture Pipeline uebergeben
+- Keine Aufnahme ohne explizite Aktivierung
 
-## 4. Energy Calendar und Cognitive Load Tracking
+## 9. Pre Meeting Briefing und Post Meeting Capture (Legacy)
 
-Ziel: Tagesplanung realistischer machen, ohne medizinische Bewertung zu spielen.
+Ziel: Manuelle Version fuer Nutzer ohne automatische Kalender-Integration.
 
-Modulstruktur:
+Status: Wird durch Block 8 Meeting Intelligence ersetzt sobald dieser fertig ist.
 
-```text
-energy/
-  profile.py
-  calendar.py
-  recommendation.py
-```
+## 10. Honest Reflection und Anti Pattern Watch
 
-Privacy Regeln:
-
-- Gesundheits- und Energiedaten bleiben lokal.
-- Empfehlungen sind neutral formuliert.
-- Keine Diagnose, keine medizinische Einordnung.
-
-Testplan:
-
-```text
-[ ] Fokusfenster werden lokal gespeichert
-[ ] Tageslage nutzt Energie nur als Planungssignal
-[ ] Empfehlungen bleiben neutral
-[ ] Keine sensiblen Werte im Repository
-```
-
-## 5. Honest Reflection und Anti Pattern Watch
-
-Ziel: JARVIS soll auf wiederkehrende Muster hinweisen, ohne belehrend oder ueberwachend zu werden.
-
-Modulstruktur:
-
-```text
-reflection/
-  signals.py
-  patterns.py
-  prompts.py
-  journal.py
-```
+Ziel: JARVIS weist auf wiederkehrende Muster hin, ohne belehrend oder ueberwachend zu werden.
 
 Privacy Regeln:
 
@@ -168,19 +196,24 @@ Privacy Regeln:
 
 Testplan:
 
-```text
-[ ] Reflexion kann deaktiviert werden
-[ ] Musterhinweise nennen ihre Grundlage
-[ ] Journal speichert lokal
-[ ] Keine automatische Cloud-Auswertung
-```
+- Reflexion kann deaktiviert werden
+- Musterhinweise nennen ihre Grundlage
+- Journal speichert lokal
+
+## Geparkt / Low Priority
+
+- Anlagen Akte und Personen Akte: Wiederaufnahme moeglich wenn allgemein formuliert
+- Energy Calendar mit medizinischen Metriken: Komplex, wenig Differenzierung
+- B8 IndustrialPlugin komplett (VDE, SAP, Leistungsnachweis, Cable Calc, IM Quizmaster): Low Low Low
 
 ## Wiederaufnahme
 
-Die Roadmap ist jetzt dokumentiert und abgeschlossen als Todo. Neue Arbeit daran beginnt nicht als Sammel-Issue, sondern mit einem konkreten kleinen Branch, zum Beispiel:
+Neue Arbeit beginnt mit einem konkreten Branch:
 
-```text
-feature/quickcapture-storage
-feature/meeting-briefing-local
-feature/records-local-schema
-```
+- feature/capture-pipeline
+- feature/push-mode
+- feature/user-model
+- feature/onboarding
+- feature/telegram-gateway
+- feature/email-triage
+- feature/meeting-intelligence

@@ -11,7 +11,7 @@ Two expansion paths run in parallel.
 | Lever | Goal | Result |
 |---|---|---|
 | B7 SkillCompat agentskills.io | Load and execute skills that follow an open skill interface | JARVIS can use public skill ecosystems through controlled compatibility |
-| B8 IndustrialPlugin OpenJarvis Skill Pack | Publish industrial modules as a separate skill pack | OpenJarvis users can discover the industrial workflow value without JARVIS giving away its full code advantage |
+| B8 IndustrialPlugin OpenJarvis Skill Pack | **LOW PRIORITY** — Publish industrial modules as a separate skill pack | Parked until B7 SkillCompat is stable; industrial content (VDE, SAP, LNW, Cable Calc) is too job-specific for broad user base |
 
 ## B7 SkillCompat agentskills.io
 
@@ -63,6 +63,8 @@ JARVIS will not copy code from Hermes, OpenClaw, OpenJarvis or other external pr
 - No skill may bypass ToolRegistry or RiskLevel handling
 
 ## B8 IndustrialPlugin OpenJarvis Skill Pack
+
+> **Status: LOW PRIORITY / PARKED** — B8 enthaelt job-spezifische Inhalte (VDE, SAP, Leistungsnachweis, Cable Calc, IM Quizmaster) die fuer eine breite Nutzerbasis nicht relevant sind. Wiederaufnahme erst nach B7 SkillCompat und nur wenn allgemeine Inhalte dominieren.
 
 Goal: publish the industrial domain modules as a separate public repository that can be used by OpenJarvis users and by JARVIS native installations.
 
