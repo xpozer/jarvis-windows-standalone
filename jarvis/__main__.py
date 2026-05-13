@@ -243,6 +243,44 @@ def quickcapture_review(
     console.print(table)
 
 
+@quickcapture_cli.command("smoke")
+def quickcapture_smoke(
+    manual: bool = typer.Option(False, "--manual", help="Print manual Windows hotkey steps."),
+) -> None:
+    """Run local Quick Capture smoke checks without opening UI."""
+    from backend.quickcapture.hotkey import HotkeyConfig
+
+    store = _quickcapture_store()
+    stats = store.stats()
+    voice_status = quickcapture_module_status()
+    shortcut = HotkeyConfig().shortcut.replace("<ctrl>+<shift>+<space>", "Ctrl+Shift+Space")
+
+    table = Table(
+        title="Quick Capture Smoke",
+        show_header=True,
+        header_style="j.hdr",
+        border_style="j.dim",
+    )
+    table.add_column("Check", style="j.text")
+    table.add_column("Result", style="j.muted")
+    table.add_row("storage", str(store.db_path))
+    table.add_row("captures", f"{stats.total} total, {stats.corrected} corrected")
+    table.add_row("review queue", f"{len(store.review_queue(limit=200))} open")
+    table.add_row("hotkey", f"configured: {shortcut}; not started in smoke")
+    table.add_row("voice", voice_status)
+    console.print(table)
+
+    if manual:
+        console.print(
+            "\nWindows manual check:\n"
+            "1. Run: jarvis quickcapture --hotkey\n"
+            "2. Press Ctrl+Shift+Space from another app.\n"
+            "3. Confirm the Quick Capture popup appears.\n"
+            "4. Press Ctrl+M and confirm voice feedback appears before recording.\n"
+            "5. Press Esc and stop the terminal with Ctrl+C."
+        )
+
+
 def quickcapture_module_status() -> str:
     """Return the optional Quick Capture voice status without starting capture."""
     from backend.quickcapture.voice_input import QuickCaptureVoiceInput

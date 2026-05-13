@@ -60,6 +60,15 @@ jarvis quickcapture review --done <capture-id>
 
 Die Queue bleibt lokal und zeigt ungesichtete Captures in Erfassungsreihenfolge.
 
+Smoke Check:
+
+```powershell
+jarvis quickcapture smoke
+jarvis quickcapture smoke --manual
+```
+
+Der Smoke Check oeffnet kein Popup und startet keinen Listener. `--manual` zeigt die Windows-Schritte fuer den echten Hotkey-Test.
+
 ## Bedienung
 
 ```text
@@ -93,4 +102,4 @@ note
 
 ## Stand
 
-Der Quick-Capture-Block ist grob zu 90% umgesetzt. Offen bleibt vor allem der dokumentierte Windows-Hotkey-Smoke.
+Der Quick-Capture-Block ist grob zu 95% umgesetzt. Offen bleibt vor allem die Ausfuehrung des manuellen Windows-Hotkey-Smoke.

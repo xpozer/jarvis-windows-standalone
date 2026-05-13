@@ -116,6 +116,28 @@ def test_jarvis_quickcapture_review_done_marks_item(tmp_path, monkeypatch) -> No
     assert store.get(saved.id).reviewed_at
 
 
+def test_jarvis_quickcapture_smoke_command_reports_local_checks(tmp_path, monkeypatch) -> None:
+    db_path = tmp_path / "quickcapture.sqlite3"
+    monkeypatch.setenv("JARVIS_QUICKCAPTURE_DB", str(db_path))
+
+    result = runner.invoke(main_app, ["quickcapture", "smoke"])
+
+    assert result.exit_code == 0
+    assert "Quick Capture Smoke" in result.output
+    assert "storage" in result.output.lower()
+    assert "hotkey" in result.output.lower()
+    assert "voice" in result.output.lower()
+
+
+def test_jarvis_quickcapture_smoke_manual_prints_windows_steps() -> None:
+    result = runner.invoke(main_app, ["quickcapture", "smoke", "--manual"])
+
+    assert result.exit_code == 0
+    assert "Windows manual check" in result.output
+    assert "jarvis quickcapture --hotkey" in result.output
+    assert "Ctrl+Shift+Space" in result.output
+
+
 def test_packaging_includes_backend_modules() -> None:
     config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     includes = config["tool"]["setuptools"]["packages"]["find"]["include"]
