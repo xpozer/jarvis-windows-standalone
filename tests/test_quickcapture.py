@@ -80,6 +80,30 @@ def test_quickcapture_store_stats_count_categories_and_latest(tmp_path) -> None:
     assert stats.by_category[CaptureCategory.REMINDER] == 1
 
 
+def test_quickcapture_review_queue_lists_unreviewed_items(tmp_path) -> None:
+    store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
+    classifier = QuickCaptureClassifier()
+    first = store.save(classifier.classify("JARVIS Popup kleiner machen"))
+    second = store.save(classifier.classify("Morgen Angebot pruefen"))
+
+    store.mark_reviewed(first.id)
+    queue = store.review_queue(limit=10)
+
+    assert [record.id for record in queue] == [second.id]
+    assert queue[0].reviewed_at is None
+
+
+def test_quickcapture_mark_reviewed_returns_updated_record(tmp_path) -> None:
+    store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
+    saved = store.save(QuickCaptureClassifier().classify("Morgen Angebot pruefen"))
+
+    reviewed = store.mark_reviewed(saved.id)
+
+    assert reviewed.id == saved.id
+    assert reviewed.reviewed_at
+    assert store.review_queue(limit=10) == []
+
+
 def test_quickcapture_reclassify_keeps_negative_sample(tmp_path) -> None:
     store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
     classified = QuickCaptureClassifier().classify("Später Kabelangebot prüfen")

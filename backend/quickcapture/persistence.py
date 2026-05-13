@@ -24,6 +24,7 @@ class CaptureRecord:
     reason: str
     created_at: str
     corrected_category: CaptureCategory | None = None
+    reviewed_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ class QuickCaptureStore:
         with self._connect() as connection:
             row = connection.execute(
                 """
-                SELECT id, text, category, target, confidence, reason, created_at, corrected_category
+                SELECT id, text, category, target, confidence, reason, created_at, corrected_category, reviewed_at
                 FROM captures
                 WHERE id = ?
                 """,
@@ -107,6 +108,7 @@ class QuickCaptureStore:
             rows = connection.execute(
                 """
                 SELECT id, text, category, target, confidence, reason, created_at, corrected_category
+                , reviewed_at
                 FROM captures
                 ORDER BY created_at DESC
                 LIMIT ?
@@ -114,6 +116,34 @@ class QuickCaptureStore:
                 (safe_limit,),
             ).fetchall()
         return [self._row_to_record(row) for row in rows]
+
+    def review_queue(self, limit: int = 20) -> list[CaptureRecord]:
+        """Liest ungesichtete Captures fuer den lokalen Daily Review."""
+        safe_limit = max(1, min(limit, 200))
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, text, category, target, confidence, reason, created_at, corrected_category, reviewed_at
+                FROM captures
+                WHERE reviewed_at IS NULL
+                ORDER BY created_at ASC
+                LIMIT ?
+                """,
+                (safe_limit,),
+            ).fetchall()
+        return [self._row_to_record(row) for row in rows]
+
+    def mark_reviewed(self, capture_id: str) -> CaptureRecord:
+        """Markiert einen Capture lokal als gesichtet."""
+        reviewed_at = datetime.now(UTC).isoformat()
+        with self._connect() as connection:
+            cursor = connection.execute(
+                "UPDATE captures SET reviewed_at = ? WHERE id = ?",
+                (reviewed_at, capture_id),
+            )
+            if cursor.rowcount == 0:
+                raise KeyError(f"Quick Capture Eintrag nicht gefunden: {capture_id}")
+        return self.get(capture_id)
 
     def stats(self) -> CaptureStats:
         """Liest kompakte lokale Statusdaten fuer UI, CLI oder Tray Feedback."""
@@ -153,15 +183,24 @@ class QuickCaptureStore:
                     confidence REAL NOT NULL,
                     reason TEXT NOT NULL,
                     created_at TEXT NOT NULL,
-                    corrected_category TEXT
+                    corrected_category TEXT,
+                    reviewed_at TEXT
                 )
                 """
             )
+            columns = {
+                str(row[1]) for row in connection.execute("PRAGMA table_info(captures)").fetchall()
+            }
+            if "reviewed_at" not in columns:
+                connection.execute("ALTER TABLE captures ADD COLUMN reviewed_at TEXT")
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_captures_created_at ON captures(created_at)"
             )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS idx_captures_category ON captures(category)"
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS idx_captures_reviewed_at ON captures(reviewed_at)"
             )
 
     def _connect(self) -> sqlite3.Connection:
@@ -177,4 +216,5 @@ class QuickCaptureStore:
             reason=str(row[5]),
             created_at=str(row[6]),
             corrected_category=CaptureCategory(str(row[7])) if row[7] else None,
+            reviewed_at=str(row[8]) if len(row) > 8 and row[8] else None,
         )

@@ -49,6 +49,15 @@ jarvis quickcapture --status
 
 Der Status zeigt Speicherpfad, Capture-Anzahl, Korrektur-Anzahl, letzten Eintrag, Voice-Verfuegbarkeit und Privacy-Hinweis.
 
+Review Queue:
+
+```powershell
+jarvis quickcapture review --limit 20
+jarvis quickcapture review --done <capture-id>
+```
+
+Die Queue bleibt lokal und zeigt ungesichtete Captures in Erfassungsreihenfolge.
+
 ## Bedienung
 
 ```text
@@ -82,4 +91,4 @@ note
 
 ## Stand
 
-Aufgabe 1.1 bis 1.6 sind als lokaler Kernpfad umgesetzt. Sichtbares Mikrofon-Feedback und Daily Review folgen in den naechsten Aufgaben.
+Der Quick-Capture-Block ist grob zu 80% umgesetzt. Offen bleiben vor allem Windows-Hotkey-Smoke und sichtbares Mikrofon-Feedback vor echter Aufnahme.

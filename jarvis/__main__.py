@@ -216,6 +216,33 @@ def quickcapture_reclassify(capture_id: str, category: str) -> None:
     console.print(f"Quick Capture {updated.id} reclassified as [j.cyan]{corrected}[/]")
 
 
+@quickcapture_cli.command("review")
+def quickcapture_review(
+    limit: int = typer.Option(20, "--limit", min=1, max=200, help="Maximum open captures."),
+    done: str | None = typer.Option(None, "--done", help="Mark a capture ID as reviewed."),
+) -> None:
+    """Show or update the local Quick Capture review queue."""
+    store = _quickcapture_store()
+    if done:
+        reviewed = store.mark_reviewed(done)
+        console.print(f"Quick Capture {reviewed.id} reviewed")
+        return
+
+    queue = store.review_queue(limit=limit)
+    table = Table(
+        title="Quick Capture Review Queue",
+        show_header=True,
+        header_style="j.hdr",
+        border_style="j.dim",
+    )
+    table.add_column("ID", style="j.muted")
+    table.add_column("Category", style="j.cyan")
+    table.add_column("Text", style="j.text")
+    for record in queue:
+        table.add_row(record.id, record.category.value, record.text)
+    console.print(table)
+
+
 def quickcapture_module_status() -> str:
     """Return the optional Quick Capture voice status without starting capture."""
     from backend.quickcapture.voice_input import QuickCaptureVoiceInput

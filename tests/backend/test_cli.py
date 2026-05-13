@@ -83,6 +83,39 @@ def test_jarvis_quickcapture_reclassify_command(tmp_path, monkeypatch) -> None:
     assert store.get(saved.id).corrected_category == CaptureCategory.TASK
 
 
+def test_jarvis_quickcapture_review_command_lists_open_items(tmp_path, monkeypatch) -> None:
+    from backend.quickcapture.classifier import QuickCaptureClassifier
+    from backend.quickcapture.persistence import QuickCaptureStore
+
+    db_path = tmp_path / "quickcapture.sqlite3"
+    monkeypatch.setenv("JARVIS_QUICKCAPTURE_DB", str(db_path))
+    store = QuickCaptureStore(db_path)
+    saved = store.save(QuickCaptureClassifier().classify("Morgen Angebot pruefen"))
+
+    result = runner.invoke(main_app, ["quickcapture", "review", "--limit", "5"])
+
+    assert result.exit_code == 0
+    assert "Review Queue" in result.output
+    assert saved.id in result.output
+    assert "Morgen Angebot pruefen" in result.output
+
+
+def test_jarvis_quickcapture_review_done_marks_item(tmp_path, monkeypatch) -> None:
+    from backend.quickcapture.classifier import QuickCaptureClassifier
+    from backend.quickcapture.persistence import QuickCaptureStore
+
+    db_path = tmp_path / "quickcapture.sqlite3"
+    monkeypatch.setenv("JARVIS_QUICKCAPTURE_DB", str(db_path))
+    store = QuickCaptureStore(db_path)
+    saved = store.save(QuickCaptureClassifier().classify("Morgen Angebot pruefen"))
+
+    result = runner.invoke(main_app, ["quickcapture", "review", "--done", saved.id])
+
+    assert result.exit_code == 0
+    assert "reviewed" in result.output.lower()
+    assert store.get(saved.id).reviewed_at
+
+
 def test_packaging_includes_backend_modules() -> None:
     config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     includes = config["tool"]["setuptools"]["packages"]["find"]["include"]
