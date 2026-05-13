@@ -19,9 +19,9 @@
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
   <a href="#demo-flow"><b>Demo Flow</b></a> ·
+  <a href="#roadmap-extension"><b>Roadmap</b></a> ·
   <a href="#sicherheit"><b>Sicherheit</b></a> ·
-  <a href="PROJECT_STATUS.md"><b>Projektstatus</b></a> ·
-  <a href="CHANGELOG.md"><b>Changelog</b></a>
+  <a href="ROADMAP.md"><b>Full Roadmap</b></a>
 </p>
 
 ---
@@ -70,6 +70,63 @@ JARVIS soll daraus einen strukturierten Operator Output erzeugen:
 ```
 
 Dieser Flow ist der wichtigste Produktanker. Neue Features sollen diesen Ablauf stabiler, sicherer oder verstaendlicher machen.
+
+## Roadmap Extension
+
+JARVIS is built on six completed core blocks and now expands into ecosystem compatibility and industrial plugin distribution.
+
+| Block | Status | Capability |
+|---|---:|---|
+| B1 Foundation | Complete | Data model, 14 JSON stores, AuditLog, AgentRegistry |
+| B2 Agent System | Complete | ToolRegistry, RiskLevels, ConfirmationFlow, schema validation, DiagAgent |
+| B3 WorkAgent + Knowledge | Complete | SAP, Mail, LNW, FSM, VDE, DGUV, cost logic, source-based knowledge chunks |
+| B4 DiagCenter 2.0 + Security | Complete | Log analysis, error-to-fix mapping, WindowsAllowlist |
+| B5 Dashboard + UI | Complete | 13 UI pages, GitHub Pages dashboard, voice with mic default off |
+| B6 Installer + QA | Complete | Windows installer, repair flow, QA suite, code-signing-ready release path |
+| B7 SkillCompat | Planned | agentskills.io-compatible skill installation, sandboxing, RiskLevel mapping and AuditLog integration |
+| B8 IndustrialPlugin | Planned | `jarvis-industrial-de` as OpenJarvis-compatible skill pack and JARVIS-native industrial plugin |
+
+### B7 SkillCompat
+
+B7 makes JARVIS compatible with agentskills.io-style skill manifests without copying external code. JARVIS will discover, validate, install, sandbox, execute, audit and revoke compatible skills while preserving AgentRegistry, ToolRegistry, RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
+
+Target users:
+
+- local-first AI users who want community skills without giving up auditability
+- skill authors who want a Windows-native runtime with safety boundaries
+- Hermes Agent and OpenClaw-compatible skill catalog users
+- OpenJarvis ecosystem users who need an industrial Windows operator
+
+### B8 IndustrialPlugin
+
+B8 creates `jarvis-industrial-de`, a separate industrial skill repository distributed as both an OpenJarvis-compatible skill pack and a JARVIS-native plugin. Initial modules: VDE Lookup, SAP Offer Builder, Leistungsnachweis Generator, Cable Calc and IM Quizmaster.
+
+Target users:
+
+- German-speaking electrical planners and maintenance teams
+- industrial service providers
+- OpenJarvis users looking for domain-specific skills
+- Industriemeister learners preparing BwHa, MIKP, ZIB and NTG
+
+### Why JARVIS over alternatives
+
+| Capability | JARVIS | OpenJarvis | isair/jarvis | Microsoft JARVIS |
+|---|---|---|---|---|
+| Primary focus | Windows-native industrial operator | Local-first personal AI framework | Private local voice assistant | Research system connecting LLMs with ML models |
+| Windows standalone | Yes | Partial via WSL2 | Limited / project-dependent | Not Windows-operator focused |
+| Industrial workflows | First-class | Not core focus | Not core focus | Not core focus |
+| German electrical planning focus | First-class | No | No | No |
+| AgentRegistry | Yes | Agent framework primitives | Agent-like assistant | Research orchestration |
+| Tool RiskLevels | Yes | Different model | MCP/tool control, different model | Research tool orchestration |
+| ConfirmationFlow | Yes | Varies by agent | Different UX | Research oriented |
+| AuditLog | First-class | Traces/eval focus | Privacy/redaction focus | Research logs |
+| Self-healing diagnostics | DiagCenter 2.0 | Doctor-style diagnostics | Local assistant diagnostics vary | Not productized for Windows operations |
+| WindowsAllowlist boundary | Yes | No dedicated Windows allowlist model | Not the same model | No |
+| Skill ecosystem bridge | B7 planned | Native skill ecosystem | MCP/tool ecosystem | Not agentskills.io focused |
+| Industrial plugin strategy | B8 planned | Can host compatible skill pack | No industrial distribution focus | No |
+| License | MIT | Apache 2.0 | Project license applies | MIT |
+
+Full roadmap: [`ROADMAP.md`](ROADMAP.md). Architecture docs: [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md) and [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md).
 
 ## Quick Install
 
@@ -165,71 +222,7 @@ Sicherheitsluecken bitte nicht oeffentlich als Issue melden. Details stehen in [
 
 ## Architektur
 
-```mermaid
----
-config:
-  theme: dark
-  themeVariables:
-    primaryColor: "#0a0e14"
-    primaryTextColor: "#e6f1ff"
-    primaryBorderColor: "#00d4ff"
-    lineColor: "#5b6b82"
-    secondaryColor: "#0f141c"
-    tertiaryColor: "#161c27"
----
-flowchart TB
-    User((Operator))
-
-    subgraph Presentation["Presentation Layer"]
-        Dashboard[GitHub Pages HUD]
-        UI[Frontend React TypeScript]
-        CLI[CLI und Diagnose]
-    end
-
-    subgraph Core["Core Runtime FastAPI"]
-        API[REST API :8000]
-        Audit[(AuditLog)]
-        Memory[(SQLite Memory)]
-    end
-
-    subgraph Operator["Operator System"]
-        Tools[Tool Engine RiskLevel]
-        Plans[Multi Step Plans]
-        Runbooks[Runbook Runner]
-        Loops[Open Loop Radar]
-    end
-
-    subgraph Work["Work Modules"]
-        SAP[SAP]
-        FSM[FSM]
-        Mail[Mail]
-        LNW[LNW]
-        VDE[VDE]
-        DGUV[DGUV]
-        Kosten[Kosten]
-    end
-
-    subgraph Platform["Local Platform"]
-        Diag[DiagCenter]
-        Sec[Security Center]
-        Voice[Voice Push to Talk]
-        Know[(Knowledge Index)]
-    end
-
-    Installer[/PowerShell und Batch Installer/]
-
-    User --> Dashboard & UI & CLI
-    Dashboard & UI & CLI --> API
-    API --> Tools & Plans & Runbooks & Loops & Memory
-    Tools -.audit.-> Audit
-    Plans -.audit.-> Audit
-    Runbooks -.audit.-> Audit
-    Loops -.context.-> Memory
-    Tools --> Work
-    Work -.lookup.-> Know
-    API --> Diag & Sec & Voice
-    Installer ==> API & UI
-```
+See [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md), [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md) and [`COMPARISON.md`](COMPARISON.md).
 
 ## Skriptstruktur
 
@@ -257,8 +250,6 @@ scripts/dev/
 scripts/lib/
   Invoke-JarVISCore.ps1
 ```
-
-Die Root Batch Dateien uebergeben den Projekt Root explizit an die PowerShell Wrapper. Dadurch funktionieren die verschobenen Skripte weiterhin aus einem Windows Checkout und aus einer installierten Kopie.
 
 ## Systemanforderungen
 
@@ -293,16 +284,14 @@ npm run build
 
 ## Roadmap und Status
 
-Die detaillierte Roadmap steht nicht mehr im README Einstieg, damit der erste Eindruck klar bleibt.
-
 | Datei | Zweck |
 |---|---|
+| [`ROADMAP.md`](ROADMAP.md) | B1 to B8 roadmap |
 | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | aktueller Projektstand, offene Punkte, Risiken und naechster Schritt |
 | [`CHANGELOG.md`](CHANGELOG.md) | versionierte Aenderungen |
-| [`docs/OPERATOR_ROADMAP.md`](docs/OPERATOR_ROADMAP.md) | Operator Roadmap und Upgrade Linie |
-| [`docs/AI_OPERATOR_BRIEFING.md`](docs/AI_OPERATOR_BRIEFING.md) | Pflicht Briefing fuer Coding KIs |
+| [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan for B7 and B8 |
+| [`COMPARISON.md`](COMPARISON.md) | comparison against OpenJarvis, isair/jarvis and Microsoft JARVIS |
 | [`docs/AI_IMPROVEMENT_PROMPT.md`](docs/AI_IMPROVEMENT_PROMPT.md) | verbindlicher Verbesserungs Prompt fuer KI gestuetzte Arbeit |
-| [`docs/REPO_POLISH_REVIEW.md`](docs/REPO_POLISH_REVIEW.md) | Review der Repo Aussenwirkung und naechste PR Empfehlungen |
 
 ## Mitwirken
 
