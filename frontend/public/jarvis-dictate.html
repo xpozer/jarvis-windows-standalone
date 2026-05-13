@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>JARVIS Dictate Anywhere</title>
   <style>
-    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; }
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; --bad:#ff6b6b; }
     * { box-sizing:border-box; }
     body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 25% 0%,rgba(0,212,255,.18),transparent 34rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
-    main { width:min(1120px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    main { width:min(1160px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
     header { display:grid; gap:12px; margin-bottom:28px; }
     .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
     h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
-    .lead { max-width:760px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .lead { max-width:820px; color:var(--muted); font-size:18px; line-height:1.6; }
     .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:22px; }
     .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
     textarea { width:100%; min-height:180px; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:16px; padding:14px; font-size:16px; line-height:1.5; resize:vertical; outline:none; }
@@ -20,48 +20,60 @@
     label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
     input, select { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
     input[type="file"] { padding:10px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
     .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
     button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
     button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button.warn { border-color:rgba(255,204,102,.42); background:rgba(255,204,102,.12); }
     button:disabled { opacity:.5; cursor:not-allowed; }
     .status, .drafts { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; }
     .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
     .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
-    .ok { color:var(--ok); } .warn { color:var(--warn); }
-    @media (max-width:860px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+    .ok { color:var(--ok); } .warnText { color:var(--warn); } .bad { color:var(--bad); }
+    @media (max-width:860px){ .grid,.row{grid-template-columns:1fr;} main{padding:28px 0;} }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div class="eyebrow">B7 Dictate Anywhere Foundation</div>
-      <h1>Prepare dictated text safely.</h1>
-      <p class="lead">Upload an audio clip for Whisper transcription, review the transcript, then copy or mark it inserted. Global hotkey support comes next.</p>
+      <div class="eyebrow">B7 Dictate Anywhere</div>
+      <h1>Record, transcribe, review, then insert safely.</h1>
+      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft and create an insert plan. Global hotkey registration is saved as a plan, not forced into Windows yet.</p>
     </header>
 
     <section class="grid">
       <div class="card">
-        <label for="audio">Audio file for Whisper STT</label>
-        <input id="audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" />
+        <div class="row">
+          <div>
+            <label for="audio">Audio file for Whisper STT</label>
+            <input id="audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" />
+          </div>
+          <div>
+            <label for="language">Language</label>
+            <select id="language"><option value="de">German</option><option value="en">English</option><option value="">Auto detect</option></select>
+          </div>
+        </div>
 
-        <label for="language">Language</label>
-        <select id="language">
-          <option value="de">German</option>
-          <option value="en">English</option>
-          <option value="">Auto detect</option>
-        </select>
+        <div class="row">
+          <div><label for="hotkey">Planned hotkey</label><input id="hotkey" value="Ctrl+Alt+Space" /></div>
+          <div><label for="targetApp">Target app for insert plan</label><input id="targetApp" value="active_app" /></div>
+        </div>
 
         <label for="transcript">Transcript draft</label>
-        <textarea id="transcript" placeholder="Type, paste or transcribe audio here. The text stays as a draft until you review it."></textarea>
+        <textarea id="transcript" placeholder="Record, upload, type or paste a transcript here. The text stays as a draft until you review it."></textarea>
 
-        <label for="target">Target</label>
+        <label for="target">Draft target</label>
         <input id="target" value="clipboard" />
 
         <div class="actions">
-          <button class="primary" id="transcribe">Transcribe audio</button>
-          <button id="start">Start push-to-talk session</button>
+          <button class="primary" id="recordStart">Start browser recording</button>
+          <button class="warn" id="recordStop" disabled>Stop and transcribe</button>
+          <button id="transcribe">Transcribe uploaded audio</button>
+          <button id="saveHotkey">Save hotkey plan</button>
+          <button id="start">Start session</button>
           <button id="stop">Stop session</button>
           <button id="draft">Create draft</button>
+          <button id="plan">Create insert plan</button>
           <button id="copy">Copy transcript</button>
           <button id="refresh">Refresh</button>
           <button id="clear">Clear drafts</button>
@@ -73,16 +85,17 @@
 
       <aside class="card">
         <h2>Safety model</h2>
-        <p style="color:var(--muted);line-height:1.5">Whisper output is always saved as a draft first. JARVIS does not type into another application directly in this layer.</p>
+        <p style="color:var(--muted);line-height:1.5">This layer records audio only after you press the button. Whisper output is a draft first. Insert plans describe what should happen later, but direct app typing remains disabled here.</p>
         <div class="pill-list">
           <span class="pill ok">Mic default off</span>
-          <span class="pill ok">Push-to-talk</span>
-          <span class="pill ok">Draft before insert</span>
+          <span class="pill ok">Browser recording button</span>
           <span class="pill ok">Whisper draft capture</span>
-          <span class="pill warn">Direct insert disabled</span>
+          <span class="pill ok">Insert plan only</span>
+          <span class="pill warnText">Global hotkey planned</span>
+          <span class="pill warnText">Direct insert disabled</span>
         </div>
-        <h2 style="margin-top:24px">Next steps</h2>
-        <p style="color:var(--muted);line-height:1.5">The next layer can add browser recording, global hotkey registration and controlled Windows insertion using ConfirmationFlow.</p>
+        <h2 style="margin-top:24px">What this unlocks</h2>
+        <p style="color:var(--muted);line-height:1.5">The backend now has enough state to add a native Windows tray hotkey and controlled insertion without changing the review-first contract.</p>
       </aside>
     </section>
   </main>
@@ -92,13 +105,20 @@
     const draftsEl = document.getElementById("drafts");
     const transcriptEl = document.getElementById("transcript");
     const targetEl = document.getElementById("target");
+    const targetAppEl = document.getElementById("targetApp");
     const audioEl = document.getElementById("audio");
     const languageEl = document.getElementById("language");
+    const hotkeyEl = document.getElementById("hotkey");
+    const recordStartEl = document.getElementById("recordStart");
+    const recordStopEl = document.getElementById("recordStop");
     let latestDraftId = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
 
     function renderStatus(data) {
       const state = data.state || {};
       const safety = data.safety || {};
+      const hotkey = state.hotkey || {};
       statusEl.textContent = [
         `Active: ${state.active ? "yes" : "no"}`,
         `Mode: ${state.mode || "push_to_talk"}`,
@@ -106,8 +126,11 @@
         `Mic default off: ${safety.mic_default_off ? "yes" : "yes"}`,
         `Direct insert enabled: ${safety.direct_insert_enabled ? "yes" : "no"}`,
         `Default insert policy: ${safety.default_insert_policy || "clipboard_review"}`,
+        `Hotkey: ${hotkey.combo || "Ctrl+Alt+Space"} | enabled: ${hotkey.enabled ? "yes" : "no"} | registered: ${hotkey.registered ? "yes" : "no"}`,
+        `Insert plans: ${data.insert_plan_count || 0}`,
       ].join("\n");
       if (state.last_transcript && !transcriptEl.value) transcriptEl.value = state.last_transcript;
+      if (hotkey.combo) hotkeyEl.value = hotkey.combo;
     }
 
     function renderDrafts(items) {
@@ -128,60 +151,86 @@
       } catch (err) { statusEl.textContent = `Could not load dictation state: ${err}`; }
     }
 
+    async function submitAudioBlob(blob, filename) {
+      statusEl.textContent = "Transcribing audio with Whisper...";
+      const form = new FormData();
+      form.append("audio", blob, filename);
+      const query = new URLSearchParams({ language: languageEl.value, target: targetEl.value || "clipboard" });
+      const res = await fetch(`/dictation/transcribe?${query.toString()}`, { method:"POST", body: form });
+      const data = await res.json();
+      if (!res.ok) { statusEl.textContent = JSON.stringify(data, null, 2); return; }
+      transcriptEl.value = data.transcript && data.transcript.text ? data.transcript.text : "";
+      if (data.draft) latestDraftId = data.draft.id;
+      await refresh();
+    }
+
     async function transcribeAudio() {
       const file = audioEl.files && audioEl.files[0];
       if (!file) { statusEl.textContent = "Choose an audio file first."; return; }
-      statusEl.textContent = "Transcribing audio with Whisper...";
-      const form = new FormData();
-      form.append("audio", file);
-      const query = new URLSearchParams({ language: languageEl.value, target: targetEl.value || "clipboard" });
-      try {
-        const res = await fetch(`/dictation/transcribe?${query.toString()}`, { method:"POST", body: form });
-        const data = await res.json();
-        if (!res.ok) { statusEl.textContent = JSON.stringify(data, null, 2); return; }
-        transcriptEl.value = data.transcript && data.transcript.text ? data.transcript.text : "";
-        if (data.draft) latestDraftId = data.draft.id;
-        await refresh();
-      } catch (err) { statusEl.textContent = `Could not transcribe audio: ${err}`; }
+      try { await submitAudioBlob(file, file.name || "upload.webm"); }
+      catch (err) { statusEl.textContent = `Could not transcribe audio: ${err}`; }
     }
 
-    async function start() {
-      await fetch("/dictation/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"dictate_page"}) });
+    async function startRecording() {
+      if (!navigator.mediaDevices || !window.MediaRecorder) { statusEl.textContent = "Browser recording is not supported in this browser."; return; }
+      recordedChunks = [];
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = event => { if (event.data && event.data.size > 0) recordedChunks.push(event.data); };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        const blob = new Blob(recordedChunks, { type: "audio/webm" });
+        await submitAudioBlob(blob, "browser-recording.webm");
+      };
+      mediaRecorder.start();
+      recordStartEl.disabled = true;
+      recordStopEl.disabled = false;
+      await fetch("/dictation/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"browser_recording"}) });
+      statusEl.textContent = "Recording. Press stop to transcribe.";
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      recordStartEl.disabled = false;
+      recordStopEl.disabled = true;
+    }
+
+    async function saveHotkey() {
+      await fetch("/dictation/hotkey", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({enabled:true, combo:hotkeyEl.value, scope:"planned_global"}) });
       await refresh();
     }
 
-    async function stop() {
-      await fetch("/dictation/stop", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({transcript: transcriptEl.value}) });
-      await refresh();
-    }
-
+    async function start() { await fetch("/dictation/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"dictate_page"}) }); await refresh(); }
+    async function stop() { await fetch("/dictation/stop", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({transcript: transcriptEl.value}) }); await refresh(); }
     async function draft() {
       const res = await fetch("/dictation/drafts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({text: transcriptEl.value, source:"dictate_page", target: targetEl.value || "clipboard"}) });
       const data = await res.json();
       if (data.draft) latestDraftId = data.draft.id;
       await refresh();
     }
-
+    async function createInsertPlan() {
+      if (!latestDraftId) await draft();
+      if (!latestDraftId) return;
+      await fetch(`/dictation/drafts/${latestDraftId}/insert-plan`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({target_app: targetAppEl.value || "active_app", method:"planned_direct_insert"}) });
+      await refresh();
+    }
     async function copyTranscript() {
       const text = transcriptEl.value || "";
       if (!text) return;
       await navigator.clipboard.writeText(text);
-      if (latestDraftId) {
-        await fetch(`/dictation/drafts/${latestDraftId}/inserted`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({method:"clipboard_review"}) });
-      }
+      if (latestDraftId) await fetch(`/dictation/drafts/${latestDraftId}/inserted`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({method:"clipboard_review"}) });
       await refresh();
     }
+    async function clearDrafts() { await fetch("/dictation/drafts", { method:"DELETE" }); latestDraftId = null; await refresh(); }
 
-    async function clearDrafts() {
-      await fetch("/dictation/drafts", { method:"DELETE" });
-      latestDraftId = null;
-      await refresh();
-    }
-
+    document.getElementById("recordStart").addEventListener("click", startRecording);
+    document.getElementById("recordStop").addEventListener("click", stopRecording);
     document.getElementById("transcribe").addEventListener("click", transcribeAudio);
+    document.getElementById("saveHotkey").addEventListener("click", saveHotkey);
     document.getElementById("start").addEventListener("click", start);
     document.getElementById("stop").addEventListener("click", stop);
     document.getElementById("draft").addEventListener("click", draft);
+    document.getElementById("plan").addEventListener("click", createInsertPlan);
     document.getElementById("copy").addEventListener("click", copyTranscript);
     document.getElementById("refresh").addEventListener("click", refresh);
     document.getElementById("clear").addEventListener("click", clearDrafts);
