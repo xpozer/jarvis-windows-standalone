@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 
 from services import dictation
 
@@ -30,6 +30,58 @@ async def api_dictation_start(req: Request):
 async def api_dictation_stop(req: Request):
     body = await read_body(req)
     return dictation.stop_session(transcript=str(body.get("transcript") or ""))
+
+
+@router.post("/transcribe")
+async def api_dictation_transcribe(
+    audio: UploadFile = File(...),
+    language: str = "de",
+    target: str = "clipboard",
+):
+    from services import whisper_stt
+
+    if not whisper_stt.is_available():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "faster-whisper not installed",
+                "hint": "pip install faster-whisper av",
+                "review_policy": "manual transcript draft is still available through /dictation/drafts",
+            },
+        )
+
+    data = await audio.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="empty audio body")
+
+    try:
+        transcript = whisper_stt.transcribe(data, language=language or None)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "error": "transcription failed",
+                "message": str(exc),
+                "load_error": whisper_stt.get_load_error(),
+            },
+        )
+
+    text = str(transcript.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="transcription returned no text")
+
+    draft_result = dictation.create_draft(text=text, source="whisper", target=target or "clipboard")
+    if not draft_result.get("ok"):
+        raise HTTPException(status_code=500, detail=draft_result.get("error") or "draft creation failed")
+
+    dictation.stop_session(transcript=text)
+    return {
+        "ok": True,
+        "transcript": transcript,
+        "draft": draft_result.get("draft"),
+        "state": draft_result.get("state"),
+        "review_policy": "clipboard_review",
+    }
 
 
 @router.get("/drafts")
