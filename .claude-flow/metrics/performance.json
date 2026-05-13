@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-05-09T18:53:03.810Z",
+  "mode": "headless",
+  "workerType": "optimize",
+  "model": "sonnet",
+  "durationMs": 3,
+  "executionId": "optimize_1778352783807_j1juz5",
+  "success": false,
+  "findings": null,
+  "rawOutputPreview": "",
+  "rawOutputLength": 0
+}

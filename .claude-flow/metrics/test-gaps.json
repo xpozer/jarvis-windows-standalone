@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-05-09T18:37:03.767Z",
+  "mode": "headless",
+  "workerType": "testgaps",
+  "model": "sonnet",
+  "durationMs": 4,
+  "executionId": "testgaps_1778351823763_ix2vgq",
+  "success": false,
+  "findings": null,
+  "rawOutputPreview": "",
+  "rawOutputLength": 0
+}

@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-05-09T18:49:03.733Z",
+  "projectRoot": "C:\\Users\\sdone\\Projects\\jarvis-windows-standalone",
+  "structure": {
+    "hasPackageJson": false,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1778352543733
+}

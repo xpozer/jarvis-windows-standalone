@@ -1,0 +1,48 @@
+schema_version: "1.0"
+name: "vde-lookup"
+version: "1.0.0"
+description: "Read-only VDE and DGUV source-reference lookup for industrial electrical planning without reproducing protected standard text."
+author:
+  name: "JARVIS Industrial Contributors"
+  url: "https://github.com/xpozer/jarvis-windows-standalone"
+license: "MIT"
+risk_level: "low"
+permissions:
+  - name: "read:knowledge"
+    scope: "norm-index"
+    access: "read"
+    required: true
+    reason: "Read local metadata and source references for standards and guidance."
+inputs:
+  - name: "query"
+    type: "string"
+    required: true
+    description: "Question or work context that needs source-linked VDE or DGUV orientation."
+  - name: "language"
+    type: "string"
+    required: false
+    default: "de"
+    enum: ["de", "en"]
+    description: "Output language."
+outputs:
+  - name: "result"
+    type: "markdown"
+    description: "Structured guidance with source references and compliance warning."
+examples:
+  - title: "Socket verification after lab modification"
+    input:
+      query: "Which source references are relevant for socket verification after a lab modification?"
+      language: "en"
+    output:
+      result: "Returns source-linked references and a warning that official standards must be consulted."
+tags:
+  - "industrial"
+  - "electrical"
+  - "vde"
+  - "dguv"
+  - "read-only"
+runtime:
+  type: "python"
+  entrypoint: "handler.py"
+  timeout_seconds: 20
+  network: false

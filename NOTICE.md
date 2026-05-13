@@ -1,6 +1,8 @@
-# Notice
+# NOTICE.md
 
-JARVIS Windows Standalone is released under the MIT License.
+# Notices and Acknowledgments
+
+JARVIS Windows Standalone is distributed under the MIT License unless otherwise stated.
 
 Copyright:
 
@@ -8,25 +10,64 @@ Copyright:
 Copyright (c) 2026 Julien Negro
 ```
 
-## Interface compatibility
+## agentskills.io
 
-JARVIS may implement compatibility layers for public skill interface formats, including agentskills.io style manifests and related skill metadata structures.
+JARVIS B7 SkillCompat is designed for interface compatibility with the agentskills.io open skill standard.
 
-This repository does not claim ownership of the agentskills.io standard. The goal is interoperability through independently implemented interface compatibility.
+No agentskills.io implementation code is included unless explicitly stated in a future file-level notice. Compatibility means that JARVIS can parse, validate and execute compatible manifests through its own runtime, security model and audit system.
 
-## OpenJarvis inspiration
+## OpenJarvis
 
-The planned `jarvis-industrial-de` package is intended to be usable as an OpenJarvis compatible skill pack and as a native JARVIS plugin.
+OpenJarvis is acknowledged as an important ecosystem inspiration for local-first AI agents and community skill distribution.
 
-OpenJarvis is acknowledged as an ecosystem inspiration for plugin distribution and community reach.
+Project: https://github.com/open-jarvis/OpenJarvis
+License: Apache 2.0
 
-No OpenJarvis source code is copied into this repository as part of this compatibility work.
+JARVIS does not copy OpenJarvis source code. B7 and B8 are based on interface compatibility and independent implementation. The goal is ecosystem interoperability, not code reuse.
 
-## External ecosystems
+## Hermes Agent
 
-Future import adapters may support public skill formats inspired by or used in ecosystems such as Hermes Agent and OpenClaw.
+Hermes Agent is referenced as a compatible skill source for agentskills.io-style skill catalogs.
 
-Those adapters are planned as format translators and manifest readers. They must not copy protected third party code.
+No Hermes Agent skill code is included in this repository by default. Users may install compatible external skills only under their respective licenses.
+
+License: follow the license of the specific Hermes Agent repository or skill package used by the user.
+
+## OpenClaw
+
+OpenClaw is referenced as a compatible community skill source.
+
+No OpenClaw skill code is included in this repository by default. Users may install compatible external skills only under their respective licenses.
+
+License: follow the license of the specific OpenClaw repository or skill package used by the user.
+
+## Whisper
+
+Whisper and compatible STT implementations may be used for speech-to-text functionality depending on the installation mode and configured dependencies.
+
+Project: https://github.com/openai/whisper
+License: MIT
+
+## Piper TTS
+
+Piper TTS may be used for local text-to-speech output.
+
+Project: https://github.com/rhasspy/piper
+License: MIT
+
+## FastAPI
+
+JARVIS uses FastAPI for backend APIs.
+
+Project: https://github.com/fastapi/fastapi
+License: MIT
+
+## Pydantic
+
+JARVIS uses Pydantic for data validation and schema modeling.
+
+Project: https://github.com/pydantic/pydantic
+License: MIT
 
 ## Industrial content
 
@@ -38,10 +79,21 @@ Allowed content:
 
 - structural references
 - workflow scaffolding
-- user provided notes
+- user-provided notes
 - public metadata
 - generated explanations that do not reproduce protected norm text
+- source references to official publishers
+
+## No protected standard text
+
+JARVIS and the planned `jarvis-industrial-de` plugin must not include protected VDE, DIN, Beuth or paid standard text in source code, tests, examples or generated fixtures.
+
+Allowed content is limited to metadata, identifiers, source references, user-created summaries and links to official publishers.
 
 ## License review rule
 
-Any future third party code reuse requires explicit license review before inclusion.
+Any future third-party code reuse requires explicit license review before inclusion.
+
+## Trademark and naming note
+
+All third-party project names, product names and organization names remain the property of their respective owners. Mentioning them does not imply endorsement, sponsorship or affiliation.
