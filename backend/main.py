@@ -52,6 +52,7 @@ from routes.proactive import router as proactive_router
 from routes.realtime import router as realtime_router, telemetry_loop
 from routes.remote import router as remote_router
 from routes.research import router as research_router
+from routes.research_capture import router as research_capture_router
 from routes.runbooks import router as runbooks_router
 from routes.skills import router as skills_router
 from routes.system import router as system_router
@@ -164,6 +165,7 @@ app.include_router(chat_router)
 app.include_router(local_chat_router)
 app.include_router(files_router)
 app.include_router(research_router)
+app.include_router(research_capture_router)
 app.include_router(notes_tasks_router)
 app.include_router(work_router)
 app.include_router(windows_router)
@@ -224,6 +226,8 @@ def root():
         "dictate_page": "/dictate.html",
         "document_chat": "/document-chat/status",
         "documents_page": "/documents.html",
+        "research_capture": "/research/status",
+        "research_page": "/research.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -252,6 +256,14 @@ def frontend_documents():
     return {"status": "jarvis-documents.html fehlt"}
 
 
+@app.get("/research.html", include_in_schema=False)
+def frontend_research():
+    candidate = FRONTEND_PUBLIC / "jarvis-research.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-research.html fehlt"}
+
+
 @app.get("/diagnose.html", include_in_schema=False)
 def frontend_diagnose():
     if FRONTEND_DIST.joinpath("diagnose.html").exists():
@@ -276,7 +288,7 @@ def spa_fallback(full_path: str):
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
         "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
-        "document-chat/", "documents.html",
+        "document-chat/", "documents.html", "research/", "research.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
