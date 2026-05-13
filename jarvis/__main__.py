@@ -175,11 +175,15 @@ def quickcapture(
     store = _quickcapture_store()
     if status:
         voice_status = quickcapture_module_status()
+        stats = store.stats()
+        latest = stats.latest.text[:48] if stats.latest else "none"
         console.print(
             Panel.fit(
                 Text.from_markup(
                     "[j.cyan]Quick Capture[/]\n"
                     f"[j.label]storage[/]  [j.text]{store.db_path}[/]\n"
+                    f"[j.label]captures[/] [j.text]{stats.total} total, {stats.corrected} corrected[/]\n"
+                    f"[j.label]latest[/]   [j.text]{latest}[/]\n"
                     f"[j.label]voice[/]    [j.text]{voice_status}[/]\n"
                     "[j.label]privacy[/]  [j.text]local-first, no cloud call by default[/]"
                 ),

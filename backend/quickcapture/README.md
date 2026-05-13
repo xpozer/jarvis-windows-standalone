@@ -41,6 +41,14 @@ jarvis quickcapture reclassify <capture-id> task
 
 Die urspruengliche Kategorie bleibt erhalten; die Korrektur wird lokal als `corrected_category` gespeichert.
 
+Status-Feedback:
+
+```powershell
+jarvis quickcapture --status
+```
+
+Der Status zeigt Speicherpfad, Capture-Anzahl, Korrektur-Anzahl, letzten Eintrag, Voice-Verfuegbarkeit und Privacy-Hinweis.
+
 ## Bedienung
 
 ```text
@@ -74,4 +82,4 @@ note
 
 ## Stand
 
-Aufgabe 1.1 bis 1.5 sind als lokaler Kernpfad umgesetzt. Sichtbares Mikrofon-Feedback, Tray Feedback und Daily Review folgen in den naechsten Aufgaben.
+Aufgabe 1.1 bis 1.6 sind als lokaler Kernpfad umgesetzt. Sichtbares Mikrofon-Feedback und Daily Review folgen in den naechsten Aufgaben.

@@ -15,7 +15,7 @@ Diese Roadmap archiviert die Real Assist Produktlinie im Repository. Sie ersetzt
 
 | Block | Thema | Status | Hinweis |
 |---|---|---|---|
-| 1 | Quick Capture | in Arbeit | Drei Quick-Capture-Schnitte fertig: lokale Erfassung, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription und Reklassifikation sind angebunden |
+| 1 | Quick Capture | in Arbeit | Vier Quick-Capture-Schnitte fertig: lokale Erfassung, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, Reklassifikation und Status-Feedback sind angebunden |
 | 2 | Pre Meeting Briefing und Post Meeting Capture | geplant | Nur lokale Kalender- und Notizquellen verwenden |
 | 3 | Anlagen Akte und Personen Akte | geplant | Strikte Trennung zwischen Arbeitsdaten, privaten Daten und Projektwissen |
 | 4 | Energy Calendar und Cognitive Load Tracking | geplant | Planungshilfe, keine medizinische Bewertung |
@@ -52,7 +52,8 @@ Testplan:
 [x] Klassifikation kann ohne Cloud Provider laufen
 [x] Voice Capture ist opt-in und nutzt nur den lokalen Whisper Pfad
 [x] Reklassifikation speichert Korrekturen lokal als Negative Sample Basis
-[x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation und Voice Opt-in ab
+[x] Status-Feedback zeigt lokale Capture-Zahlen, Korrekturen und letzten Eintrag
+[x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation, Status-Feedback und Voice Opt-in ab
 [ ] Windows Smoke Test fuer globalen Hotkey ist dokumentiert und ausgefuehrt
 [ ] Sichtbares Mikrofon-UI-Feedback ist vor echter Mikrofonaufnahme vorhanden
 ```

@@ -26,6 +26,16 @@ class CaptureRecord:
     corrected_category: CaptureCategory | None = None
 
 
+@dataclass(frozen=True)
+class CaptureStats:
+    """Kompakte lokale Quick Capture Statusdaten."""
+
+    total: int
+    corrected: int
+    by_category: dict[CaptureCategory, int]
+    latest: CaptureRecord | None
+
+
 class QuickCaptureStore:
     """Speichert Quick Capture Eintraege lokal in SQLite."""
 
@@ -104,6 +114,32 @@ class QuickCaptureStore:
                 (safe_limit,),
             ).fetchall()
         return [self._row_to_record(row) for row in rows]
+
+    def stats(self) -> CaptureStats:
+        """Liest kompakte lokale Statusdaten fuer UI, CLI oder Tray Feedback."""
+        with self._connect() as connection:
+            total = int(connection.execute("SELECT COUNT(*) FROM captures").fetchone()[0])
+            corrected = int(
+                connection.execute(
+                    "SELECT COUNT(*) FROM captures WHERE corrected_category IS NOT NULL"
+                ).fetchone()[0]
+            )
+            category_rows = connection.execute(
+                """
+                SELECT category, COUNT(*)
+                FROM captures
+                GROUP BY category
+                """
+            ).fetchall()
+        recent = self.list_recent(limit=1)
+        return CaptureStats(
+            total=total,
+            corrected=corrected,
+            by_category={
+                CaptureCategory(str(category)): int(count) for category, count in category_rows
+            },
+            latest=recent[0] if recent else None,
+        )
 
     def _init_db(self) -> None:
         with self._connect() as connection:

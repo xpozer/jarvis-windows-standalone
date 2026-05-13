@@ -50,6 +50,23 @@ def test_jarvis_quickcapture_status_command() -> None:
     assert "voice" in result.output.lower()
 
 
+def test_jarvis_quickcapture_status_shows_local_capture_stats(tmp_path, monkeypatch) -> None:
+    from backend.quickcapture.classifier import QuickCaptureClassifier
+    from backend.quickcapture.persistence import QuickCaptureStore
+
+    db_path = tmp_path / "quickcapture.sqlite3"
+    monkeypatch.setenv("JARVIS_QUICKCAPTURE_DB", str(db_path))
+    store = QuickCaptureStore(db_path)
+    store.save(QuickCaptureClassifier().classify("Morgen Angebot pruefen"))
+
+    result = runner.invoke(main_app, ["quickcapture", "--status"])
+
+    assert result.exit_code == 0
+    assert "captures" in result.output.lower()
+    assert "1" in result.output
+    assert "latest" in result.output.lower()
+
+
 def test_jarvis_quickcapture_reclassify_command(tmp_path, monkeypatch) -> None:
     from backend.quickcapture.classifier import CaptureCategory, QuickCaptureClassifier
     from backend.quickcapture.persistence import QuickCaptureStore

@@ -12,7 +12,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `jarvis quickcapture --status` und optionaler `jarvis quickcapture --hotkey` Startpfad ergaenzt; `backend*` wird mit paketiert.
 - Quick Capture Voice Input als opt-in lokaler Audio-Transkriptionspfad ueber den bestehenden Whisper Wrapper vorbereitet.
 - Quick Capture Reklassifikation inklusive `jarvis quickcapture reclassify <id> <category>` ergaenzt.
-- Fokussierte Quick Capture Tests fuer Klassifikation, Speicherung, Reklassifikation, App Workflow, Hotkey Startpfad, CLI Status, CLI Reklassifikation und Voice Opt-in ergaenzt.
+- Quick Capture Status-Feedback mit lokalen Capture-Zahlen, Korrekturzaehler und letztem Eintrag ergaenzt.
+- Fokussierte Quick Capture Tests fuer Klassifikation, Speicherung, Reklassifikation, App Workflow, Hotkey Startpfad, CLI Status, CLI Reklassifikation, Status-Feedback und Voice Opt-in ergaenzt.
 
 ## [B6.8.11] - 2026-05-10
 

@@ -2,7 +2,7 @@
 
 from .app import QuickCaptureApp
 from .classifier import CaptureCategory, ClassifiedCapture, QuickCaptureClassifier
-from .persistence import CaptureRecord, QuickCaptureStore
+from .persistence import CaptureRecord, CaptureStats, QuickCaptureStore
 
 __all__ = [
     "QuickCaptureApp",
@@ -10,5 +10,6 @@ __all__ = [
     "ClassifiedCapture",
     "QuickCaptureClassifier",
     "CaptureRecord",
+    "CaptureStats",
     "QuickCaptureStore",
 ]

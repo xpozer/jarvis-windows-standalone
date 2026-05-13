@@ -52,6 +52,34 @@ def test_quickcapture_store_roundtrip(tmp_path) -> None:
     assert records[0].target == "idea-journal"
 
 
+def test_quickcapture_store_stats_empty(tmp_path) -> None:
+    store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
+
+    stats = store.stats()
+
+    assert stats.total == 0
+    assert stats.corrected == 0
+    assert stats.latest is None
+    assert stats.by_category == {}
+
+
+def test_quickcapture_store_stats_count_categories_and_latest(tmp_path) -> None:
+    store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
+    classifier = QuickCaptureClassifier()
+    first = store.save(classifier.classify("JARVIS Popup kleiner machen"))
+    second = store.save(classifier.classify("Morgen Angebot pruefen"))
+
+    store.reclassify(first.id, CaptureCategory.TASK)
+    stats = store.stats()
+
+    assert stats.total == 2
+    assert stats.corrected == 1
+    assert stats.latest is not None
+    assert stats.latest.id == second.id
+    assert stats.by_category[CaptureCategory.IDEA] == 1
+    assert stats.by_category[CaptureCategory.REMINDER] == 1
+
+
 def test_quickcapture_reclassify_keeps_negative_sample(tmp_path) -> None:
     store = QuickCaptureStore(tmp_path / "quickcapture.sqlite3")
     classified = QuickCaptureClassifier().classify("Später Kabelangebot prüfen")
