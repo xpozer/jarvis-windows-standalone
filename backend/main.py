@@ -36,6 +36,7 @@ from routes.email import router as email_router
 from routes.entities import router as entities_router
 from routes.export import router as export_router
 from routes.files import router as files_router
+from routes.first_run import router as first_run_router
 from routes.knowledge import router as knowledge_router
 from routes.lifeos import router as lifeos_router
 from routes.local_chat import router as local_chat_router
@@ -186,6 +187,7 @@ app.include_router(entities_router)
 app.include_router(operator_router)
 app.include_router(app_control_router)
 app.include_router(spotify_router)
+app.include_router(first_run_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -201,6 +203,7 @@ def root():
         "workflows": "/api/runtime/workflows",
         "sidecars": "/api/runtime/sidecars",
         "credential_vault": "/credential-vault/status",
+        "first_run": "/first-run/status",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -228,7 +231,7 @@ def spa_fallback(full_path: str):
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
-        "credential-vault/",
+        "credential-vault/", "first-run/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
