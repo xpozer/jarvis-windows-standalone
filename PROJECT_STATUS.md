@@ -89,6 +89,8 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | W2 Runbook Runner | erledigt | Runbooks speichern, laden, ausführen, retry/skip/abort, Report-Export |
 | W3 Desktop Observe | erledigt | Fensterliste, aktives Fenster, Bildschirmmetadaten; read-only, kein Click/Type |
 | W4 Skill Manager | erledigt | Skills aktivieren/deaktivieren, Risk-Level, Trigger-Test, Reload-UI |
+| W5 Memory Explainability | erledigt | explain_query, forget_preview, forget_confirm, workspace_summary; Audit fuer delete_session/delete_message |
+| W8a App & Media Control | erledigt | Windows Media Keys via ctypes, now_playing aus Spotify-Fenstertitel, app.focus/start/stop, Spotify Web API optional per PKCE OAuth |
 | Backend Struktur | in Arbeit | Erster Monolith-Schnitt erledigt: Backup, Restore und Diagnose-Paket liegen in `backend/services/runtime_packages.py` |
 | Tests und CI | erledigt | CI nutzt Node.js 24, Frontend Lockfile ist versioniert, Ruff/Black/Pytest sind gruen |
 

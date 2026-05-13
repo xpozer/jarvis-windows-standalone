@@ -588,6 +588,8 @@ Erledigter Stand:
 - W9 Open-Loop Radar: erledigt
 - W10 Credential & Permission Vault: erledigt
 - W11 Context Assembly Engine: erledigt (PR #87)
+- W5 Memory Explainability: erledigt (PR #91)
+- W8a App & Media Control: erledigt (PR #92)
 - W12 Entity Graph & Tags: erledigt
 - W13 Operator-Action Feedback: erledigt
 - W14 Agent Run Timeline: erledigt
