@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Query, Request
 
 from services.runtime import conversations
+from services import memory_explainability as explainer
 
 router = APIRouter(prefix="/memory", tags=["memory"])
 
@@ -96,3 +97,44 @@ def memory_message_delete(message_id: str) -> dict:
 def memory_workspaces() -> dict:
     """List all workspaces (default seed + future custom ones)."""
     return {"ok": True, "workspaces": conversations.list_workspaces()}
+
+
+@router.get("/explain")
+def memory_explain(
+    q: str = Query(..., description="Was will ich erklaert haben?"),
+    workspace_id: str = Query(""),
+) -> dict:
+    query = q.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Suchbegriff fehlt")
+    ws = workspace_id.strip() or None
+    return {"ok": True, **explainer.explain_query(query, workspace_id=ws)}
+
+
+@router.get("/forget-preview")
+def memory_forget_preview(
+    topic: str = Query(...),
+    workspace_id: str = Query(""),
+) -> dict:
+    t = topic.strip()
+    if not t:
+        raise HTTPException(status_code=400, detail="Thema fehlt")
+    ws = workspace_id.strip() or None
+    return {"ok": True, **explainer.forget_preview(t, workspace_id=ws)}
+
+
+@router.post("/forget")
+async def memory_forget_confirm(req: Request) -> dict:
+    body = await read_json(req)
+    fact_ids = [str(f) for f in (body.get("fact_ids") or [])]
+    session_ids = [str(s) for s in (body.get("session_ids") or [])]
+    if not fact_ids and not session_ids:
+        raise HTTPException(status_code=400, detail="Keine IDs zum Loeschen")
+    return explainer.forget_confirm(fact_ids, session_ids)
+
+
+@router.get("/workspace-summary")
+def memory_workspace_summary(workspace_id: str = Query("")) -> dict:
+    ws = workspace_id.strip() or None
+    result = explainer.workspace_summary(ws)
+    return {"ok": True, **result}

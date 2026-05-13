@@ -116,6 +116,10 @@ def init_runtime() -> None:
         if "result_json" not in existing_cols:
             db.execute("ALTER TABLE action_requests ADD COLUMN result_json TEXT NOT NULL DEFAULT '{}'")
 
+        fact_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_facts)").fetchall()}
+        if "workspace_id" not in fact_cols:
+            db.execute("ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
     out = dict(row)

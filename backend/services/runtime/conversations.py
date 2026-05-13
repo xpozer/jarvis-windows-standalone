@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from config import DATA_DIR
+from services.runtime.audit import audit as _audit
 
 DB_PATH = DATA_DIR / "jarvis_runtime.db"
 
@@ -347,7 +348,8 @@ def search_messages(query: str, limit: int = 6, workspace_id: str | None = None)
                        s.title,
                        s.agent,
                        s.model,
-                       s.provider
+                       s.provider,
+                       s.workspace_id
                 FROM chat_messages m
                 JOIN chat_sessions s ON s.id = m.session_id
                 WHERE s.workspace_id = ?
@@ -367,7 +369,8 @@ def search_messages(query: str, limit: int = 6, workspace_id: str | None = None)
                        s.title,
                        s.agent,
                        s.model,
-                       s.provider
+                       s.provider,
+                       s.workspace_id
                 FROM chat_messages m
                 JOIN chat_sessions s ON s.id = m.session_id
                 ORDER BY m.created_at DESC
@@ -395,6 +398,7 @@ def search_messages(query: str, limit: int = 6, workspace_id: str | None = None)
                 "agent": row["agent"],
                 "model": row["model"],
                 "provider": row["provider"],
+                "workspace_id": row["workspace_id"] or "default",
             }
         )
     scored.sort(key=lambda item: (item["score"], item["time"]), reverse=True)
@@ -426,15 +430,20 @@ def delete_session(session_id: str) -> bool:
     init_conversations()
     with connect() as db:
         result = db.execute("DELETE FROM chat_sessions WHERE id = ?", (session_id,))
-        return result.rowcount > 0
+        deleted = result.rowcount > 0
+    if deleted:
+        try:
+            _audit("conversation", "memory.session.deleted", session_id, "medium", {"session_id": session_id})
+        except Exception:
+            pass
+    return deleted
 
 
 def delete_message(message_id: str) -> dict[str, str] | None:
     init_conversations()
+    session_id = None
     with connect() as db:
-        row = db.execute(
-            "SELECT session_id FROM chat_messages WHERE id = ?", (message_id,)
-        ).fetchone()
+        row = db.execute("SELECT session_id FROM chat_messages WHERE id = ?", (message_id,)).fetchone()
         if not row:
             return None
         session_id = str(row["session_id"])
@@ -442,4 +451,8 @@ def delete_message(message_id: str) -> dict[str, str] | None:
         if result.rowcount <= 0:
             return None
         db.execute("UPDATE chat_sessions SET updated_at = ? WHERE id = ?", (now_iso(), session_id))
+    try:
+        _audit("conversation", "memory.message.deleted", message_id, "low", {"message_id": message_id, "session_id": session_id})
+    except Exception:
+        pass
     return {"message_id": message_id, "session_id": session_id}
