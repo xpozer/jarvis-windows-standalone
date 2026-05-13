@@ -19,8 +19,8 @@
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
   <a href="#b7-everyday-operator"><b>Everyday Operator</b></a> ·
+  <a href="#ecosystem-inspired-not-code-copied"><b>Ecosystem</b></a> ·
   <a href="#roadmap-priority"><b>Roadmap</b></a> ·
-  <a href="#security-model"><b>Security</b></a> ·
   <a href="ROADMAP.md"><b>Full Roadmap</b></a>
 </p>
 
@@ -92,6 +92,21 @@ B7 focuses on:
 - friendly diagnostics and repair
 
 Architecture: [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md)
+
+## Ecosystem inspired, not code copied
+
+JARVIS intentionally learns from strong local AI and agent projects. The default strategy is clean-room implementation: study the public product pattern, rebuild it inside the JARVIS architecture and preserve license boundaries.
+
+| Project | Link | What JARVIS should learn |
+|---|---|---|
+| OpenJarvis | https://github.com/open-jarvis/OpenJarvis | local-first personal AI framing, ecosystem thinking, simple onboarding, evaluation mindset |
+| isair/jarvis | https://github.com/isair/jarvis | private voice assistant positioning, offline dictation, memory privacy, MCP/tool thinking |
+| Open Interpreter | https://github.com/openinterpreter/open-interpreter | natural-language computer control, explicit approval before execution, local model flexibility |
+| AnythingLLM | https://github.com/Mintplex-Labs/anything-llm | document chat, workspaces, desktop UX, local-by-default value proposition |
+
+Code reuse is allowed only after license review, attribution and NOTICE updates. Apache 2.0 code can be reused only with proper license compliance. Projects with unclear, personal or commercial restrictions must be treated as inspiration only.
+
+Reference document: [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.md)
 
 ## Roadmap Priority
 
@@ -241,6 +256,7 @@ npm run build
 | [`CHANGELOG.md`](CHANGELOG.md) | versioned changes |
 | [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan |
 | [`COMPARISON.md`](COMPARISON.md) | comparison against alternatives |
+| [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.md) | inspiration sources and clean-room adoption rules |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | contribution guide |
 | [`NOTICE.md`](NOTICE.md) | acknowledgments and compatibility notes |
 
