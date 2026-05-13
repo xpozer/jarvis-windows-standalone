@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Local Document Chat</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; --bad:#ff6b6b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 20% 0%,rgba(0,212,255,.18),transparent 34rem),radial-gradient(circle at 90% 20%,rgba(0,255,136,.10),transparent 28rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1180px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:860px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    input, textarea { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    textarea { min-height:110px; resize:vertical; line-height:1.5; }
+    input[type="file"] { padding:10px; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button.warn { border-color:rgba(255,204,102,.42); background:rgba(255,204,102,.12); }
+    .box { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; line-height:1.5; }
+    .answer { color:var(--text); }
+    .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
+    .ok { color:var(--ok); } .warnText { color:var(--warn); }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Local Document Chat</div>
+      <h1>Ask your local documents.</h1>
+      <p class="lead">Upload a document, let JARVIS build local text chunks, ask a question and get an answer with source references. Files stay local in the JARVIS data folder.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Upload and index</h2>
+        <label for="documentFile">Document</label>
+        <input id="documentFile" type="file" accept=".txt,.md,.log,.csv,.json,.py,.ps1,.bat,.ts,.tsx,.js,.css,.html,.docx,.pdf,text/*,application/pdf" />
+        <div class="actions">
+          <button class="primary" id="upload">Upload and index</button>
+          <button id="refresh">Refresh documents</button>
+          <button class="warn" id="reset">Reset index</button>
+        </div>
+        <div class="box" id="status">Loading document chat status...</div>
+        <div class="box" id="documents">No documents loaded yet.</div>
+      </div>
+
+      <div class="card">
+        <h2>Ask</h2>
+        <label for="question">Question</label>
+        <textarea id="question" placeholder="Ask something about your uploaded documents."></textarea>
+        <div class="actions">
+          <button class="primary" id="ask">Ask documents</button>
+        </div>
+        <div class="box answer" id="answer">Answer will appear here.</div>
+        <div class="box" id="sources">Sources will appear here.</div>
+        <div class="pill-list">
+          <span class="pill ok">Local index</span>
+          <span class="pill ok">Source references</span>
+          <span class="pill ok">No cloud upload by this page</span>
+          <span class="pill warnText">LLM provider must be reachable for generated answers</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const docsEl = document.getElementById("documents");
+    const answerEl = document.getElementById("answer");
+    const sourcesEl = document.getElementById("sources");
+    const fileEl = document.getElementById("documentFile");
+    const questionEl = document.getElementById("question");
+
+    function renderDocuments(data) {
+      const docs = data.documents || [];
+      statusEl.textContent = `Documents: ${docs.length}\nChunks: ${data.chunk_count || 0}`;
+      if (!docs.length) { docsEl.textContent = "No documents indexed yet."; return; }
+      docsEl.textContent = docs.slice(0, 12).map((doc, index) => `${index + 1}. ${doc.filename}\n   chunks: ${doc.chunk_count} | chars: ${doc.extracted_chars} | id: ${doc.id}`).join("\n\n");
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/document-chat/documents", { cache:"no-store" });
+        renderDocuments(await res.json());
+      } catch (err) { statusEl.textContent = `Could not load documents: ${err}`; }
+    }
+
+    async function upload() {
+      const file = fileEl.files && fileEl.files[0];
+      if (!file) { statusEl.textContent = "Choose a document first."; return; }
+      statusEl.textContent = "Uploading and indexing...";
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const res = await fetch("/document-chat/documents", { method:"POST", body: form });
+        const data = await res.json();
+        if (!res.ok) { statusEl.textContent = JSON.stringify(data, null, 2); return; }
+        statusEl.textContent = `Indexed ${data.document.filename}\nChunks created: ${data.chunks_created}`;
+        await refresh();
+      } catch (err) { statusEl.textContent = `Upload failed: ${err}`; }
+    }
+
+    function renderSources(items) {
+      if (!items || !items.length) { sourcesEl.textContent = "No sources returned."; return; }
+      sourcesEl.textContent = items.map(src => `${src.source_id} | ${src.filename} | chunk ${src.chunk_index} | score ${src.score}\n${src.preview}`).join("\n\n");
+    }
+
+    async function ask() {
+      const question = questionEl.value.trim();
+      if (!question) { answerEl.textContent = "Type a question first."; return; }
+      answerEl.textContent = "Thinking with local document context...";
+      sourcesEl.textContent = "Searching chunks...";
+      try {
+        const res = await fetch("/document-chat/ask", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({question, limit:8}) });
+        const data = await res.json();
+        if (!res.ok) { answerEl.textContent = JSON.stringify(data, null, 2); return; }
+        answerEl.textContent = data.answer || "No answer.";
+        renderSources(data.sources || []);
+      } catch (err) { answerEl.textContent = `Ask failed: ${err}`; }
+    }
+
+    async function resetIndex() {
+      await fetch("/document-chat/index", { method:"DELETE" });
+      answerEl.textContent = "Answer will appear here.";
+      sourcesEl.textContent = "Sources will appear here.";
+      await refresh();
+    }
+
+    document.getElementById("upload").addEventListener("click", upload);
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("ask").addEventListener("click", ask);
+    document.getElementById("reset").addEventListener("click", resetIndex);
+    refresh();
+  </script>
+</body>
+</html>
