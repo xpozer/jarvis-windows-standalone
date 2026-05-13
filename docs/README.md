@@ -24,6 +24,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
 | [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
 | [`b7-local-document-chat-foundation.md`](b7-local-document-chat-foundation.md) | B7 local document upload, chunking and source-linked Q&A foundation |
+| [`b7-browser-research-source-capture.md`](b7-browser-research-source-capture.md) | B7 browser research with captured sources and local history |
 | [`architecture/B7_SKILLCOMPAT.md`](architecture/B7_SKILLCOMPAT.md) | agentskills.io-compatible skill runtime architecture, now strategically B8 |
 | [`architecture/B8_INDUSTRIAL_PLUGIN.md`](architecture/B8_INDUSTRIAL_PLUGIN.md) | industrial plugin architecture, now strategically B9 |
 
