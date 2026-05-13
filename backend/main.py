@@ -32,6 +32,7 @@ from routes.credential_vault import router as credential_vault_router
 from routes.day_start import router as day_start_router
 from routes.desktop import router as desktop_router
 from routes.diagnostic import router as diagnostic_router
+from routes.dictation import router as dictation_router
 from routes.email import router as email_router
 from routes.entities import router as entities_router
 from routes.export import router as export_router
@@ -166,6 +167,7 @@ app.include_router(notes_tasks_router)
 app.include_router(work_router)
 app.include_router(windows_router)
 app.include_router(voice_router)
+app.include_router(dictation_router)
 app.include_router(backup_router)
 app.include_router(knowledge_router)
 app.include_router(agents_router)
@@ -216,6 +218,8 @@ def root():
         "credential_vault": "/credential-vault/status",
         "first_run": "/first-run/status",
         "first_run_wizard": "/first-run.html",
+        "dictation": "/dictation/status",
+        "dictate_page": "/dictate.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -226,6 +230,14 @@ def frontend_first_run():
     if candidate.exists():
         return FileResponse(candidate)
     return {"status": "jarvis-first-run.html fehlt"}
+
+
+@app.get("/dictate.html", include_in_schema=False)
+def frontend_dictate():
+    candidate = FRONTEND_PUBLIC / "jarvis-dictate.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-dictate.html fehlt"}
 
 
 @app.get("/diagnose.html", include_in_schema=False)
@@ -251,7 +263,7 @@ def spa_fallback(full_path: str):
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
-        "credential-vault/", "first-run/", "first-run.html",
+        "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path

@@ -22,6 +22,7 @@ The root `README.md` explains the product direction. This index helps contributo
 |---|---|
 | [`architecture/B7_EVERYDAY_OPERATOR.md`](architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture for everyday Windows users |
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
+| [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
 | [`architecture/B7_SKILLCOMPAT.md`](architecture/B7_SKILLCOMPAT.md) | agentskills.io-compatible skill runtime architecture, now strategically B8 |
 | [`architecture/B8_INDUSTRIAL_PLUGIN.md`](architecture/B8_INDUSTRIAL_PLUGIN.md) | industrial plugin architecture, now strategically B9 |
 
