@@ -98,7 +98,7 @@ Core workstreams:
 | Source-linked document chat | high | implemented foundation |
 | Browser research with citations | high | implemented foundation |
 | Research history | medium | implemented foundation |
-| Approval Center | high | planned |
+| Approval Center | high | implemented foundation |
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | planned |
 | Friendly DiagCenter messages | high | planned |
@@ -113,6 +113,7 @@ Main documents:
 | `docs/b7-dictate-anywhere-foundation.md` | B7 dictation, Whisper capture and insert plan foundation |
 | `docs/b7-local-document-chat-foundation.md` | B7 local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | B7 browser research source capture foundation |
+| `docs/b7-approval-center-foundation.md` | B7 approval center foundation |
 | `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | prioritized B7 implementation backlog |
 | `LAUNCH.md` | 90-day launch plan |
 
@@ -183,6 +184,7 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 | `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
 | `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
+| `docs/b7-approval-center-foundation.md` | approval center foundation |
 | `docs/architecture/B7_SKILLCOMPAT.md` | SkillCompat architecture |
 | `docs/architecture/B8_INDUSTRIAL_PLUGIN.md` | IndustrialPlugin architecture |
 | `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | B7 implementation backlog |
@@ -198,17 +200,18 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 | PR #106 Whisper Capture | merged into `main` |
 | PR #107 Browser Recording, Hotkey Plan and Insert Plans | merged into `main` |
 | PR #108 Local Document Chat Foundation | merged into `main` |
-| Browser Research Source Capture | in progress in bundled B7 PR |
+| PR #109 Browser Research Source Capture | merged into `main` |
+| Approval Center Foundation | in progress in bundled B7 PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | medium | First-run, dictation, document chat and research pages now provide user-facing flows |
+| Product still feels too technical | medium | First-run, dictation, document chat, research and approvals pages now provide user-facing flows |
 | Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
-| User trust in automation | high | Direct insertion remains disabled; Insert Plans require confirmation later |
+| User trust in automation | medium | Approval Center foundation now exists; execution integration still pending |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
 | Documentation drift | medium | Keep README, ROADMAP, PROJECT_STATUS and docs index synchronized |
@@ -217,24 +220,25 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 
 ## Next Best Step
 
-After Browser Research foundation is merged, the next implementation step should be:
+After Approval Center foundation is merged, the next implementation step should be:
 
 ```text
-feat: add Approval Center foundation
+feat: add Memory Control Center foundation
 ```
 
 Expected scope:
 
-- pending action model
-- approval / deny endpoints
-- RiskLevel display
-- standalone `/approvals.html` page
-- AuditLog events `ApprovalRequested`, `ApprovalAccepted`, `ApprovalDenied`
+- memory overview endpoint
+- local memory items model
+- enable / disable / delete controls
+- export endpoint
+- standalone `/memory.html` page
+- AuditLog events for memory changes
 
 After that:
 
 ```text
-feat: add Memory Control Center foundation
+feat: add Friendly DiagCenter messages
 ```
 
 ## Quality Gate for Future Work
