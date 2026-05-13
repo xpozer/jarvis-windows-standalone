@@ -23,6 +23,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`architecture/B7_EVERYDAY_OPERATOR.md`](architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture for everyday Windows users |
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
 | [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
+| [`b7-local-document-chat-foundation.md`](b7-local-document-chat-foundation.md) | B7 local document upload, chunking and source-linked Q&A foundation |
 | [`architecture/B7_SKILLCOMPAT.md`](architecture/B7_SKILLCOMPAT.md) | agentskills.io-compatible skill runtime architecture, now strategically B8 |
 | [`architecture/B8_INDUSTRIAL_PLUGIN.md`](architecture/B8_INDUSTRIAL_PLUGIN.md) | industrial plugin architecture, now strategically B9 |
 
@@ -31,7 +32,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | Document | Purpose |
 |---|---|
 | [`ECOSYSTEM_REFERENCES.md`](ECOSYSTEM_REFERENCES.md) | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM references with clean-room adoption rules |
-| [`B7_EVERYDAY_OPERATOR_BACKLOG.md`](B7_EVERYDAY_OPERATOR_BACKLOG.md) | prioritized B7 backlog for implementation |
+| [`B7_EVERYDAY_OPERATOR_BACKLOG.md`](B7_EVERYDAY_OPERATOR_BACKLOG.md) | prioritized B7 implementation backlog |
 | [`AI_IMPROVEMENT_PROMPT.md`](AI_IMPROVEMENT_PROMPT.md) | working prompt for AI-assisted project improvements |
 | [`REPO_POLISH_REVIEW.md`](REPO_POLISH_REVIEW.md) | repository polish and first-impression review |
 

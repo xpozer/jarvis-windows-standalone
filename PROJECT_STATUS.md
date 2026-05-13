@@ -36,7 +36,7 @@ B8 SkillCompat
 B9 IndustrialPlugin
 ```
 
-The next major product goal is B7:
+The active product goal is B7:
 
 > Make JARVIS useful for a normal Windows user within the first 10 minutes.
 
@@ -49,7 +49,7 @@ The public-facing product promise is now:
 | Area | Status | Notes |
 |---|---:|---|
 | Default branch | clean | `main` is the active strategic branch |
-| Open pull requests | clean | Open PR count is currently 0 |
+| Open pull requests | clean | Open PR count should stay low; large related B7 steps are bundled |
 | Old stacked PRs | closed | Old W3/W4, v18 frontend and release-hygiene PRs were closed as superseded or already present |
 | README | current | Repositioned around Everyday Operator and mass-user value |
 | ROADMAP | current | B7/B8/B9 priority model is documented |
@@ -73,7 +73,7 @@ The public-facing product promise is now:
 
 ### B7 Everyday Operator
 
-Status: planned, top priority
+Status: active implementation
 
 Goal:
 
@@ -85,14 +85,20 @@ Core workstreams:
 
 | Workstream | Priority | Status |
 |---|---:|---:|
-| First-run wizard | high | planned |
-| Global push-to-talk dictation | high | planned |
-| Text insertion into active app | high | planned |
-| Local document ingestion | high | planned |
-| Source-linked document chat | high | planned |
+| First-run wizard | high | implemented foundation |
+| Provider readiness | high | implemented foundation |
+| Mic safety readiness | high | implemented foundation |
+| Workspace readiness | high | implemented foundation |
+| Dictate Anywhere state | high | implemented foundation |
+| Whisper dictation capture | high | implemented foundation |
+| Browser microphone recording | high | implemented foundation |
+| Hotkey plan | high | implemented as planned state, no native registration yet |
+| Insert plan | high | implemented as plan, direct insertion disabled |
+| Local document ingestion | high | implemented foundation |
+| Source-linked document chat | high | implemented foundation |
 | Browser research with citations | high | planned |
 | Approval Center | high | planned |
-| Read / Draft / Execute UX language | high | planned |
+| Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | planned |
 | Friendly DiagCenter messages | high | planned |
 
@@ -102,6 +108,9 @@ Main documents:
 |---|---|
 | `ROADMAP.md` | B1 to B9 roadmap |
 | `docs/architecture/B7_EVERYDAY_OPERATOR.md` | B7 architecture and API plan |
+| `docs/b7-first-run-foundation.md` | B7 first-run setup foundation |
+| `docs/b7-dictate-anywhere-foundation.md` | B7 dictation, Whisper capture and insert plan foundation |
+| `docs/b7-local-document-chat-foundation.md` | B7 local document chat foundation |
 | `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | prioritized B7 implementation backlog |
 | `LAUNCH.md` | 90-day launch plan |
 
@@ -168,58 +177,60 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 | `docs/README.md` | documentation index |
 | `docs/ECOSYSTEM_REFERENCES.md` | external project inspiration and clean-room adoption rules |
 | `docs/architecture/B7_EVERYDAY_OPERATOR.md` | mass adoption architecture |
+| `docs/b7-first-run-foundation.md` | first-run setup foundation |
+| `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
+| `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/architecture/B7_SKILLCOMPAT.md` | SkillCompat architecture |
 | `docs/architecture/B8_INDUSTRIAL_PLUGIN.md` | IndustrialPlugin architecture |
 | `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | B7 implementation backlog |
 
-## Recently Cleaned Up
+## Recently Completed
 
 | Item | Result |
 |---|---|
-| PR #89 Desktop Observe | closed as already present in `main` |
-| PR #90 Skill Manager | closed as already present in `main` |
-| PR #53 v18 F1 Foundation Shell | closed as superseded by B7 Everyday Operator direction |
-| PR #54 v18 F2 Orb | closed as superseded by B7 Everyday Operator direction |
-| PR #52 Release Hygiene B6.6.36 | closed as obsolete due to version drift |
-| PR #101 folder READMEs | merged into `main` |
-| `docs/README.md` | added directly to `main` |
+| PR #102 First Run Backend Foundation | merged into `main` |
+| PR #103 First Run Wizard UI Shell | merged into `main` |
+| PR #104 First Run Readiness | merged into `main` |
+| PR #105 Dictate Anywhere Foundation | merged into `main` |
+| PR #106 Whisper Capture | merged into `main` |
+| PR #107 Browser Recording, Hotkey Plan and Insert Plans | merged into `main` |
+| Local Document Chat Foundation | in progress in bundled B7 PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | high | B7 must lead with first-run wizard, dictation and document chat |
-| Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are B7 priorities |
+| Product still feels too technical | medium | First-run, dictation and document chat pages now provide user-facing flows |
+| Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
-| Voice and dictation reliability | high | Push-to-talk baseline, visible mic state and smoke tests |
-| User trust in automation | high | Read / Draft / Execute language, Approval Center and AuditLog visibility |
+| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
+| User trust in automation | high | Direct insertion remains disabled; Insert Plans require confirmation later |
+| Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Documentation drift | medium | Keep README, ROADMAP, PROJECT_STATUS and docs index synchronized |
 | License risk from ecosystem inspiration | medium | Use clean-room implementation and explicit license review before code reuse |
 | Protected standard text risk | high | No VDE/DIN/Beuth protected text in repository or fixtures |
 
 ## Next Best Step
 
-The next implementation step should be:
+After Local Document Chat foundation is merged, the next implementation step should be:
 
 ```text
-feat: add B7 first-run wizard foundation
+feat: add browser research with source capture
 ```
 
 Expected scope:
 
-- first-run status endpoint
-- first-run completion state
-- basic frontend wizard shell
-- provider choice placeholder
-- microphone test placeholder
-- workspace folder choice placeholder
-- privacy summary
-- `FirstRunCompleted` AuditLog event
+- research request endpoint
+- local research history
+- source list model
+- answer with citations
+- standalone `/research.html` page
+- AuditLog event `ResearchAsked`
 
 After that:
 
 ```text
-feat: add Dictate Anywhere hotkey and insertion flow
+feat: add Approval Center foundation
 ```
 
 ## Quality Gate for Future Work
