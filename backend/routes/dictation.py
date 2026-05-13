@@ -32,6 +32,12 @@ async def api_dictation_stop(req: Request):
     return dictation.stop_session(transcript=str(body.get("transcript") or ""))
 
 
+@router.post("/hotkey")
+async def api_dictation_hotkey(req: Request):
+    body = await read_body(req)
+    return dictation.update_hotkey(body)
+
+
 @router.post("/transcribe")
 async def api_dictation_transcribe(
     audio: UploadFile = File(...),
@@ -101,6 +107,24 @@ async def api_dictation_create_draft(req: Request):
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result.get("error") or "draft failed")
     return result
+
+
+@router.post("/drafts/{draft_id}/insert-plan")
+async def api_dictation_create_insert_plan(draft_id: str, req: Request):
+    body = await read_body(req)
+    result = dictation.create_insert_plan(
+        draft_id=draft_id,
+        target_app=str(body.get("target_app") or "active_app"),
+        method=str(body.get("method") or "clipboard_review"),
+    )
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("error") or "draft not found")
+    return result
+
+
+@router.get("/insert-plans")
+def api_dictation_insert_plans(limit: int = 20):
+    return {"ok": True, "plans": dictation.list_insert_plans(limit)}
 
 
 @router.post("/drafts/{draft_id}/inserted")
