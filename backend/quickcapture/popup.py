@@ -20,10 +20,16 @@ class QuickCapturePopup:
     """Leichtgewichtiges Always On Top Eingabefenster."""
 
     def __init__(
-        self, on_submit: Callable[[PopupResult], None], on_cancel: Callable[[], None] | None = None
+        self,
+        on_submit: Callable[[PopupResult], None],
+        on_cancel: Callable[[], None] | None = None,
+        on_voice_request: Callable[[], str] | None = None,
     ) -> None:
         self.on_submit = on_submit
         self.on_cancel = on_cancel or (lambda: None)
+        self.on_voice_request = on_voice_request or (
+            lambda: "Voice Capture ist opt-in, aber noch nicht verbunden."
+        )
         self._root: tk.Tk | None = None
         self._entry: tk.Entry | None = None
         self._status: tk.Label | None = None
@@ -59,10 +65,7 @@ class QuickCapturePopup:
         root.bind("<Escape>", lambda _event: self.close(cancel=True))
         root.bind("<Return>", lambda event: self._submit(event, force_plain_note=False))
         root.bind("<Control-Return>", lambda event: self._submit(event, force_plain_note=True))
-        root.bind(
-            "<Control-m>",
-            lambda _event: self._show_status("Voice Capture wird in Aufgabe 1.4 aktiviert."),
-        )
+        root.bind("<Control-m>", lambda _event: self.request_voice_feedback())
         root.bind(
             "<Control-r>",
             lambda _event: self._show_status("Reklassifikation folgt in Aufgabe 1.6."),
@@ -88,6 +91,11 @@ class QuickCapturePopup:
         self._show_status(f"Gespeichert als {category} in {target}")
         if self._root:
             self._root.after(1500, lambda: self.close(cancel=False))
+
+    def request_voice_feedback(self) -> str:
+        """Zeigt den aktuellen Voice Opt-in Status sichtbar im Popup."""
+        self._show_status(self.on_voice_request())
+        return "break"
 
     def _submit(self, _event: object, *, force_plain_note: bool) -> str:
         text = self._entry.get().strip() if self._entry else ""

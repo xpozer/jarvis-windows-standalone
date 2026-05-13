@@ -14,7 +14,8 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Quick Capture Reklassifikation inklusive `jarvis quickcapture reclassify <id> <category>` ergaenzt.
 - Quick Capture Status-Feedback mit lokalen Capture-Zahlen, Korrekturzaehler und letztem Eintrag ergaenzt.
 - Quick Capture Review Queue mit `jarvis quickcapture review` und `--done <capture-id>` ergaenzt.
-- Fokussierte Quick Capture Tests fuer Klassifikation, Speicherung, Reklassifikation, App Workflow, Hotkey Startpfad, CLI Status, CLI Reklassifikation, Status-Feedback, Review Queue und Voice Opt-in ergaenzt.
+- Sichtbares Voice-Feedback im Popup ergaenzt, bevor eine echte Aufnahme gestartet werden kann.
+- Fokussierte Quick Capture Tests fuer Klassifikation, Speicherung, Reklassifikation, App Workflow, Hotkey Startpfad, CLI Status, CLI Reklassifikation, Status-Feedback, Review Queue, Voice Feedback und Voice Opt-in ergaenzt.
 
 ## [B6.8.11] - 2026-05-10
 

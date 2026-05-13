@@ -35,7 +35,11 @@ class QuickCaptureApp:
 
     def open_popup(self) -> None:
         """Oeffnet das Capture Popup und blockiert bis zum Schliessen."""
-        self.popup = QuickCapturePopup(on_submit=self.save_capture, on_cancel=self.cancel_capture)
+        self.popup = QuickCapturePopup(
+            on_submit=self.save_capture,
+            on_cancel=self.cancel_capture,
+            on_voice_request=self.voice_feedback_message,
+        )
         self.popup.show()
 
     def start_hotkey_listener(
@@ -67,6 +71,15 @@ class QuickCaptureApp:
         """Transkribiert bewusst uebergebenes Audio lokal und speichert es."""
         text = self.voice_input.transcribe_audio(audio_bytes, language=language)
         self.save_capture(PopupResult(text=text))
+
+    def voice_feedback_message(self) -> str:
+        """Formuliert sichtbares Voice Feedback, ohne Aufnahme zu starten."""
+        status = self.voice_input.status()
+        if not status.available:
+            return f"Voice Capture nicht verfuegbar: {status.message}"
+        if not status.enabled:
+            return f"Voice Capture verfuegbar, aber opt-in aus: {status.message}"
+        return f"Voice Capture bereit: {status.message}"
 
     def reclassify_capture(self, capture_id: str, category: str | CaptureCategory) -> CaptureRecord:
         """Speichert eine manuelle Kategorie Korrektur fuer einen Capture."""

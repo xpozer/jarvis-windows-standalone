@@ -33,6 +33,8 @@ Der Hotkey bleibt ein bewusster Startmodus. Ohne `--hotkey` wird kein globaler L
 
 Voice Capture ist ebenfalls opt-in. Der aktuelle Stand nimmt keine dauerhafte Mikrofonaufnahme vor, sondern stellt einen lokalen Audio-Transkriptionspfad fuer bewusst uebergebene Audio-Daten bereit. Die Transkription nutzt den bestehenden lokalen Whisper Wrapper, sofern `faster-whisper` installiert ist.
 
+Im Popup zeigt `Strg M` zuerst den aktuellen Voice-Status sichtbar an. Dadurch startet keine Mikrofonaufnahme ohne vorheriges Feedback.
+
 Manuelle Reklassifikation:
 
 ```powershell
@@ -91,4 +93,4 @@ note
 
 ## Stand
 
-Der Quick-Capture-Block ist grob zu 80% umgesetzt. Offen bleiben vor allem Windows-Hotkey-Smoke und sichtbares Mikrofon-Feedback vor echter Aufnahme.
+Der Quick-Capture-Block ist grob zu 90% umgesetzt. Offen bleibt vor allem der dokumentierte Windows-Hotkey-Smoke.

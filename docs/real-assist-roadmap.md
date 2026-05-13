@@ -15,7 +15,7 @@ Diese Roadmap archiviert die Real Assist Produktlinie im Repository. Sie ersetzt
 
 | Block | Thema | Status | Hinweis |
 |---|---|---|---|
-| 1 | Quick Capture | in Arbeit | Ca. 80% von Block 1 fertig; ca. 16% der gesamten Real Assist Roadmap. Lokale Erfassung, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, Reklassifikation, Status-Feedback und Review Queue sind angebunden |
+| 1 | Quick Capture | in Arbeit | Ca. 90% von Block 1 fertig; ca. 18% der gesamten Real Assist Roadmap. Lokale Erfassung, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, sichtbares Voice Feedback, Reklassifikation, Status-Feedback und Review Queue sind angebunden |
 | 2 | Pre Meeting Briefing und Post Meeting Capture | geplant | Nur lokale Kalender- und Notizquellen verwenden |
 | 3 | Anlagen Akte und Personen Akte | geplant | Strikte Trennung zwischen Arbeitsdaten, privaten Daten und Projektwissen |
 | 4 | Energy Calendar und Cognitive Load Tracking | geplant | Planungshilfe, keine medizinische Bewertung |
@@ -54,9 +54,9 @@ Testplan:
 [x] Reklassifikation speichert Korrekturen lokal als Negative Sample Basis
 [x] Status-Feedback zeigt lokale Capture-Zahlen, Korrekturen und letzten Eintrag
 [x] Review Queue zeigt offene Captures und kann Eintraege lokal als gesichtet markieren
-[x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation, Status-Feedback, Review Queue und Voice Opt-in ab
+[x] Sichtbares Mikrofon-UI-Feedback ist vor echter Mikrofonaufnahme vorhanden
+[x] Tests decken Speichern, Klassifizieren, App Workflow, Reklassifikation, Status-Feedback, Review Queue, Voice Feedback und Voice Opt-in ab
 [ ] Windows Smoke Test fuer globalen Hotkey ist dokumentiert und ausgefuehrt
-[ ] Sichtbares Mikrofon-UI-Feedback ist vor echter Mikrofonaufnahme vorhanden
 ```
 
 ## 2. Pre Meeting Briefing und Post Meeting Capture

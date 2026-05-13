@@ -5,7 +5,7 @@ from backend.quickcapture.app import QuickCaptureApp
 from backend.quickcapture.classifier import CaptureCategory, QuickCaptureClassifier
 from backend.quickcapture.hotkey import HotkeyConfig
 from backend.quickcapture.persistence import QuickCaptureStore
-from backend.quickcapture.popup import PopupResult
+from backend.quickcapture.popup import PopupResult, QuickCapturePopup
 from backend.quickcapture.voice_input import QuickCaptureVoiceInput
 
 
@@ -178,6 +178,36 @@ def test_quickcapture_app_starts_hotkey_listener(tmp_path) -> None:
 
     assert listener.config.shortcut == "<ctrl>+<alt>+j"
     assert started == [HotkeyConfig(shortcut="<ctrl>+<alt>+j")]
+
+
+def test_quickcapture_app_voice_feedback_explains_opt_in(tmp_path) -> None:
+    voice_input = QuickCaptureVoiceInput(
+        transcriber=lambda _audio, _language: {"text": "Notiz aus Sprache"},
+        availability_checker=lambda: True,
+    )
+    app = QuickCaptureApp(
+        store=QuickCaptureStore(tmp_path / "quickcapture.sqlite3"),
+        voice_input=voice_input,
+    )
+
+    feedback = app.voice_feedback_message()
+
+    assert "Voice Capture" in feedback
+    assert "opt-in" in feedback
+
+
+def test_quickcapture_popup_can_show_voice_feedback() -> None:
+    popup = QuickCapturePopup(
+        on_submit=lambda _result: None,
+        on_voice_request=lambda: "Voice Capture ist opt-in bereit.",
+    )
+    shown: list[str] = []
+    popup._show_status = shown.append
+
+    result = popup.request_voice_feedback()
+
+    assert result == "break"
+    assert shown == ["Voice Capture ist opt-in bereit."]
 
 
 def test_quickcapture_voice_input_requires_explicit_enable() -> None:
