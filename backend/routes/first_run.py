@@ -12,6 +12,11 @@ def api_first_run_status():
     return first_run.setup_status()
 
 
+@router.get("/readiness")
+def api_first_run_readiness(provider: str = "", workspace_path: str = ""):
+    return first_run.readiness(provider or None, workspace_path or None)
+
+
 @router.post("/complete")
 async def api_first_run_complete(req: Request):
     body = await req.json()
