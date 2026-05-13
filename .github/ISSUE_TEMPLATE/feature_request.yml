@@ -1,0 +1,98 @@
+name: Feature request
+description: Propose a feature or improvement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should JARVIS be able to do after this change?
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user value
+      description: What real problem does this solve?
+    validations:
+      required: true
+  - type: dropdown
+    id: block
+    attributes:
+      label: Roadmap block
+      multiple: true
+      options:
+        - B1 Foundation
+        - B2 Agent System
+        - B3 WorkAgent + Knowledge
+        - B4 DiagCenter + Security
+        - B5 Dashboard + UI
+        - B6 Installer + QA
+        - B7 SkillCompat
+        - B8 IndustrialPlugin
+        - Unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Backend
+        - Frontend
+        - Installer
+        - Voice
+        - DiagCenter
+        - Knowledge
+        - Tool Engine
+        - Security / Permissions
+        - Skill Execution
+        - Industrial Plugin
+        - Documentation
+        - CI
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed implementation
+      description: Describe how this could be implemented.
+    validations:
+      required: false
+  - type: dropdown
+    id: security
+    attributes:
+      label: Security relevance
+      multiple: true
+      options:
+        - None
+        - Local data
+        - Secrets or provider keys
+        - Write tools or approval
+        - Voice or microphone
+        - Remote or desktop control
+        - Skill sandbox
+        - Network access
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What must be true for this feature to be considered done?
+      value: |
+        - [ ]
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
