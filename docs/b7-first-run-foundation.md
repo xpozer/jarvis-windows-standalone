@@ -14,6 +14,31 @@ The first foundation is intentionally small:
 - setup reset endpoint
 - privacy-safe defaults
 - AuditLog event when setup completes
+- standalone first-run wizard shell
+
+## Wizard page
+
+The first visible B7 onboarding shell is available at:
+
+```text
+/first-run.html
+```
+
+Implementation file:
+
+```text
+frontend/public/jarvis-first-run.html
+```
+
+This page intentionally avoids touching the large existing React app shell. It gives JARVIS a stable onboarding entrypoint that can later be replaced or embedded into the React UI.
+
+The page can:
+
+- load `/first-run/status`
+- complete setup through `/first-run/complete`
+- reset setup through `/first-run/reset`
+- show local-first privacy defaults
+- store provider mode, provider, model and workspace path
 
 ## Endpoints
 
@@ -109,11 +134,12 @@ B7 onboarding must preserve:
 
 ## Next frontend step
 
-The next PR should add the first visible wizard shell:
+The standalone shell should later become a full React wizard with:
 
 1. Welcome screen
-2. Provider mode selection
-3. Microphone test placeholder
-4. Workspace folder placeholder
+2. Provider health check
+3. Real microphone test
+4. Native workspace folder picker
 5. Privacy summary
-6. Complete setup button calling `/first-run/complete`
+6. Completion screen
+7. Link into Everyday Operator dashboard

@@ -204,8 +204,17 @@ def root():
         "sidecars": "/api/runtime/sidecars",
         "credential_vault": "/credential-vault/status",
         "first_run": "/first-run/status",
+        "first_run_wizard": "/first-run.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
+
+
+@app.get("/first-run.html", include_in_schema=False)
+def frontend_first_run():
+    candidate = FRONTEND_PUBLIC / "jarvis-first-run.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-first-run.html fehlt"}
 
 
 @app.get("/diagnose.html", include_in_schema=False)
@@ -231,7 +240,7 @@ def spa_fallback(full_path: str):
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
-        "credential-vault/", "first-run/",
+        "credential-vault/", "first-run/", "first-run.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
