@@ -68,7 +68,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 | Frontend F-Roadmap | erledigt | Master-Plan unter `docs/FRONTEND_F_ROADMAP.md`; F1-F6 sind die neuen verbindlichen Bloecke fuer den Iron-Man-Style-Redesign |
 | Auto-Update Launcher | erledigt | `START_JARVIS` prueft GitHub Releases vor dem Start; Skip ueber `--skip-update`, `-SkipUpdate` oder `JARVIS_SKIP_UPDATE=1` |
 | Operator Roadmap W1-W16 | erledigt | W1 Workspace, W2 Runbook Runner, W3 Desktop Observe, W4 Skill Manager, W5 Memory Explainability, W6 Voice Plan Control, W7 Remote/LAN Guard, W8 Desktop Control, W9 Open-Loop Radar, W10 Vault, W11 Context Assembly, W12 Entity Graph, W13 Operator Feedback, W14 Run Timeline, W15 Recovery und W16 Templates sind umgesetzt |
-| Real Assist Quick Capture | in Arbeit | Ca. 95% von Block 1 fertig und ca. 19% der gesamten Real Assist Roadmap: lokale Klassifikation, SQLite Speicherung, Popup Workflow, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, sichtbares Voice Feedback, Reklassifikation, Status-Feedback, Review Queue und Smoke Check |
+| Real Assist Quick Capture | erledigt | Block 1 ist zu 100% fertig; ca. 20% der gesamten Real Assist Roadmap. Lokale Klassifikation, SQLite Speicherung, Popup Workflow, CLI Status, optionaler Hotkey Startpfad, Voice Opt-in Transkription, sichtbares Voice Feedback, Reklassifikation, Status-Feedback, Review Queue und Smoke Check sind umgesetzt |
 | O1 Session Memory MVP | erledigt | Chat-Sessions werden in SQLite persistiert; `/memory/sessions`, `/memory/session/{id}` und Delete sind angebunden |
 | O2 Tool Engine MVP | erledigt | Provider-neutrale Read-only Tool-Engine fuer `filesystem.list_dir`, `filesystem.read_text` und `diagnostics.run_check`; `/tools/run` und Audit sind angebunden |
 | O3 Ambient Frontend | erledigt | Ambient Listening ist default OFF, in Settings schaltbar, im HUD sichtbar und per Kill-Switch sofort deaktivierbar |
@@ -241,7 +241,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 
 | Thema | Naechster Schritt |
 |---|---|
-| Real Assist Quick Capture | Manuellen Windows Smoke Test fuer `jarvis quickcapture --hotkey` ausfuehren; danach Block 1 finalisieren oder Block 2 Meeting Briefing starten |
+| Real Assist Block 2 Meeting Briefing | Pre Meeting Briefing und Post Meeting Capture local-first starten |
 
 ## Roadmap Dokumente
 
@@ -275,7 +275,7 @@ Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS
 
 ## Nächster sinnvoller Schritt
 
-Naechster sinnvoller Produktschritt: Real Assist Quick Capture Block 1 abschliessen, bevor W17 Template Library & Scheduling wieder aufgenommen wird.
+Naechster sinnvoller Produktschritt: Real Assist Block 2 Pre Meeting Briefing und Post Meeting Capture local-first starten.
 
 ## Pflege Ablauf
 

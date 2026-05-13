@@ -3,7 +3,7 @@
 
 from backend.quickcapture.app import QuickCaptureApp
 from backend.quickcapture.classifier import CaptureCategory, QuickCaptureClassifier
-from backend.quickcapture.hotkey import HotkeyConfig
+from backend.quickcapture.hotkey import HotkeyConfig, hotkey_dependency_status
 from backend.quickcapture.persistence import QuickCaptureStore
 from backend.quickcapture.popup import PopupResult, QuickCapturePopup
 from backend.quickcapture.voice_input import QuickCaptureVoiceInput
@@ -178,6 +178,13 @@ def test_quickcapture_app_starts_hotkey_listener(tmp_path) -> None:
 
     assert listener.config.shortcut == "<ctrl>+<alt>+j"
     assert started == [HotkeyConfig(shortcut="<ctrl>+<alt>+j")]
+
+
+def test_quickcapture_hotkey_dependency_status_reports_missing_importer() -> None:
+    status = hotkey_dependency_status(importer=lambda _name: None)
+
+    assert status.available is False
+    assert "pynput" in status.message
 
 
 def test_quickcapture_app_voice_feedback_explains_opt_in(tmp_path) -> None:

@@ -126,6 +126,7 @@ def test_jarvis_quickcapture_smoke_command_reports_local_checks(tmp_path, monkey
     assert "Quick Capture Smoke" in result.output
     assert "storage" in result.output.lower()
     assert "hotkey" in result.output.lower()
+    assert "dependency" in result.output.lower()
     assert "voice" in result.output.lower()
 
 
@@ -142,6 +143,12 @@ def test_packaging_includes_backend_modules() -> None:
     config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     includes = config["tool"]["setuptools"]["packages"]["find"]["include"]
     assert "backend*" in includes
+
+
+def test_quickcapture_optional_dependency_declares_pynput() -> None:
+    config = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    dependencies = config["project"]["optional-dependencies"]["quickcapture"]
+    assert "pynput==1.7.7" in dependencies
 
 
 # ----- jarvis-diagnose -------------------------------------------------------

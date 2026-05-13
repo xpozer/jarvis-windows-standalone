@@ -16,6 +16,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - Quick Capture Review Queue mit `jarvis quickcapture review` und `--done <capture-id>` ergaenzt.
 - Sichtbares Voice-Feedback im Popup ergaenzt, bevor eine echte Aufnahme gestartet werden kann.
 - `jarvis quickcapture smoke` mit lokaler Pruefung und manuellen Windows-Hotkey-Schritten ergaenzt.
+- Quick Capture Hotkey Runtime Dependency `pynput` als optionales Extra dokumentiert; Windows Hotkey Loopback Smoke wurde lokal mit `HOTKEY_LOOPBACK_OK` ausgefuehrt.
 - Fokussierte Quick Capture Tests fuer Klassifikation, Speicherung, Reklassifikation, App Workflow, Hotkey Startpfad, CLI Status, CLI Reklassifikation, Status-Feedback, Review Queue, Voice Feedback, Smoke Check und Voice Opt-in ergaenzt.
 
 ## [B6.8.11] - 2026-05-10

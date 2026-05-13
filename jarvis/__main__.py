@@ -248,11 +248,12 @@ def quickcapture_smoke(
     manual: bool = typer.Option(False, "--manual", help="Print manual Windows hotkey steps."),
 ) -> None:
     """Run local Quick Capture smoke checks without opening UI."""
-    from backend.quickcapture.hotkey import HotkeyConfig
+    from backend.quickcapture.hotkey import HotkeyConfig, hotkey_dependency_status
 
     store = _quickcapture_store()
     stats = store.stats()
     voice_status = quickcapture_module_status()
+    hotkey_status = hotkey_dependency_status()
     shortcut = HotkeyConfig().shortcut.replace("<ctrl>+<shift>+<space>", "Ctrl+Shift+Space")
 
     table = Table(
@@ -266,6 +267,7 @@ def quickcapture_smoke(
     table.add_row("storage", str(store.db_path))
     table.add_row("captures", f"{stats.total} total, {stats.corrected} corrected")
     table.add_row("review queue", f"{len(store.review_queue(limit=200))} open")
+    table.add_row("hotkey dependency", hotkey_status.message)
     table.add_row("hotkey", f"configured: {shortcut}; not started in smoke")
     table.add_row("voice", voice_status)
     console.print(table)

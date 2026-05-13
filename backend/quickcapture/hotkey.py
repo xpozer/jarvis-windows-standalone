@@ -7,6 +7,8 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
+from importlib import import_module
+from typing import Any
 
 LOGGER = logging.getLogger(__name__)
 
@@ -16,6 +18,27 @@ class HotkeyConfig:
     """Konfiguration fuer den globalen Quick Capture Hotkey."""
 
     shortcut: str = "<ctrl>+<shift>+<space>"
+
+
+@dataclass(frozen=True)
+class HotkeyDependencyStatus:
+    """Status der optionalen globalen Hotkey Abhaengigkeit."""
+
+    available: bool
+    message: str
+
+
+def hotkey_dependency_status(
+    importer: Callable[[str], Any] = import_module,
+) -> HotkeyDependencyStatus:
+    """Prueft, ob die optionale pynput Runtime importierbar ist."""
+    try:
+        module = importer("pynput")
+    except Exception as exc:
+        return HotkeyDependencyStatus(False, f"pynput nicht verfuegbar: {exc}")
+    if module is None:
+        return HotkeyDependencyStatus(False, "pynput nicht verfuegbar")
+    return HotkeyDependencyStatus(True, "pynput verfuegbar")
 
 
 class QuickCaptureHotkeyListener:
