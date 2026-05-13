@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==69.5.1", "wheel==0.43.0"]
+requires = ["setuptools==69.5.1", "wheel==0.47.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -31,30 +31,30 @@ classifiers = [
 dependencies = [
   "fastapi==0.136.1",
   "uvicorn[standard]==0.46.0",
-  "pydantic==2.13.3",
-  "pydantic-settings==2.7.1",
-  "python-multipart==0.0.27",
-  "pypdf==6.10.2",
-  "python-dotenv==1.0.1",
-  "PyYAML==6.0.2",
+  "pydantic==2.13.4",
+  "pydantic-settings==2.14.1",
+  "python-multipart==0.0.28",
+  "pypdf==6.11.0",
+  "python-dotenv==1.2.2",
+  "PyYAML==6.0.3",
   "httpx==0.28.1",
   "loguru==0.7.3",
-  "orjson==3.10.12",
-  "typer==0.15.1",
+  "orjson==3.11.9",
+  "typer==0.25.1",
   "rich==13.9.4"
 ]
 
 [project.optional-dependencies]
 dev = [
   "black==24.10.0",
-  "ruff==0.8.4",
+  "ruff==0.15.12",
   "pytest==8.3.4",
   "pytest-cov==6.0.0",
   "pytest-asyncio==0.25.0",
   "mypy==1.14.1"
 ]
 voice = [
-  "sounddevice==0.5.1"
+  "sounddevice==0.5.5"
 ]
 security = [
   "detect-secrets==1.5.0"
