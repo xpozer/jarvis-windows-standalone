@@ -379,6 +379,7 @@ export function MemoryEditorPanel({ onSend }: Props) {
                     className="memory-fact-delete"
                     onClick={() => void deleteFact(fact.id)}
                     title="Fakt loeschen"
+                    aria-label="Fakt loeschen"
                   >×</button>
                 </div>
                 {(fact.source_type || fact.source_ref) && (
@@ -395,7 +396,7 @@ export function MemoryEditorPanel({ onSend }: Props) {
                   </div>
                   <span className="memory-fact-confidence-label">{Math.round(confidence * 100)}%</span>
                   <span className="memory-fact-importance">
-                    {"●".repeat(importance)}{"○".repeat(Math.max(0, 5 - importance))}
+                    {(() => { const imp = Math.round(fact.importance ?? 0); return "●".repeat(imp) + "○".repeat(Math.max(0, 5 - imp)); })()}
                   </span>
                   {(fact.tags || []).map((tag) => (
                     <span key={tag} className="memory-fact-tag">{tag}</span>
