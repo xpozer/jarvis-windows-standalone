@@ -122,7 +122,7 @@ def classify_agent(text: str) -> tuple[str, str, float]:
 
 
 def system_prompt_for(agent: str) -> str:
-    base = """Du bist JARVIS, Juliens lokaler Windows Assistent. Antworte auf Deutsch, klar, direkt und praxisnah. Keine KI-Floskeln. Wenn es um Elektro, SAP, VDE, Planung oder IHK geht, antworte fachlich und arbeitsnah. Wenn Informationen fehlen, sag genau was fehlt."""
+    base = """Du bist JARVIS, Juliens lokaler Windows Assistent. Antworte auf Deutsch, klar, direkt und praxisnah. Keine Floskeln. Wenn es um Elektro, SAP, VDE, Planung oder IHK geht, antworte fachlich und arbeitsnah. Wenn Informationen fehlen, sag genau was fehlt."""
     extra = {
         "sap": "Fokus: SAP PM, Meldungen, Aufträge, Leistungsnachweise, Angebote, Stunden, saubere Formulierungen.",
         "vde": "Fokus: VDE/DGUV Einordnung. Keine erfundenen Normzitate. Unsicherheit klar markieren.",

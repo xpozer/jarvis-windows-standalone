@@ -68,6 +68,15 @@ from routes.work import router as work_router
 from routes.workspaces import router as workspaces_router
 from routes.app_control import router as app_control_router
 from routes.spotify import router as spotify_router
+from routes.permissions import router as permissions_router
+from routes.emergency import router as emergency_router
+from routes.providers import router as providers_router
+from routes.mcp import router as mcp_router
+from routes.doctor import router as doctor_router
+from routes.wizard import router as wizard_router
+from routes.mobile import router as mobile_router
+from routes.computer_use import router as computer_use_router
+from routes.marketplace import router as marketplace_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -98,7 +107,7 @@ app = FastAPI(title="JARVIS Windows Standalone API", version=core.app_version(),
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "file://"],
+    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -207,6 +216,15 @@ app.include_router(operator_router)
 app.include_router(app_control_router)
 app.include_router(spotify_router)
 app.include_router(first_run_router)
+app.include_router(permissions_router)
+app.include_router(emergency_router)
+app.include_router(providers_router)
+app.include_router(mcp_router)
+app.include_router(doctor_router)
+app.include_router(wizard_router)
+app.include_router(mobile_router)
+app.include_router(computer_use_router)
+app.include_router(marketplace_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -322,6 +340,8 @@ def spa_fallback(full_path: str):
         "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
         "document-chat/", "documents.html", "research/", "research.html", "approvals/", "approvals.html",
         "memory/", "memory.html", "diagnostics.html",
+        "permissions/", "providers/", "mcp/",
+        "doctor/", "wizard/", "mobile/", "computer/", "marketplace/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path

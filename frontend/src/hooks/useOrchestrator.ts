@@ -109,7 +109,7 @@ export function useOrchestrator({
           body: JSON.stringify({
             model, stream: true,
             messages: [
-              {role:"system", content:"Du bist JARVIS, persoenlicher KI-Assistent. Deutsch, praezise, direkt."},
+              {role:"system", content:"Du bist JARVIS, persoenlicher Assistent. Deutsch, praezise, direkt."},
               ...history.slice(-6),
               {role:"user", content:userInput},
             ],

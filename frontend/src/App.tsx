@@ -819,7 +819,7 @@ export function App() {
           <div className="jarvis-mini-orb" />
           <div>
             <div className="jarvis-brand-title">JARVIS</div>
-            <div className="jarvis-brand-sub">KI ASSISTENT OBERFLAECHE&nbsp;&nbsp;v2.1.4</div>
+            <div className="jarvis-brand-sub">ASSISTENT OBERFLAECHE&nbsp;&nbsp;v2.1.4</div>
           </div>
         </div>
         <div className={`jarvis-system-status ${metrics.status}`}>SYSTEMSTATUS: <b>{statusLabel(metrics.status)}</b></div>

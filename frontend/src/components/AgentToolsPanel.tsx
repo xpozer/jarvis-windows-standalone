@@ -109,7 +109,7 @@ function defaultsFor(tool: Tool) {
 }
 
 function navTitle(mode: Mode) {
-  if (mode === "agents") return ["KI Kern", "Agentennetz"];
+  if (mode === "agents") return ["Kern", "Agentennetz"];
   if (mode === "core") return ["Kern", "Agenten & Werkzeuge"];
   if (mode === "api") return ["Entwicklung", "API-Konsole"];
   return ["Werkzeuge", "Werkzeugverzeichnis"];
