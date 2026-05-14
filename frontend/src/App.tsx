@@ -1,17 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Orb, type OrbEventSignal, type OrbState } from "./components/Orb";
-import { useLayoutMode } from "./hooks/useLayoutMode";
 import { IronManShell } from "./components/IronManShell";
 import type { StreamMessage } from "./components/ConversationStream";
-import { OrbStatesDemo } from "./components/OrbStatesDemo";
-import { DashboardModules } from "./components/DashboardModules";
-import { DayStartCard } from "./components/DayStartCard";
-import { TodayScheduleCard } from "./components/TodayScheduleCard";
-import { WorkspaceSwitcher } from "./components/WorkspaceSwitcher";
 import { jarvisSound } from "./sound-engine";
-import { useWorkspaces } from "./hooks/useWorkspaces";
-import "./jarvis-dashboard.css";
 import "./orb-legacy.css";
 import "./chat-window.css";
 // Master HUD tokens — must load LAST so the alias layer overrides the legacy
@@ -780,243 +772,30 @@ export function App() {
     }
   }
 
-  const layoutMode = useLayoutMode();
-  if (layoutMode.mode === "iron-man") {
-    const conversation: StreamMessage[] = messages
-      .filter((m) => m.role === "operator" || m.role === "jarvis")
-      .map((m) => ({
-        role: (m.role === "operator" ? "user" : "jarvis") as StreamMessage["role"],
-        text: m.text || (m.streaming ? "..." : ""),
-        time: m.time,
-        streaming: !!m.streaming,
-        meta: m.meta ? { agent: m.meta.agent, model: m.meta.model } : undefined,
-      }))
-      .slice(-20);
-
-    return (
-      <IronManShell
-        orbState={orbState}
-        orbSignal={orbSignal}
-        typingActivity={typingActivity}
-        thinking={thinking}
-        onSwitchToClassic={() => layoutMode.setMode("classic")}
-        conversation={conversation}
-        onSubmit={async (command) => {
-          if (typeof sendMessage === "function") {
-            await sendMessage(command.raw);
-          }
-        }}
-      />
-    );
-  }
-
-  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("orb-demo")) {
-    return <OrbStatesDemo />;
-  }
+  const conversation: StreamMessage[] = messages
+    .filter((m) => m.role === "operator" || m.role === "jarvis")
+    .map((m) => ({
+      role: (m.role === "operator" ? "user" : "jarvis") as StreamMessage["role"],
+      text: m.text || (m.streaming ? "..." : ""),
+      time: m.time,
+      streaming: !!m.streaming,
+      meta: m.meta ? { agent: m.meta.agent, model: m.meta.model } : undefined,
+    }))
+    .slice(-20);
 
   return (
-    <div className={`jarvis-screen theme-${dashboardTheme} is-${orbState} ${thinking ? "is-thinking" : ""} ${isDialog ? "dialog-mode" : ""}`} style={{ "--ui-scale": uiScale } as CSSProperties}>
-      <DayStartCard onSend={sendMessage} />
-      <header className="jarvis-topbar">
-        <div className="jarvis-brand">
-          <div className="jarvis-mini-orb" />
-          <div>
-            <div className="jarvis-brand-title">JARVIS</div>
-            <div className="jarvis-brand-sub">ASSISTENT OBERFLAECHE&nbsp;&nbsp;v2.1.4</div>
-          </div>
-        </div>
-        <div className={`jarvis-system-status ${metrics.status}`}>SYSTEMSTATUS: <b>{statusLabel(metrics.status)}</b></div>
-        <div className="jarvis-metrics">
-          <div className={metricClass(metrics.cpu.level)}><span>CPU</span><b>{fmtPercent(metrics.cpu.percent)}</b></div>
-          <div className={metricClass(metrics.memory.level)}><span>SPEICHER</span><b>{fmtMemory(metrics)}</b></div>
-          <div className={metricClass(metrics.temperature.level)}><span>TEMP</span><b>{fmtTemp(metrics.temperature.celsius)}</b></div>
-          <div className={metricClass(metrics.network.level)}><span>NETZ</span><b>{metrics.network.label || "N/A"}</b></div>
-          <nav className="jarvis-zoom-control" aria-label="Anzeige Zoom">
-            <span>ANZEIGE</span>
-            <input
-              type="range"
-              min="100"
-              max="200"
-              step="10"
-              value={uiZoom}
-              onChange={(event) => setUiZoom(Number(event.target.value))}
-              aria-label="Anzeige Zoom"
-            />
-            <b>{uiZoom}%</b>
-            <button type="button" onClick={() => setUiZoom(100)} title="Zoom zuruecksetzen">100</button>
-          </nav>
-          <nav className="jarvis-sound-control" aria-label="JARVIS Sound">
-            <span>SOUND</span>
-            <button type="button" className={soundEnabled ? "active" : ""} onClick={() => void toggleSound()} title="Sound an oder aus">{soundEnabled ? "AN" : "AUS"}</button>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="5"
-              value={soundVolume}
-              onChange={(event) => setSoundVolume(Number(event.target.value))}
-              aria-label="Sound Lautstaerke"
-            />
-            <b>{soundVolume}%</b>
-          </nav>
-        </div>
-      </header>
-
-      <aside className="jarvis-sidebar">
-        <section className="jarvis-sidebar-workspace" aria-label="Workspace">
-          <h3>Workspace</h3>
-          <WorkspaceSwitcher
-            workspaces={workspaces.workspaces}
-            active={workspaces.active}
-            onChange={workspaces.setActive}
-          />
-        </section>
-        {navGroups.map((group) => (
-          <section key={group.title}>
-            <h3>{group.title}</h3>
-            {group.items.map(([icon, label]) => (
-              <button key={label} className={`jarvis-nav-item ${activeNav === label ? "active" : ""}`} onClick={() => setActiveNav(label)}>
-                <span>{icon}</span><em>{label}</em>{label === "Dialog" && <b>&gt;</b>}
-              </button>
-            ))}
-          </section>
-        ))}
-        <div className="jarvis-user-card">
-          <div className="jarvis-user-orb" />
-          <div><small>NUTZER</small><strong>Bediener</strong><p>Agent: {lastAgent}</p></div>
-          <button>...</button>
-        </div>
-      </aside>
-
-      <main className="jarvis-main">
-        <section className="jarvis-conversation">
-          <div className="jarvis-conversation-head">
-            <div>
-              <h1>Dialog mit JARVIS</h1>
-              <p><span />Online&nbsp;&nbsp;•&nbsp;&nbsp;Bereit</p>
-            </div>
-            <div className="jarvis-head-actions">
-              <button className={pinned ? "active" : ""} onClick={() => setPinned(!pinned)}>ANHEFTEN</button>
-              <button onClick={newChat}>NEUER CHAT</button>
-            </div>
-          </div>
-          <div className="jarvis-message-list" ref={messageListRef}>
-            {messages.map((message, index) => (
-              <article key={message.streamId || `${message.time}-${index}-${message.text}`} className={`jarvis-message-card ${message.streaming ? "streaming-card" : ""} ${message.phase ? "has-phase" : ""}`} data-pulse={message.pulse || 0}>
-                <div className={`jarvis-avatar ${message.role === "jarvis" ? "jarvis" : "operator"}`}>{message.role === "operator" ? "•" : ""}</div>
-                <div className="jarvis-message-body">
-                  <div className="jarvis-message-meta"><b className={message.role === "jarvis" ? "cyan" : ""}>{message.role === "jarvis" ? "JARVIS" : "BEDIENER"}</b><span>{message.time}</span></div>
-                  {message.phase && (
-                    <div className="jarvis-live-phase">
-                      <i />
-                      <span>{message.phase}</span>
-                      {message.phaseDetail && <em>{message.phaseDetail}</em>}
-                    </div>
-                  )}
-                  {message.planSteps && message.planSteps.length > 0 && (
-                    <div className="jarvis-plan-steps">
-                      {message.planSteps.map((step) => (
-                        <div className={`jarvis-plan-step ${step.status || "pending"}`} key={step.id || step.title}>
-                          <span>{step.index || ""}</span>
-                          <b>{step.title || "Plan-Schritt"}</b>
-                          <em>{step.status || "pending"}</em>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <p>{message.text || (message.streaming ? "JARVIS antwortet live..." : "")}</p>
-                  {message.meta && (
-                    <div className="jarvis-message-insights">
-                      {message.meta.agent && <span>Agent: {message.meta.agent}</span>}
-                      {message.meta.provider && <span>Provider: {message.meta.provider}</span>}
-                      {message.meta.model && <span>Modell: {message.meta.model}</span>}
-                      {typeof message.meta.duration_ms === "number" && <span>Dauer: {fmtDuration(message.meta.duration_ms)}</span>}
-                      {message.meta.memory && <span>Memory: {message.meta.memory.facts_used || 0}/{message.meta.memory.facts_extracted || 0}</span>}
-                    </div>
-                  )}
-                  {message.link && <button className="jarvis-link-btn" onClick={() => quickAction(message.link!)}>{message.link}<span>&gt;</span></button>}
-                  {message.file && <div className="jarvis-file"><span>▣</span><div><b>system_optimierung_bericht.pdf</b><small>2.4 MB • PDF Dokument</small></div><button>↧</button><button>↗</button></div>}
-                </div>
-                <button className="jarvis-dots">...</button>
-              </article>
-            ))}
-            {thinking && !messages.some((message) => message.streaming) && <article className="jarvis-message-card thinking-card"><div className="jarvis-avatar jarvis" /><div className="jarvis-message-body"><div className="jarvis-message-meta"><b className="cyan">JARVIS</b><span>{now}</span></div><p>Anfrage wird verarbeitet...</p></div></article>}
-          </div>
-        </section>
-
-        <section className="jarvis-core-stage">
-          <div className="jarvis-legacy-orb-wrap">
-            <Orb state={orbState} typingActivity={typingActivity} heatmapActive={thinking || orbState === "speaking"} eventSignal={orbSignal} />
-          </div>
-          <div className="jarvis-core-label"><h2>JARVIS KERN</h2><small>{orbStatus}</small><p>Anpassungsfähig&nbsp;&nbsp;•&nbsp;&nbsp;Proaktiv&nbsp;&nbsp;•&nbsp;&nbsp;Zuverlässig</p><div /></div>
-        </section>
-      </main>
-
-      <aside className="jarvis-right-panel">
-        <TodayScheduleCard onSend={sendMessage} />
-        <section className="jarvis-card context-card">
-          <div className="jarvis-card-title"><h2>GESPRÄCHE</h2><button onClick={() => void loadSessions()}>{sessionLoading ? "LÄDT" : "AKTIV"}</button></div>
-          <div className="jarvis-session-list">
-            {sessions.slice(0, 4).map((session) => (
-              <div className={`jarvis-session-row ${activeSessionId === session.id ? "active" : ""}`} key={session.id}>
-                <button type="button" onClick={() => void loadSession(session.id)}>
-                  <span />
-                  <em>{session.title || "Neuer Chat"}</em>
-                  <b>{fmtSessionTime(session.updated_at)}</b>
-                </button>
-                <button type="button" className="jarvis-session-delete" onClick={() => void deleteSession(session.id)}>x</button>
-              </div>
-            ))}
-            {!sessions.length && <button className="context-row" onClick={newChat}><span /><em>Noch kein gespeicherter Chat</em><b>NEU</b></button>}
-          </div>
-        </section>
-        <section className="jarvis-card quick-card">
-          <div className="jarvis-card-title"><h2>SCHNELLAKTIONEN</h2></div>
-          {[ ["▣", "Systemdiagnose starten", "Vollständiger Systemcheck"], ["S", "Datenstrom analysieren", "Analyse in Echtzeit"], ["W", "Wissensbasis durchsuchen", "Informationen schnell finden"], ["B", "Bericht erzeugen", "Detaillierten Bericht erstellen"] ].map(([icon, label, sub]) => <button className="quick-action" key={label} onClick={() => quickAction(label)}><span>{icon}</span><em><b>{label}</b><small>{sub}</small></em></button>)}
-          <button className="custom-command" onClick={() => quickAction("Eigener Befehl")}>EIGENER BEFEHL <span>&gt;</span></button>
-        </section>
-        <section className="jarvis-card snapshot-card">
-          <div className="jarvis-card-title"><h2>SYSTEMMOMENT</h2><button>• AKTIV</button></div>
-          <div className="snapshot-grid">
-            <div className={metricClass(metrics.cpu.level)}><span>CPU</span><b>{fmtPercent(metrics.cpu.percent)}</b></div>
-            <div className={metricClass(metrics.memory.level)}><span>Speicher</span><b>{fmtPercent(metrics.memory.percent)}</b></div>
-            <div><span>Datentraeger</span><b>68%</b></div>
-          </div>
-          <div className="snapshot-bottom"><div className={metricClass(metrics.network.level)}><span>Netzwerk</span><b>{metrics.network.label || "N/A"}</b></div><ul><li><span>Aktive Prozesse</span><b>142</b></li><li><span>Laufzeit</span><b>Aktiv</b></li><li className={metricClass(metrics.temperature.level)}><span>Temperatur</span><b>{fmtTemp(metrics.temperature.celsius)}</b></li><li><span>Energie</span><b>{statusLabel(metrics.status)}</b></li></ul></div>
-        </section>
-      </aside>
-
-      <section className="jarvis-input-panel">
-        <div className="jarvis-input-row">
-          <button
-            className={`voice-btn ${listening ? "active" : ""}`}
-            type="button"
-            disabled={!voiceSupported || thinking}
-            onMouseDown={() => void startVoiceInput()}
-            onMouseUp={stopVoiceInput}
-            onMouseLeave={() => listening && stopVoiceInput()}
-            onTouchStart={(event) => { event.preventDefault(); void startVoiceInput(); }}
-            onTouchEnd={(event) => { event.preventDefault(); stopVoiceInput(); }}
-            title={voiceSupported ? "Gedrueckt halten zum Sprechen" : "Speech Recognition wird von diesem Browser nicht unterstuetzt"}
-          >
-            MIC
-          </button>
-          <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && sendMessage()} placeholder="Befehl oder Frage eingeben..." />
-          <button className="plus-btn">+</button>
-          <button className="send-btn" onClick={() => sendMessage()}>➤</button>
-        </div>
-        <div className={`jarvis-voice-status ${listening ? "active" : ""} ${voiceSupported ? "" : "unsupported"}`}>
-          <span>{listening ? "LIVE" : voiceSupported ? "VOICE" : "OFF"}</span>
-          <b>{voiceStatus}</b>
-          {voiceTranscript && <em>{voiceTranscript}</em>}
-        </div>
-        <div className="jarvis-chip-row">
-          {["Letzte Aktivitaet zusammenfassen", "Sicherheitsstatus pruefen", "Leistung analysieren", "Beim Code helfen", "Wissensbasis durchsuchen"].map((chip) => <button key={chip} onClick={() => quickAction(chip)}>{chip}</button>)}
-        </div>
-      </section>
-
-      <DashboardModules activeNav={activeNav} onSend={sendMessage} dashboardTheme={dashboardTheme} onThemeChange={setDashboardTheme} />
-    </div>
+    <IronManShell
+      orbState={orbState}
+      orbSignal={orbSignal}
+      typingActivity={typingActivity}
+      thinking={thinking}
+      conversation={conversation}
+      onSubmit={async (command) => {
+        if (typeof sendMessage === "function") {
+          await sendMessage(command.raw);
+        }
+      }}
+    />
   );
 }
 
