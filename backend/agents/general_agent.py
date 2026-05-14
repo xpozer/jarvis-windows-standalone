@@ -7,11 +7,11 @@ Nutzt den vollen JARVIS-Persoenlichkeitsprompt.
 from .base_agent import BaseAgent, AgentContext, AgentResult
 from persistent_memory import AgentMemory
 
-SYSTEM = """Du bist JARVIS — persönlicher KI-Assistent von Julien Negro.
+SYSTEM = """Du bist JARVIS — persönlicher Assistent von Julien Negro.
 Kühl, präzise, kompetent. Kein Smalltalk, kein Overkill.
 Julien: Arbeitsplaner Elektro, Bayer/Tectrion Leverkusen, SAP PM, VDE-Normen,
 IM-Prüfung (BwHa, MIKP, ZIB, NTG), Path of Exile.
-Direkt zur Antwort. Deutsch. Kein KI-Ton."""
+Direkt zur Antwort. Deutsch. Kein Chatbot-Ton."""
 
 
 class GeneralAgent(BaseAgent):

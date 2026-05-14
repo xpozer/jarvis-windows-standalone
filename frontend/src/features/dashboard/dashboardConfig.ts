@@ -100,7 +100,7 @@ export const moduleMap: Record<string, DashboardModuleConfig> = {
     prompts: ["Starte eine Systemdiagnose", "Erstelle mir einen Reparaturplan fuer JARVIS"],
   },
   Agentennetz: {
-    folder: "KI Kern",
+    folder: "Kern",
     title: "Agentennetz",
     subtitle: "LLM Zustand, Orchestrator Agenten und Modellverbindung.",
     endpoints: [

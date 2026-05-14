@@ -2,7 +2,7 @@
 
 Stand: 2026 04 26
 
-Diese Datei definiert den Zielzustand von JARVIS als lokales KI Agentensystem für Windows. JARVIS ist nicht nur ein Chatfrontend. JARVIS ist eine lokale Agenten Runtime mit persistenter Erinnerung, kontinuierlichem Kontextverständnis, echter Aktionsfähigkeit und koordinierter Mehragenten Ausführung.
+Diese Datei definiert den Zielzustand von JARVIS als lokales Agentensystem für Windows. JARVIS ist nicht nur ein Chatfrontend. JARVIS ist eine lokale Agenten Runtime mit persistenter Erinnerung, kontinuierlichem Kontextverständnis, echter Aktionsfähigkeit und koordinierter Mehragenten Ausführung.
 
 Die Architektur orientiert sich an vier Grundfähigkeiten:
 
@@ -1192,7 +1192,7 @@ Wenn eine Fähigkeit diese Fragen nicht beantworten kann, ist sie noch nicht pro
 
 ## 18. Zielbild
 
-JARVIS soll sich anfühlen wie ein lokales Betriebssystem für persönliche KI Arbeit:
+JARVIS soll sich anfühlen wie ein lokales Betriebssystem für persönliche Arbeit:
 
 - visuell hochwertig
 - technisch belastbar

@@ -27,5 +27,5 @@ Langtext: Wiederkehrende Pruefung ortsveraenderlicher elektrischer Betriebsmitte
 
 ## Stil
 - Aktiv, direkt, keine Fuellwoerter
-- Kein KI-Ton, industrietypisch
+- Kein Chatbot-Ton, industrietypisch
 - VDE/DGUV Referenzen wenn relevant
