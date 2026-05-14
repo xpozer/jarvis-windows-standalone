@@ -45,6 +45,9 @@ from routes.day_start import router as day_start_router
 from routes.usejarvis import router as usejarvis_router
 from routes.updates import router as updates_router
 from routes.lifeos import router as lifeos_router
+from routes.permissions import router as permissions_router
+from routes.emergency import router as emergency_router
+from routes.providers import router as providers_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -143,6 +146,9 @@ app.include_router(day_start_router)
 app.include_router(usejarvis_router)
 app.include_router(updates_router)
 app.include_router(lifeos_router)
+app.include_router(permissions_router)
+app.include_router(emergency_router)
+app.include_router(providers_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -183,6 +189,7 @@ def spa_fallback(full_path: str):
         "backup/", "diagnostics/", "security/", "update/", "ui/", "knowledge/", "voice/",
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/",
+        "permissions/", "providers/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
