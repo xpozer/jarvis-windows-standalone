@@ -71,6 +71,7 @@ export function IronManShell({
   conversation = [],
 }: IronManShellProps) {
   const [input, setInput] = useState("");
+  const [hotkeyRunnerState, setHotkeyRunnerState] = useState<"running" | "stopped" | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [briefingSummary, setBriefingSummary] = useState<{
@@ -246,6 +247,34 @@ export function IronManShell({
       window.clearInterval(timer);
     };
   }, [workspaces.active, thinking, conversation.length]);
+
+  async function fetchHotkeyRunnerStatus() {
+    try {
+      const res = await fetch("/dictation/hotkey-runner/status");
+      if (!res.ok) return;
+      const data = await res.json() as { state?: string };
+      setHotkeyRunnerState(data.state === "running" ? "running" : "stopped");
+    } catch {
+      // silent: don't show button
+    }
+  }
+
+  useEffect(() => {
+    void fetchHotkeyRunnerStatus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps — one-shot status poll
+
+  async function toggleHotkeyRunner() {
+    if (hotkeyRunnerState === null) return;
+    const endpoint = hotkeyRunnerState === "running"
+      ? "/dictation/hotkey-runner/stop"
+      : "/dictation/hotkey-runner/start";
+    try {
+      await fetch(endpoint, { method: "POST" });
+      await fetchHotkeyRunnerStatus();
+    } catch {
+      // silent
+    }
+  }
 
   // First-run wizard: show on startup if setup is not complete
   useEffect(() => {
@@ -495,6 +524,18 @@ export function IronManShell({
             {wake.status.running ? "WAKE ON" : "WAKE OFF"}
           </span>
         </div>
+      )}
+
+      {hotkeyRunnerState !== null && (
+        <button
+          type="button"
+          className={`iron-man-hotkey-toggle ${hotkeyRunnerState === "running" ? "active" : "off"}`}
+          onClick={() => void toggleHotkeyRunner()}
+          aria-pressed={hotkeyRunnerState === "running"}
+          title={hotkeyRunnerState === "running" ? "Diktat-Hotkey aktiv — klicken zum Stoppen" : "Diktat-Hotkey aus — klicken zum Starten"}
+        >
+          {hotkeyRunnerState === "running" ? "HOTKEY ON" : "HOTKEY OFF"}
+        </button>
       )}
 
       {ambient.enabled && (
