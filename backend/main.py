@@ -92,6 +92,24 @@ classify_agent = core.classify_agent
 ollama_online = core.ollama_online
 
 
+async def proactive_evaluation_loop():
+    while True:
+        try:
+            await asyncio.sleep(60)
+            # Check quiet hours before evaluating
+            from services.proactive_triggers import in_quiet_hours, read_state
+            state = read_state()
+            if not in_quiet_hours(state["settings"]):
+                from services.proactive_agent import evaluate_triggers
+                fired = evaluate_triggers()
+                if fired:
+                    log("INFO", "proactive.auto_fired", count=len(fired))
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            log("WARN", "proactive.loop_error", error=str(e))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await on_startup()
@@ -99,12 +117,18 @@ async def lifespan(app: FastAPI):
 
     realtime_bus.bind_loop(asyncio.get_running_loop())
     telemetry_task = asyncio.create_task(telemetry_loop())
+    proactive_task = asyncio.create_task(proactive_evaluation_loop())
     try:
         yield
     finally:
         telemetry_task.cancel()
+        proactive_task.cancel()
         try:
             await telemetry_task
+        except (asyncio.CancelledError, Exception):
+            pass
+        try:
+            await proactive_task
         except (asyncio.CancelledError, Exception):
             pass
 
