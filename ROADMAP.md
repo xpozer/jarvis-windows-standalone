@@ -611,3 +611,185 @@ B10 is done when:
 - landing page is live
 - demo video is online
 - Show HN post is prepared
+
+---
+
+# B12 All-Day Assistant: Hardening and Polish
+
+> Strategic note: B11 (Daily Life Layer) has been delivered as a foundation. B12 is the hardening layer that turns foundation APIs into a product a normal user can rely on every day.
+
+## Goal
+
+A non-technical Windows user opens JARVIS and uses it all day without:
+- reading documentation
+- opening a terminal
+- knowing what MCP or pyautogui means
+- worrying about their data
+
+## Why B12 and not more B10 subtracks
+
+B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on depth, reliability and UX polish — the difference between "it exists" and "I use it every day".
+
+## Milestones
+
+### M1: Daily Home + Today Briefing UI
+**Goal:** Replace the current chat-first landing page with a "Today" view.
+**User value:** First screen shows: greeting, today's tasks, email count, active focus session, pending approvals, and one quick-action bar.
+**Tasks:**
+- [ ] `DailyHomePanel.tsx` — Today view component
+- [ ] Wire `GET /api/briefing/today` into frontend home
+- [ ] Quick-action bar: Start Focus, Capture, Emergency Stop
+- [ ] Pending approval badge in header
+**Acceptance:** A new user opening JARVIS sees their day at a glance without navigating.
+**Risk:** UI churn if Today data sources are unreliable — mitigate with graceful empty states.
+**Tests:** Smoke test with empty data, populated data, and missing email config.
+
+### M2: Workspace / Life Areas
+**Goal:** JARVIS can switch between Work, Private, Learning and Project contexts.
+**User value:** Work chat stays separate from personal notes. Each workspace has its own memory, tools and document collection.
+**Tasks:**
+- [ ] Workspace selector in sidebar (reuse existing `/workspaces` route)
+- [ ] Per-workspace memory scope (tag all facts with workspace_id)
+- [ ] Per-workspace document collection filter
+- [ ] Workspace-specific tool permissions (read/write/full per workspace)
+- [ ] Default workspace set in first-run wizard
+**Acceptance:** Switching workspace changes memory context and available documents.
+**Risk:** Memory migration for existing users.
+**Dependencies:** B7 Memory Control Center, existing workspaces route.
+
+### M3: Memory Kernel 2.0 — Scopes + Explainability
+**Goal:** Memory has scopes (user/workspace/session/agent/run), sources, confidence and "why was this remembered?"
+**User value:** Users trust memory because they can see where it came from and delete specific entries.
+**Tasks:**
+- [ ] Add `scope` field: user | workspace | session | agent | run
+- [ ] Add `source` field: who/what created this memory entry
+- [ ] Add `confidence` field: 0.0–1.0
+- [ ] Add `why` field: brief reason for creation
+- [ ] Memory Control Center UI shows scope + source + why
+- [ ] Memory export includes all fields
+- [ ] Memory-Off toggle per workspace
+**Acceptance:** Every memory entry shows: what, when, why, from which scope, with what confidence.
+**Risk:** Backward compatibility with existing memory.json entries.
+**Dependencies:** B7 Memory Control Center, Mem0/Letta patterns (clean-room).
+
+### M4: Open Loop Radar + Smart Proactivity
+**Goal:** JARVIS surfaces things that need attention without nagging.
+**User value:** Overdue tasks, unanswered follow-ups, open loops, and time-triggered nudges appear at the right time with the right priority.
+**Tasks:**
+- [ ] Open Loop Radar service: scans tasks, reminders, contacts follow-ups, open_loops.json
+- [ ] Quiet hours config (no nudges 22:00–08:00)
+- [ ] DND integration: suppress nudges during focus sessions
+- [ ] "Nudge, don't nag" UX: max 3 nudges per day per category
+- [ ] Radar dashboard widget
+- [ ] Background scheduler for proactive_agent (APScheduler or asyncio)
+**Acceptance:** JARVIS sends ≤3 relevant nudges per day, respects quiet hours and focus mode.
+**Risk:** Notification fatigue. Mitigate with strict limits and easy snooze.
+**Dependencies:** B11.5 Focus Mode (DND flag), B11.4 Capture, B10.6 Proactive triggers.
+
+### M5: Voice — Always Available, Privacy-Safe
+**Goal:** Voice works globally via push-to-talk hotkey, with TTS responses, clear status indicators and no always-on mic.
+**User value:** Users can talk to JARVIS from any Windows app without switching windows.
+**Tasks:**
+- [ ] Implement real OS-level global hotkey (replace skeleton with pywin32 or keyboard lib)
+- [ ] Tray icon shows mic state: idle / listening / processing
+- [ ] TTS response optional (toggle in settings)
+- [ ] Voice status in main UI header
+- [ ] Microphone permission requested only on first use
+- [ ] Voice session logged to audit log
+**Acceptance:** User presses hotkey in any app → JARVIS listens → responds → tray icon returns to idle.
+**Risk:** Global hotkey conflicts. Mitigate with configurable key binding.
+**Dependencies:** B7 dictation foundation, existing voice route, TTS service.
+
+### M6: Communication Drafts — Email + Calendar, Approval-Gated
+**Goal:** JARVIS drafts emails and calendar events, shows them for review, and sends only after explicit approval.
+**User value:** "Draft a reply to the last email from Müller" → JARVIS composes → user approves → sent.
+**Tasks:**
+- [ ] Email draft agent: uses email_service + LLM to compose replies
+- [ ] Calendar event draft (ICS format, no auto-send)
+- [ ] Draft review UI in Approval Center
+- [ ] Email send only after approval (risk: medium)
+- [ ] Calendar create only after approval (risk: medium)
+- [ ] Contact memory integration: draft uses contact notes
+**Acceptance:** No email or calendar event is sent without explicit user approval in the Approval Center.
+**Risk:** LLM-generated drafts sent incorrectly. Mitigate with mandatory approval gate.
+**Dependencies:** B11.1 Email, B11.3 Contacts, B7 Approval Center.
+
+### M7: Mobile Companion — Push + QR Pairing
+**Goal:** Mobile companion works with push notifications, QR pairing and HTTPS on LAN.
+**User value:** User gets a push notification on their phone when a focus session ends or a briefing is ready.
+**Tasks:**
+- [ ] QR code pairing: generate QR with IP + token on desktop
+- [ ] Web Push API integration (service worker in mobile.html)
+- [ ] HTTPS with mkcert for LAN (documented setup)
+- [ ] Offline queue: IndexedDB buffer for when backend is unreachable
+- [ ] Approval on mobile: approve/reject pending actions from phone
+**Acceptance:** User scans QR on phone → connected → receives push notification → can approve actions.
+**Risk:** LAN HTTPS setup is still a developer task for most users.
+**Dependencies:** B10.7 Mobile foundation, B7 Approval Center.
+
+### M8: Computer Use Safety Hardening
+**Goal:** Computer Use is safe enough for power users with clear confirmation UI.
+**User value:** "Click the Save button in Excel" works, but JARVIS shows exactly what it will do before acting.
+**Tasks:**
+- [ ] WindowsAllowlist for Computer Use: only allowed windows can receive clicks
+- [ ] Per-action ConfirmationFlow UI (show screenshot + planned action before executing)
+- [ ] ComputerAgent: plan multi-step sequences (click, type, verify)
+- [ ] pyautogui added to optional deps in pyproject.toml
+- [ ] Computer Use log visible in Audit Log
+**Acceptance:** Every click/type/hotkey shows a preview dialog before executing.
+**Risk:** ConfirmationFlow adds friction — acceptable tradeoff for safety.
+**Dependencies:** B10.4 Computer Use foundation, B2 ConfirmationFlow.
+
+### M9: Tool / MCP Trust Center
+**Goal:** Users can import, review, risk-level and enable/disable MCP servers and tools from a UI.
+**User value:** "I want to add a filesystem MCP server" → user pastes URL → JARVIS tests it, shows available tools, assigns risk levels → user enables.
+**Tasks:**
+- [ ] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
+- [ ] MCP stdio transport (for local MCP servers, not just HTTP)
+- [ ] Tool results shown in chat
+- [ ] MCP tools auto-registered in ToolRegistry on startup
+- [ ] Tool trust levels: trusted / untrusted / blocked
+**Acceptance:** A non-developer can add an MCP server from a URL and see what it can do.
+**Risk:** Malicious MCP servers. Mitigate with explicit enable step and risk review.
+**Dependencies:** B10.3 MCP foundation.
+
+### M10: Release / Onboarding Polish
+**Goal:** A real Windows user downloads JARVIS.exe, runs it, completes first-run, and is productive in 5 minutes.
+**User value:** Zero-friction first impression that builds trust.
+**Tasks:**
+- [ ] Inno Setup .exe build in CI (Windows runner)
+- [ ] First-run wizard UI (multi-step frontend using first_run API)
+- [ ] Auto-update notification in UI
+- [ ] Tray icon (minimize to tray, show status)
+- [ ] Clean-machine install test documented
+- [ ] Signed .exe (code signing certificate required)
+- [ ] README screenshots and demo GIF
+**Acceptance:** New user on clean Windows 11 machine: download → install → complete wizard → first successful chat. Under 5 minutes.
+**Risk:** Code signing requires a real certificate. Mitigate with unsigned release note.
+**Dependencies:** B10.8 Installer foundation, B7 First-run wizard.
+
+## Definition of Done for B12
+
+B12 is done when:
+- A non-technical user completes first-run in under 5 minutes on a clean machine
+- The Today view shows meaningful data from day one
+- Memory is visible, scopable and deletable per entry
+- Voice push-to-talk works globally without a terminal
+- Email drafts go through Approval Center before sending
+- Mobile companion works over LAN with QR pairing
+- Computer Use requires confirmation before every action
+- MCP servers can be imported and trusted from a UI
+- JARVIS .exe installs silently and auto-updates
+
+## Recommended Order
+
+1. M10 Release Polish (unblocks all user testing)
+2. M1 Daily Home (first thing users see)
+3. M5 Voice (highest daily-use value)
+4. M3 Memory Kernel 2.0 (trust foundation)
+5. M4 Open Loop Radar (proactivity without annoyance)
+6. M2 Workspaces (context isolation)
+7. M6 Communication Drafts (email workflows)
+8. M8 Computer Use Safety (power user feature)
+9. M9 MCP Trust Center (ecosystem)
+10. M7 Mobile Push + QR (companion layer)
