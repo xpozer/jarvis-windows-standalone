@@ -650,7 +650,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** JARVIS can switch between Work, Private, Learning and Project contexts.
 **User value:** Work chat stays separate from personal notes. Each workspace has its own memory, tools and document collection.
 **Tasks:**
-- [ ] Workspace selector in sidebar (reuse existing `/workspaces` route)
+- [x] Workspace selector in sidebar (reuse existing `/workspaces` route)
 - [ ] Per-workspace memory scope (tag all facts with workspace_id)
 - [x] Per-workspace document collection filter for Document Chat ingest/search.
 - [ ] Workspace-specific tool permissions (read/write/full per workspace)

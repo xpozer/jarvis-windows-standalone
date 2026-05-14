@@ -19,6 +19,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 
 - B8 M2 SkillCompat execution foundation: Python subprocess runner, timeout, stdout/stderr caps, sanitized env, filesystem allowlist, approval gate for medium/high risk skills and `SkillExecuted`/`SkillFailed` audit events.
 - B12 M2 Workspace/Life Areas slice: Document Chat ingest/search can scope documents by `workspace_id`.
+- B12 M2 Workspace/Life Areas UI slice: classic sidebar now exposes the reusable Workspace selector and keeps chat `workspace_id` routing aligned with the selected workspace.
 
 ### Fixed
 
