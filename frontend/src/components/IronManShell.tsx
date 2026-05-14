@@ -260,8 +260,17 @@ export function IronManShell({
   }
 
   useEffect(() => {
-    void fetchHotkeyRunnerStatus();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps — one-shot status poll
+    void (async () => {
+      try {
+        const res = await fetch("/dictation/hotkey-runner/status");
+        if (!res.ok) return;
+        const data = await res.json() as { state?: string };
+        setHotkeyRunnerState(data.state === "running" ? "running" : "stopped");
+      } catch {
+        // silent — button stays hidden
+      }
+    })();
+  }, []);
 
   async function toggleHotkeyRunner() {
     if (hotkeyRunnerState === null) return;
