@@ -6,6 +6,7 @@ from typing import Any
 
 import audit_log as audit
 from config import DATA_DIR
+from services import approval_center
 from utils import read_json, write_json
 
 DICTATION_STATE_FILE = DATA_DIR / "dictation_state.json"
@@ -94,17 +95,20 @@ def save_insert_plans(plans: list[dict[str, Any]]) -> None:
 
 def status() -> dict[str, Any]:
     state = load_state()
+    plans = list_insert_plans(100)
     return {
         "ok": True,
         "state": state,
         "draft_count": len(list_drafts(100)),
-        "insert_plan_count": len(list_insert_plans(100)),
+        "insert_plan_count": len(plans),
+        "approval_linked_plan_count": len([plan for plan in plans if plan.get("approval_id")]),
         "safety": {
             "mic_default_off": True,
             "push_to_talk_required": True,
             "direct_insert_enabled": False,
             "default_insert_policy": "clipboard_review",
             "global_hotkey_registered": False,
+            "approval_required_for_direct_insert": True,
         },
     }
 
@@ -232,6 +236,22 @@ def _find_draft(draft_id: str) -> dict[str, Any] | None:
     return None
 
 
+def _find_plan(plan_id: str) -> dict[str, Any] | None:
+    for plan in list_insert_plans(200):
+        if plan.get("id") == plan_id:
+            return plan
+    return None
+
+
+def _save_plan_update(updated_plan: dict[str, Any]) -> None:
+    plans = list_insert_plans(200)
+    for index, plan in enumerate(plans):
+        if plan.get("id") == updated_plan.get("id"):
+            plans[index] = updated_plan
+            break
+    save_insert_plans(plans)
+
+
 def create_insert_plan(draft_id: str, target_app: str = "active_app", method: str = "clipboard_review") -> dict[str, Any]:
     method = str(method or "clipboard_review").strip()
     if method not in ALLOWED_INSERT_METHODS:
@@ -247,6 +267,9 @@ def create_insert_plan(draft_id: str, target_app: str = "active_app", method: st
         "status": "planned",
         "requires_confirmation": True,
         "direct_insert_enabled": False,
+        "approval_required": method == "planned_direct_insert",
+        "approval_id": None,
+        "approval_status": None,
         "text_preview": str(draft.get("text") or "")[:240],
         "created_at": now_iso(),
         "updated_at": now_iso(),
@@ -266,6 +289,59 @@ def create_insert_plan(draft_id: str, target_app: str = "active_app", method: st
     except Exception:
         pass
     return {"ok": True, "plan": plan}
+
+
+def request_insert_plan_approval(plan_id: str, reason: str = "") -> dict[str, Any]:
+    plan = _find_plan(plan_id)
+    if not plan:
+        return {"ok": False, "error": "insert plan not found"}
+    draft = _find_draft(str(plan.get("draft_id") or ""))
+    if not draft:
+        return {"ok": False, "error": "draft not found"}
+    if plan.get("approval_id"):
+        approval = approval_center.get_approval(str(plan.get("approval_id")))
+        return {"ok": True, "plan": plan, "approval": approval.get("approval"), "already_requested": True}
+
+    approval_result = approval_center.request_approval(
+        title="Review dictation insert plan",
+        description=(
+            "JARVIS wants approval before a dictated text can be inserted into another application. "
+            "Direct insertion remains disabled until an approved executor exists."
+        ),
+        risk_level="medium",
+        action_type="dictation.insert_plan",
+        payload={
+            "plan_id": plan.get("id"),
+            "draft_id": plan.get("draft_id"),
+            "target_app": plan.get("target_app"),
+            "method": plan.get("method"),
+            "text_preview": plan.get("text_preview"),
+            "full_text_length": len(str(draft.get("text") or "")),
+            "direct_insert_enabled": False,
+            "reason": reason,
+        },
+        source="dictation",
+    )
+    if not approval_result.get("ok"):
+        return {"ok": False, "error": approval_result.get("error") or "approval request failed"}
+    approval = approval_result.get("approval") or {}
+    plan["approval_id"] = approval.get("id")
+    plan["approval_status"] = approval.get("status")
+    plan["status"] = "awaiting_approval"
+    plan["updated_at"] = now_iso()
+    _save_plan_update(plan)
+    try:
+        audit.log_action(
+            "DictationInsertPlanApprovalRequested",
+            agent="voice",
+            tool="dictation",
+            risk_level="medium",
+            result=plan.get("text_preview") or "",
+            meta={"plan_id": plan.get("id"), "approval_id": approval.get("id"), "target_app": plan.get("target_app")},
+        )
+    except Exception:
+        pass
+    return {"ok": True, "plan": plan, "approval": approval, "already_requested": False}
 
 
 def mark_inserted(draft_id: str, method: str = "clipboard_review") -> dict[str, Any]:

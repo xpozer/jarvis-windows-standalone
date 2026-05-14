@@ -97,6 +97,7 @@ Core workstreams:
 | Hotkey plan | high | implemented as planned state |
 | Hotkey runner prototype | high | implemented foundation |
 | Insert plan | high | implemented as plan, direct insertion disabled |
+| Dictation insert plan approvals | high | implemented foundation |
 | Local document ingestion | high | implemented foundation |
 | Source-linked document chat | high | implemented foundation |
 | Browser research with citations | high | implemented foundation |
@@ -105,7 +106,7 @@ Core workstreams:
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | implemented foundation |
 | Friendly DiagCenter messages | high | implemented foundation |
-| Connect dictation insert plans to Approval Center | high | planned |
+| Native Windows tray hotkey runner | high | planned |
 
 ### B8 SkillCompat
 
@@ -163,6 +164,7 @@ docs/b10-platform-expansion.md
 | `docs/b7-first-run-foundation.md` | first-run setup foundation |
 | `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
 | `docs/b7-global-dictation-hotkey-prototype.md` | global dictation hotkey prototype |
+| `docs/b7-dictation-insert-plan-approvals.md` | dictation insert plan approvals foundation |
 | `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
 | `docs/b7-approval-center-foundation.md` | approval center foundation |
@@ -189,7 +191,8 @@ docs/b10-platform-expansion.md
 | PR #111 B10 Platform Expansion roadmap | merged into `main` |
 | PR #112 Memory Control Center Foundation | merged into `main` |
 | PR #113 Friendly DiagCenter Messages | merged into `main` |
-| Global Dictation Hotkey Prototype | in progress in bundled B7 PR |
+| PR #114 Global Dictation Hotkey Prototype | merged into `main` |
+| Dictation Insert Plan Approvals | in progress in bundled B7 PR |
 
 ## Risks
 
@@ -199,7 +202,7 @@ docs/b10-platform-expansion.md
 | Setup friction blocks adoption | high | One-click setup is still a priority; Friendly DiagCenter reduces troubleshooting friction |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; native OS hook still pending |
-| User trust in automation | medium | Approval Center foundation exists; execution integration still pending |
+| User trust in automation | medium | Approval Center is connected to dictation insert plans; approved executor still pending |
 | Memory feels creepy | medium | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
@@ -210,24 +213,25 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-After Global Dictation Hotkey Prototype is merged, the next implementation step should be:
+After Dictation Insert Plan Approvals is merged, the next implementation step should be:
 
 ```text
-feat: connect dictation insert plans to Approval Center
+feat: add native Windows tray hotkey runner
 ```
 
 Expected scope:
 
-- create Approval Center request from dictation insert plan
-- show target app, method and text preview
-- require approval for planned direct insert
-- keep direct insertion disabled until approved executor exists
+- lightweight tray runner script or sidecar
+- OS-level hotkey registration
+- event bridge to `/dictation/hotkey-runner/signal`
+- visible runner status
+- no direct insert without approval
 - tests and documentation
 
 After that:
 
 ```text
-feat: add native Windows tray hotkey runner
+feat: add approved clipboard insert executor
 ```
 
 ## Quality Gate for Future Work
