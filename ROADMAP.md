@@ -13,6 +13,7 @@ The new priority order is:
 1. **B7 Everyday Operator**: mass adoption layer for normal Windows users.
 2. **B8 SkillCompat**: ecosystem compatibility and community skill growth.
 3. **B9 IndustrialPlugin**: specialized industrial credibility and domain depth.
+4. **B10 Platform Expansion**: consumer platform layer with multi-provider brain, MCP, Computer Use, mobile companion, installer and launch package.
 
 The industrial use case stays important, but it moves behind the broader everyday product layer. The first public value proposition must be understandable without SAP, VDE, DGUV or industrial planning knowledge.
 
@@ -550,3 +551,71 @@ Measured 90 days after public B9 release:
 | Reddit comments | 100 |
 | HN Show comments | 30 |
 | Critical compliance issues | 0 |
+
+---
+
+# B10 Platform Expansion: From Tool to Platform
+
+## Goal and Strategic Lever
+
+B10 is the post-B7/B8/B9 consumer platform expansion. It keeps Windows-only scope for now, but opens backend, frontend and installer toward the private user market.
+
+Strategic lever: after the Everyday Operator foundation exists, JARVIS needs broader platform capabilities that users already expect from PyGPT, Jan, LM Studio, OpenClaw, Leon, Hermes, Open WebUI and AnythingLLM style products.
+
+Full specification:
+
+```text
+docs/b10-platform-expansion.md
+```
+
+## Scope
+
+B10 contains ten subtracks:
+
+1. **B10.1 Multi-Provider Brain**: provider adapters for cloud and local models, ModelRouter, per-agent model choice, encrypted API keys and fallback chain.
+2. **B10.2 Local Models as Default**: Ollama auto-detection, onboarding model picker, hardware check, local embeddings and Privacy Mode.
+3. **B10.3 MCP as Standard Tool Layer**: MCP client in ToolRegistry, MCP server configuration UI, auto-discovery and RiskLevel mapping.
+4. **B10.4 Computer Use**: ComputerAgent with screenshot, click, type, scroll and hotkey tools, protected by permission prompts.
+5. **B10.5 Visible Permission Model**: dashboard prompts, RiskBadges, permission history, default profiles and emergency stop button.
+6. **B10.6 Proactivity**: ProactiveAgent with time, event and threshold triggers, briefings and nudges.
+7. **B10.7 Mobile Companion**: token-auth API, mobile PWA, secure bridge, offline queue and push notifications.
+8. **B10.8 Onboarding and Installer**: single `.exe`, wizard, auto-update and Doctor Tool replacing script sprawl.
+9. **B10.9 Skill Marketplace**: skill format, drag-and-drop ZIP loader, GitHub registry source, browser UI and sandbox.
+10. **B10.10 Marketing Foundation**: landing page, demo video, comparison table, posting plan and community channels.
+
+## Recommended Order
+
+1. B10.5 Permissions foundation
+2. B10.1 Multi-Provider and B10.2 Local Models in parallel
+3. B10.3 MCP Client
+4. B10.8 Installer and Onboarding
+5. B10.6 Proactivity
+6. B10.7 Mobile PWA
+7. B10.4 Computer Use
+8. B10.9 Skill Marketplace
+9. B10.10 Marketing Launch
+
+## Boundaries
+
+B10 does not include:
+
+- Mac support
+- Linux support
+- own LLM training
+- voice cloning
+- multi-user administration
+
+JARVIS stays single-user and Windows-only for this block.
+
+## Definition of Done
+
+B10 is done when:
+
+- a non-technical user installs JARVIS through one installer
+- the user chooses Privacy Mode in the wizard
+- the user has a working assistant with an Ollama model after five minutes
+- calendar integration and Telegram or Mobile bridge are available
+- a power user can enable cloud model, MCP server, Computer Use and a marketplace skill in the same installation
+- landing page is live
+- demo video is online
+- Show HN post is prepared
