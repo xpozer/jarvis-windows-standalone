@@ -52,6 +52,7 @@ from routes.mcp import router as mcp_router
 from routes.doctor import router as doctor_router
 from routes.wizard import router as wizard_router
 from routes.proactive import router as proactive_router
+from routes.mobile import router as mobile_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -157,6 +158,7 @@ app.include_router(mcp_router)
 app.include_router(doctor_router)
 app.include_router(wizard_router)
 app.include_router(proactive_router)
+app.include_router(mobile_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -198,7 +200,7 @@ def spa_fallback(full_path: str):
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
         "diagnostic/", "work/", "deep/", "self-check", "export/",
         "permissions/", "providers/", "mcp/",
-        "doctor/", "wizard/", "proactive/",
+        "doctor/", "wizard/", "proactive/", "mobile/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
