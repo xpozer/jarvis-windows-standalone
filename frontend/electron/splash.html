@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #050508;
+    color: #fff;
+    font-family: 'Consolas', 'Courier New', monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+
+  .orb-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-bottom: 32px;
+  }
+
+  .orb {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%,
+      rgba(0, 212, 255, 0.9) 0%,
+      rgba(0, 100, 180, 0.6) 40%,
+      rgba(0, 20, 60, 0.3) 70%,
+      transparent 100%);
+    box-shadow:
+      0 0 40px rgba(0, 212, 255, 0.5),
+      0 0 80px rgba(0, 100, 200, 0.25),
+      inset 0 0 30px rgba(0, 212, 255, 0.1);
+    animation: orb-pulse 2s ease-in-out infinite;
+  }
+
+  .orb-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    animation: orb-ring-spin 6s linear infinite;
+  }
+
+  .orb-ring::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: 50%;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: rgba(0, 212, 255, 0.8);
+    box-shadow: 0 0 6px rgba(0, 212, 255, 1);
+    transform: translateX(-50%);
+  }
+
+  @keyframes orb-pulse {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+
+  @keyframes orb-ring-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .logo {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+    margin-bottom: 6px;
+  }
+
+  .tagline {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(0, 212, 255, 0.45);
+    margin-bottom: 32px;
+    text-transform: uppercase;
+  }
+
+  .status-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(0, 212, 255, 0.7);
+    animation: dot-blink 1s ease-in-out infinite;
+  }
+
+  @keyframes dot-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  #status {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(0, 212, 255, 0.55);
+  }
+
+  .version {
+    position: absolute;
+    bottom: 16px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.12);
+  }
+</style>
+</head>
+<body>
+  <div class="orb-wrap">
+    <div class="orb"></div>
+    <div class="orb-ring"></div>
+  </div>
+  <div class="logo">JARVIS</div>
+  <div class="tagline">Local-First AI Assistant</div>
+  <div class="status-wrap">
+    <div class="dot"></div>
+    <span id="status">Initialisierung…</span>
+  </div>
+  <div class="version">v1.0.0</div>
+</body>
+</html>
