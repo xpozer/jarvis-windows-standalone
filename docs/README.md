@@ -23,6 +23,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`architecture/B7_EVERYDAY_OPERATOR.md`](architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture for everyday Windows users |
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
 | [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
+| [`b7-global-dictation-hotkey-prototype.md`](b7-global-dictation-hotkey-prototype.md) | B7 global dictation hotkey prototype with safe signal bridge |
 | [`b7-local-document-chat-foundation.md`](b7-local-document-chat-foundation.md) | B7 local document upload, chunking and source-linked Q&A foundation |
 | [`b7-browser-research-source-capture.md`](b7-browser-research-source-capture.md) | B7 browser research with captured sources and local history |
 | [`b7-approval-center-foundation.md`](b7-approval-center-foundation.md) | B7 pending action review, RiskLevel display and approval decisions |
