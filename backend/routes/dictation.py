@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 
-from services import dictation
+from services import dictation, dictation_hotkey
 
 router = APIRouter(prefix="/dictation", tags=["dictation"])
 
@@ -17,7 +17,9 @@ async def read_body(req: Request) -> dict:
 
 @router.get("/status")
 def api_dictation_status():
-    return dictation.status()
+    data = dictation.status()
+    data["hotkey_runner"] = dictation_hotkey.status().get("state")
+    return data
 
 
 @router.post("/start")
@@ -35,7 +37,36 @@ async def api_dictation_stop(req: Request):
 @router.post("/hotkey")
 async def api_dictation_hotkey(req: Request):
     body = await read_body(req)
-    return dictation.update_hotkey(body)
+    dictation.update_hotkey(body)
+    return dictation_hotkey.configure(
+        combo=str(body.get("combo") or "").strip() or None,
+        enabled=bool(body.get("enabled")) if "enabled" in body else None,
+    )
+
+
+@router.get("/hotkey-runner/status")
+def api_dictation_hotkey_runner_status():
+    return dictation_hotkey.status()
+
+
+@router.post("/hotkey-runner/start")
+def api_dictation_hotkey_runner_start():
+    return dictation_hotkey.start_runner()
+
+
+@router.post("/hotkey-runner/stop")
+def api_dictation_hotkey_runner_stop():
+    return dictation_hotkey.stop_runner()
+
+
+@router.post("/hotkey-runner/signal")
+async def api_dictation_hotkey_runner_signal(req: Request):
+    body = await read_body(req)
+    result = dictation_hotkey.signal_pressed(source=str(body.get("source") or "manual"))
+    if not result.get("ok"):
+        raise HTTPException(status_code=409, detail=result)
+    dictation.start_session(source="hotkey_runner")
+    return result
 
 
 @router.post("/transcribe")

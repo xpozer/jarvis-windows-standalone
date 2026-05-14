@@ -94,7 +94,8 @@ Core workstreams:
 | Dictate Anywhere state | high | implemented foundation |
 | Whisper dictation capture | high | implemented foundation |
 | Browser microphone recording | high | implemented foundation |
-| Hotkey plan | high | implemented as planned state, no native registration yet |
+| Hotkey plan | high | implemented as planned state |
+| Hotkey runner prototype | high | implemented foundation |
 | Insert plan | high | implemented as plan, direct insertion disabled |
 | Local document ingestion | high | implemented foundation |
 | Source-linked document chat | high | implemented foundation |
@@ -104,7 +105,7 @@ Core workstreams:
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | implemented foundation |
 | Friendly DiagCenter messages | high | implemented foundation |
-| Global dictation hotkey prototype | high | planned |
+| Connect dictation insert plans to Approval Center | high | planned |
 
 ### B8 SkillCompat
 
@@ -161,6 +162,7 @@ docs/b10-platform-expansion.md
 | `docs/architecture/B7_EVERYDAY_OPERATOR.md` | mass adoption architecture |
 | `docs/b7-first-run-foundation.md` | first-run setup foundation |
 | `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
+| `docs/b7-global-dictation-hotkey-prototype.md` | global dictation hotkey prototype |
 | `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
 | `docs/b7-approval-center-foundation.md` | approval center foundation |
@@ -186,16 +188,17 @@ docs/b10-platform-expansion.md
 | PR #110 Approval Center Foundation | merged into `main` |
 | PR #111 B10 Platform Expansion roadmap | merged into `main` |
 | PR #112 Memory Control Center Foundation | merged into `main` |
-| Friendly DiagCenter Messages | in progress in bundled B7 PR |
+| PR #113 Friendly DiagCenter Messages | merged into `main` |
+| Global Dictation Hotkey Prototype | in progress in bundled B7 PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
 | Product still feels too technical | low | First-run, dictation, document chat, research, approvals, memory and diagnostics pages now provide user-facing flows |
-| Setup friction blocks adoption | high | One-click setup is still a priority; Friendly DiagCenter now reduces troubleshooting friction |
+| Setup friction blocks adoption | high | One-click setup is still a priority; Friendly DiagCenter reduces troubleshooting friction |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
-| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
+| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; native OS hook still pending |
 | User trust in automation | medium | Approval Center foundation exists; execution integration still pending |
 | Memory feels creepy | medium | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
@@ -207,25 +210,24 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-After Friendly DiagCenter Messages is merged, the next implementation step should be:
+After Global Dictation Hotkey Prototype is merged, the next implementation step should be:
 
 ```text
-feat: add global dictation hotkey prototype
+feat: connect dictation insert plans to Approval Center
 ```
 
 Expected scope:
 
-- native Windows hotkey runner prototype
-- configurable hotkey from existing dictation hotkey state
-- push-to-talk event bridge
-- status endpoint
-- safe fallback to clipboard review
-- no direct app insertion without Approval Center path
+- create Approval Center request from dictation insert plan
+- show target app, method and text preview
+- require approval for planned direct insert
+- keep direct insertion disabled until approved executor exists
+- tests and documentation
 
 After that:
 
 ```text
-feat: connect dictation insert plans to Approval Center
+feat: add native Windows tray hotkey runner
 ```
 
 ## Quality Gate for Future Work
