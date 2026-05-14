@@ -37,7 +37,7 @@ B9 IndustrialPlugin
 B10 Platform Expansion
 ```
 
-B7 foundation is now functionally complete.
+B7 foundation is functionally complete and now documented for release hardening.
 
 The next strategic implementation phase is B8 SkillCompat, unless B7 product hardening is intentionally prioritized first.
 
@@ -51,9 +51,9 @@ The public-facing product promise is:
 |---|---:|---|
 | Default branch | clean | `main` is the active strategic branch |
 | Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
-| README | current | Repositioned around Everyday Operator and mass-user value |
+| README | current | Repositioned around B7 Foundation Complete and user-facing pages |
 | ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
-| Documentation index | current | `docs/README.md` links the main docs including B7 completion and B10 |
+| Documentation index | current | `docs/README.md` links B7 completion, release notes, smoke test and release checklist |
 | Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
 | Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
 | Credential / Permission Vault | present | MVP foundation is in `main` |
@@ -65,10 +65,10 @@ The public-facing product promise is:
 | B1 Foundation | complete | Local state, data model, AuditLog and AgentRegistry foundation |
 | B2 Agent System | complete | ToolRegistry, RiskLevels, ConfirmationFlow, schema validation and DiagAgent |
 | B3 WorkAgent + Knowledge | complete | SAP, Mail, LNW, FSM, VDE, DGUV, cost logic and knowledge chunks; now treated as specialist capability, not the main public positioning |
-| B4 DiagCenter 2.0 + Security | complete | Log analysis, fix mapping and WindowsAllowlist concept |
+| B4 DiagCenter 2.0 + Security | complete | Log analysis, error-to-fix mapping and WindowsAllowlist concept |
 | B5 Dashboard + UI | complete | HUD, UI pages, voice surfaces and mic default off principle |
 | B6 Installer + QA | complete | Windows installer, repair flow, release and QA foundation |
-| B7 Everyday Operator | foundation complete | Mass-user foundation exists; packaging and product hardening remain |
+| B7 Everyday Operator | foundation complete | Mass-user foundation exists; release hardening remains |
 
 ## B7 Everyday Operator Completion
 
@@ -106,10 +106,13 @@ Core workstreams:
 | Memory control center | high | implemented foundation |
 | Friendly DiagCenter messages | high | implemented foundation |
 
-B7 completion document:
+B7 documentation:
 
 ```text
 docs/b7-completion.md
+docs/b7-release-notes.md
+docs/b7-smoke-test.md
+docs/b7-release-checklist.md
 ```
 
 ## Active Roadmap
@@ -168,6 +171,9 @@ docs/b10-platform-expansion.md
 | `docs/ECOSYSTEM_REFERENCES.md` | external project inspiration and clean-room adoption rules |
 | `docs/architecture/B7_EVERYDAY_OPERATOR.md` | mass adoption architecture |
 | `docs/b7-completion.md` | B7 completion summary and smoke test |
+| `docs/b7-release-notes.md` | B7 release notes |
+| `docs/b7-smoke-test.md` | B7 foundation smoke test |
+| `docs/b7-release-checklist.md` | B7 release hardening checklist |
 | `docs/b7-first-run-foundation.md` | first-run setup foundation |
 | `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
 | `docs/b7-global-dictation-hotkey-prototype.md` | global dictation hotkey prototype |
@@ -200,7 +206,8 @@ docs/b10-platform-expansion.md
 | PR #113 Friendly DiagCenter Messages | merged into `main` |
 | PR #114 Global Dictation Hotkey Prototype | merged into `main` |
 | PR #115 Dictation Insert Plan Approvals | merged into `main` |
-| B7 Completion Bundle | in progress in bundled PR |
+| PR #116 B7 Completion Bundle | merged into `main` |
+| B7 Hardening Pass | in progress in documentation PR |
 
 ## Risks
 
@@ -214,14 +221,14 @@ docs/b10-platform-expansion.md
 | Memory feels creepy | low | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
-| Platform scope gets too large | medium | B7 is now foundation complete; B8/B9/B10 should be handled as separate phases |
-| Documentation drift | medium | Keep README, ROADMAP, PROJECT_STATUS and docs index synchronized |
+| Platform scope gets too large | medium | B7 is foundation complete; B8/B9/B10 should be handled as separate phases |
+| Documentation drift | low | README, ROADMAP, PROJECT_STATUS and docs index are aligned for B7 foundation complete |
 | License risk from ecosystem inspiration | medium | Use clean-room implementation and explicit license review before code reuse |
 | Protected standard text risk | high | No VDE/DIN/Beuth protected text in repository or fixtures |
 
 ## Next Best Step
 
-B7 foundation is complete.
+B7 foundation is complete and hardening documentation is in place.
 
 Recommended next phase:
 

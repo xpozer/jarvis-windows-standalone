@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml"><img src="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
-  <img src="https://img.shields.io/badge/version-B6.8.5-00d4ff.svg" alt="Version">
+  <img src="https://img.shields.io/badge/roadmap-B7%20Foundation%20Complete-00ff88.svg" alt="B7 Foundation Complete">
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-00ff88.svg" alt="Python">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-e6f1ff.svg" alt="Platform">
   <img src="https://img.shields.io/badge/license-MIT-8aa1bd.svg" alt="License">
@@ -12,14 +12,14 @@
 
 <p align="center">
   <b>Local-first Windows AI operator for everyday PC work.</b><br/>
-  Dictation · Local Documents · Research · Safe Actions · Memory Control · DiagCenter · Voice
+  Dictation · Local Documents · Research · Safe Actions · Memory Control · Friendly Diagnostics
 </p>
 
 <p align="center">
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
-  <a href="#b7-everyday-operator"><b>Everyday Operator</b></a> ·
-  <a href="#ecosystem-inspired-not-code-copied"><b>Ecosystem</b></a> ·
+  <a href="#b7-everyday-operator-foundation"><b>B7 Complete</b></a> ·
+  <a href="#everyday-entrypoints"><b>Everyday Entrypoints</b></a> ·
   <a href="#roadmap-priority"><b>Roadmap</b></a> ·
   <a href="ROADMAP.md"><b>Full Roadmap</b></a>
 </p>
@@ -28,70 +28,91 @@
 
 ## What is JARVIS?
 
-JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, draft everyday text, automate safe actions and keep your data private.
+JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate, understand your documents, research with sources, draft everyday text, approve safe actions and keep your data private.
 
-JARVIS started with strong industrial workflow capabilities, but the strategic priority is now broader: make the local Windows assistant useful for normal people first, then extend it through skills and specialist plugins.
+JARVIS started with strong industrial workflow capabilities. The current product direction is broader: make the local Windows assistant useful for normal people first, then expand it through skills and specialist plugins.
 
 The differentiator is industrial-grade safety for everyday use:
 
 - RiskLevels for tools and actions
 - ConfirmationFlow before side effects
+- Approval Center for reviewable actions
 - AuditLog for traceability
 - DiagCenter 2.0 for self-healing diagnostics
 - WindowsAllowlist for local filesystem boundaries
 - microphone default off
+- visible memory controls
+
+## B7 Everyday Operator Foundation
+
+**Status: foundation complete.**
+
+B7 does not mean JARVIS is a finished consumer product. It means the mass-user foundation exists and the remaining work is product hardening, packaging and B8/B9/B10 roadmap execution.
+
+Completion document: [`docs/b7-completion.md`](docs/b7-completion.md)
+
+A normal user can now follow this foundation flow:
+
+```text
+1. Open first-run setup.
+2. Check provider, microphone and workspace readiness.
+3. Record or upload audio.
+4. Transcribe through Whisper when installed.
+5. Create a dictation draft.
+6. Create an insert plan.
+7. Send the insert plan to Approval Center.
+8. Approve the plan.
+9. Use the approved clipboard executor.
+10. Upload local documents.
+11. Ask local document questions with source-linked answers.
+12. Run browser research with captured sources.
+13. Review pending actions in Approval Center.
+14. View, create, delete and export memory.
+15. Read diagnostics in plain language.
+```
+
+## Everyday Entrypoints
+
+When the backend is running, these are the user-facing pages for B7:
+
+| Page | Purpose |
+|---|---|
+| `/first-run.html` | first-run setup foundation |
+| `/dictate.html` | browser recording, Whisper upload, drafts, insert plans, approval request, approved clipboard executor |
+| `/documents.html` | local document upload and source-linked Q&A |
+| `/research.html` | browser research with captured sources and local history |
+| `/approvals.html` | pending action review with RiskLevel and approve/deny flow |
+| `/memory.html` | visible memory, manual facts, deletion and export |
+| `/diagnostics.html` | friendly diagnostics with next steps and repair hints |
+| `/diagnose.html` | technical diagnostics |
 
 ## What JARVIS should become
 
 | User job | Everyday value | Safety model |
 |---|---|---|
-| Dictate anywhere | Press hotkey, speak, insert text into any active app | visible recording state, approval policy where needed |
-| Understand documents | Drop PDFs, Word, Excel, text files and ask questions | local-first document processing, source references |
-| Research with sources | Research a topic and get cited summaries | source-first output, confidence notes |
-| Draft text | Emails, messages, notes, summaries and checklists | drafts before send or write |
-| Plan tasks | Daily plans, reminders and open loops | user-visible task state |
-| Safe actions | Let JARVIS prepare changes, then approve or deny | read/draft/execute model |
-| Memory control | Save only what you choose and delete it anytime | memory viewer, edit, delete and forget controls |
+| Dictate anywhere | Speak, review text and move it safely into another app | mic default off, draft first, approval where needed |
+| Understand documents | Upload PDFs, Word, Excel, text files and ask questions | local-first processing, source references |
+| Research with sources | Research a topic and get cited summaries | source-first output, local history |
+| Draft text | Emails, messages, notes, summaries and checklists | drafts before write or send |
+| Safe actions | Let JARVIS prepare changes, then approve or deny | Approval Center and RiskLevels |
+| Memory control | Save only useful context and delete it anytime | memory viewer, delete and export controls |
+| Troubleshooting | Understand what is wrong and what to do next | Friendly DiagCenter, technical view still available |
 
 ## Demo Flow
 
-The new mass-user demo flow is not industrial first. It is everyday first:
-
 ```text
-1. Install JARVIS.
-2. Complete first-run setup without a terminal.
-3. Press a hotkey and dictate into any active app.
-4. Drop a PDF or document folder into JARVIS.
-5. Ask a question and receive an answer with source references.
-6. Run a browser research task with citations.
-7. Create a draft email or message.
-8. Approve or reject any action before JARVIS changes something.
-9. View, edit or delete what JARVIS remembers.
+1. Start JARVIS.
+2. Open /first-run.html.
+3. Open /dictate.html and create a transcript draft.
+4. Create an insert plan and request approval.
+5. Open /approvals.html and approve the pending dictation request.
+6. Return to /dictate.html and run the approved clipboard executor.
+7. Open /documents.html and upload a test file.
+8. Ask a document question and check the source references.
+9. Open /research.html and run a source capture query.
+10. Open /memory.html and export memory.
+11. Open /diagnostics.html and check the friendly status output.
 ```
-
-## B7 Everyday Operator
-
-B7 is the new top roadmap priority.
-
-Goal:
-
-> Make JARVIS useful for a normal Windows user within the first 10 minutes.
-
-B7 focuses on:
-
-- one-click Windows onboarding
-- first-run wizard
-- plain language model/provider setup
-- microphone test and push-to-talk
-- global dictation hotkey
-- local document ingestion and chat
-- browser research with citations
-- draft writer for emails, messages and notes
-- Approval Center for safe actions
-- personal memory viewer/editor/delete
-- friendly diagnostics and repair
-
-Architecture: [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md)
 
 ## Ecosystem inspired, not code copied
 
@@ -110,13 +131,12 @@ Reference document: [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.m
 
 ## Roadmap Priority
 
-JARVIS is built on six completed core blocks and now shifts toward a mass-usable product path.
-
 | Priority | Block | Status | Purpose |
 |---:|---|---:|---|
-| 1 | B7 Everyday Operator | Planned | Mass adoption layer for normal Windows users |
+| 1 | B7 Everyday Operator Foundation | Complete | mass-user foundation for normal Windows users |
 | 2 | B8 SkillCompat | Planned | agentskills.io-compatible skill ecosystem bridge |
 | 3 | B9 IndustrialPlugin | Planned | specialist industrial skill pack and domain credibility |
+| 4 | B10 Platform Expansion | Documented | multi-provider, MCP, Computer Use, mobile, marketplace and launch layer |
 
 Existing foundation:
 
@@ -137,10 +157,10 @@ Full roadmap: [`ROADMAP.md`](ROADMAP.md)
 |---|---|---|---|---|
 | Primary focus | local-first Windows everyday operator | local-first personal AI framework | private local voice assistant | research system connecting LLMs with ML models |
 | Windows mass-user target | first-class roadmap priority | developer/research leaning | macOS-first emphasis in many flows | not a Windows product |
-| Dictation anywhere | B7 priority | not primary differentiator | strong feature direction | no |
-| Local document chat | B7 priority | possible through ecosystem | possible through tools | research-oriented |
-| Safe action model | RiskLevels + ConfirmationFlow + AuditLog | varies by agent | different control model | research orchestration |
-| Self-healing diagnostics | DiagCenter 2.0 | doctor-style checks | local diagnostics vary | no productized Windows layer |
+| Dictation anywhere | B7 foundation complete | not primary differentiator | strong feature direction | no |
+| Local document chat | B7 foundation complete | possible through ecosystem | possible through tools | research-oriented |
+| Safe action model | RiskLevels + ConfirmationFlow + Approval Center + AuditLog | varies by agent | different control model | research orchestration |
+| Self-healing diagnostics | DiagCenter 2.0 + friendly layer | doctor-style checks | local diagnostics vary | no productized Windows layer |
 | WindowsAllowlist boundary | yes | no dedicated equivalent | no dedicated equivalent | no |
 | Industrial plugin depth | B9 planned | compatible target | no | no |
 | License | MIT | Apache 2.0 | project license applies | MIT |
@@ -215,7 +235,7 @@ https://xpozer.github.io/jarvis-windows-standalone/
 | Approval Gates | JARVIS asks before side effects |
 | AuditLog | important actions are locally traceable |
 | WindowsAllowlist | local file access stays scoped |
-| Memory control | memory can be viewed, edited and deleted |
+| Memory control | memory can be viewed, deleted and exported |
 
 Report security issues privately. See [`SECURITY.md`](SECURITY.md).
 
@@ -224,6 +244,7 @@ Report security issues privately. See [`SECURITY.md`](SECURITY.md).
 | Document | Purpose |
 |---|---|
 | [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture |
+| [`docs/b7-completion.md`](docs/b7-completion.md) | B7 foundation completion summary |
 | [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md) | legacy B7 name, now B8 SkillCompat details |
 | [`docs/architecture/B8_INDUSTRIAL_PLUGIN.md`](docs/architecture/B8_INDUSTRIAL_PLUGIN.md) | legacy B8 name, now B9 IndustrialPlugin details |
 | [`COMPARISON.md`](COMPARISON.md) | project comparison |
@@ -251,9 +272,11 @@ npm run build
 
 | File | Purpose |
 |---|---|
-| [`ROADMAP.md`](ROADMAP.md) | B1 to B9 roadmap with B7 as top priority |
+| [`ROADMAP.md`](ROADMAP.md) | B1 to B10 roadmap |
 | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | current status, risks and next steps |
 | [`CHANGELOG.md`](CHANGELOG.md) | versioned changes |
+| [`docs/b7-smoke-test.md`](docs/b7-smoke-test.md) | B7 foundation smoke test |
+| [`docs/b7-release-checklist.md`](docs/b7-release-checklist.md) | B7 release hardening checklist |
 | [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan |
 | [`COMPARISON.md`](COMPARISON.md) | comparison against alternatives |
 | [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.md) | inspiration sources and clean-room adoption rules |

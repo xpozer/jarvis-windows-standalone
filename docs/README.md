@@ -12,6 +12,9 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`../ROADMAP.md`](../ROADMAP.md) | B1 to B10 roadmap with B7 foundation complete |
 | [`../PROJECT_STATUS.md`](../PROJECT_STATUS.md) | current project status and open risks |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | versioned changes |
+| [`b7-release-notes.md`](b7-release-notes.md) | B7 foundation release notes |
+| [`b7-smoke-test.md`](b7-smoke-test.md) | B7 foundation smoke test |
+| [`b7-release-checklist.md`](b7-release-checklist.md) | B7 release hardening checklist |
 | [`../LAUNCH.md`](../LAUNCH.md) | 90-day launch plan |
 | [`../COMPARISON.md`](../COMPARISON.md) | comparison against other projects |
 | [`../STRATEGY_INTERNAL.md`](../STRATEGY_INTERNAL.md) | internal strategy memo and positioning notes |
