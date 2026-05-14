@@ -127,45 +127,33 @@ docs/b7-release-checklist.md
 
 ### B8 SkillCompat
 
-Status: started, next strategic phase after B7 product hardening
+Status: M1 complete. M2 (subprocess sandbox) and M3 (catalog integration, revocation) not started.
 
-Goal:
+M1 delivered: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local skill registry, read-only compat API, SkillInstalled AuditLog event, DiagCenter malformed-manifest health checks.
 
-```text
-Load and execute agentskills.io-style skills through JARVIS with manifest validation, sandboxing, RiskLevel mapping, ConfirmationFlow and AuditLog.
-```
-
-Current foundation:
-
-```text
-B8 Manifest Registry slice started: Pydantic manifest models, permission-to-RiskLevel mapping, local installed skill registry, read-only compat API, SkillInstalled AuditLog event and DiagCenter malformed-manifest health checks.
-```
+Remaining: subprocess sandbox, timeout enforcement, filesystem allowlist validation, network-disabled default, revocation, rollback, CI validation workflow.
 
 ### B9 IndustrialPlugin
 
-Status: planned, third priority
-
-Goal:
-
-```text
-Create jarvis-industrial-de as a specialist industrial skill pack and JARVIS-native plugin.
-```
+Status: Repository `xpozer/jarvis-industrial-de` created and pushed with 5 initial modules (vde-lookup, sap-offer-builder, lnw-generator, cable-calc, im-quizmaster). Roadmap milestones M1/M2/M3 are not fully checked off — module implementations are manifests and stubs, not production-complete handlers.
 
 ### B10 Platform Expansion
 
-Status: documented, later platform phase
+Status: Foundation complete for all 10 subtracks (B10.1–B10.10). Every subtrack has a working API. Follow-up items (UI pages, background schedulers, stdio MCP transport, Computer Use confirmation UI, sandbox, installer CI, mobile push) are open.
 
-Goal:
+### B11 Daily Life Layer
 
-```text
-Turn JARVIS from a strong Windows assistant into a consumer platform with free model choice, MCP, Computer Use, visible permissions, proactivity, mobile companion, marketplace, installer and launch package.
-```
+Status: Foundation complete. Merged 2026-05-14.
 
-Main document:
+Delivered: Email (IMAP/SMTP), Smart Briefing, Contact Memory, Quick Capture, Focus Mode, Daily Review.
 
-```text
-docs/b10-platform-expansion.md
-```
+All 6 subtracks have working APIs. Production hardening (real email OAuth, background scheduler for proactivity, focus mode auto-end, mobile push) is open.
+
+### B12 All-Day Assistant: Hardening and Polish
+
+Status: Planned. See `ROADMAP.md` for full milestone breakdown.
+
+This is the next strategic block. It turns foundation APIs into a product a normal user can rely on every day.
 
 ## Recently Completed
 
@@ -189,6 +177,9 @@ docs/b10-platform-expansion.md
 | PR #117 B7 Hardening Documentation | merged into `main` |
 | PR #118 Desktop App Wrapper Prototype | merged into `main` |
 | One-click Windows Installer Candidate | in progress in bundled PR |
+| PR #123 B10 Platform Expansion Wave 1 | merged into `main` |
+| PR #124 B11 Daily Life Layer | merged into `main` |
+| PR #126 fix: wizard CI shims | merged into `main` |
 
 ## Risks
 
@@ -207,16 +198,22 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-After the One-click Windows Installer Candidate:
+**Immediate (CI):** PR #126 fixes the wizard CI break — merged.
+
+**Next implementation step:**
 
 ```text
-release: add GitHub Actions installer artifact workflow
+B12-M10: Release Polish
+feat: first-run wizard UI (multi-step frontend)
+feat: tray icon integration
+feat: Inno Setup CI build on Windows runner
 ```
 
 Then:
 
 ```text
-feat: start B8 SkillCompat manifest registry
+B12-M1: Daily Home
+feat: DailyHomePanel.tsx — Today view wired to /api/briefing/today
 ```
 
 ## Quality Gate for Future Work

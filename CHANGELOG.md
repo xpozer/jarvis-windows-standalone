@@ -12,6 +12,10 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `SkillInstalled` AuditLog event for validated compatible skill installs.
 - B8 manifest registry documentation and tests for valid manifests, invalid manifests and risk escalation.
 - DiagCenter SkillCompat health check for malformed installed manifests and broken registry data.
+- `docs/all-day-assistant-gap-analysis.md`: honest gap analysis across 14 dimensions for All-Day / All-People assistant positioning.
+- `ROADMAP.md`: B12 All-Day Assistant Hardening block with 10 milestones (M1–M10), acceptance criteria, risks and recommended order.
+- `PROJECT_STATUS.md`: synchronized to reflect B8 M1 complete / M2-M3 open, B9 foundation pushed / milestones incomplete, B10 foundation complete / follow-ups open, B11 foundation complete, B12 planned.
+- `fix(wizard)`: PR #126 — restored four missing shims in `services/first_run.py` that broke CI after PR #123 merge conflict resolution.
 
 ## [B6.10.0] - 2026-05-09
 
