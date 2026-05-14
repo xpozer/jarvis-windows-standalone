@@ -1,4 +1,5 @@
 """W3 Desktop Observe — API Tests."""
+
 from __future__ import annotations
 
 MOCK_WINDOWS = [

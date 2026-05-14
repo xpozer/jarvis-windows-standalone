@@ -4,7 +4,9 @@ from __future__ import annotations
 def patch_hotkey_file(monkeypatch, tmp_path):
     from services import dictation_hotkey
 
-    monkeypatch.setattr(dictation_hotkey, "HOTKEY_STATE_FILE", tmp_path / "dictation_hotkey_state.json")
+    monkeypatch.setattr(
+        dictation_hotkey, "HOTKEY_STATE_FILE", tmp_path / "dictation_hotkey_state.json"
+    )
     return dictation_hotkey
 
 

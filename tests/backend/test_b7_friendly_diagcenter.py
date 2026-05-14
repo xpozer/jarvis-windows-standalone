@@ -14,7 +14,9 @@ def test_b7_friendly_diagcenter_maps_ok_check():
 def test_b7_friendly_diagcenter_maps_dependency_issue():
     from services import friendly_diagcenter
 
-    item = friendly_diagcenter.friendly_item({"name": "Dependencies", "ok": False, "error": "missing package"})
+    item = friendly_diagcenter.friendly_item(
+        {"name": "Dependencies", "ok": False, "error": "missing package"}
+    )
 
     assert item["severity"] == "action_needed"
     assert item["repair_hint"]["available"] is True
@@ -25,7 +27,9 @@ def test_b7_friendly_diagcenter_maps_dependency_issue():
 def test_b7_friendly_diagcenter_maps_port_issue():
     from services import friendly_diagcenter
 
-    item = friendly_diagcenter.friendly_item({"name": "Ports", "ok": False, "error": "port blocked"})
+    item = friendly_diagcenter.friendly_item(
+        {"name": "Ports", "ok": False, "error": "port blocked"}
+    )
 
     assert item["severity"] == "critical"
     assert item["repair_hint"]["risk_level"] == "medium"

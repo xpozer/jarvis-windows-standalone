@@ -6,7 +6,9 @@ def patch_dictation_files(monkeypatch, tmp_path):
 
     monkeypatch.setattr(dictation, "DICTATION_STATE_FILE", tmp_path / "dictation_state.json")
     monkeypatch.setattr(dictation, "DICTATION_DRAFTS_FILE", tmp_path / "dictation_drafts.json")
-    monkeypatch.setattr(dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json")
+    monkeypatch.setattr(
+        dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json"
+    )
     return dictation
 
 
@@ -62,7 +64,9 @@ def test_b7_dictation_update_hotkey_is_plan_only(client, monkeypatch, tmp_path):
 def test_b7_dictation_create_draft_and_mark_inserted(client, monkeypatch, tmp_path):
     patch_dictation_files(monkeypatch, tmp_path)
 
-    created = client.post("/dictation/drafts", json={"text": "dictated text", "target": "clipboard"})
+    created = client.post(
+        "/dictation/drafts", json={"text": "dictated text", "target": "clipboard"}
+    )
     assert created.status_code == 200
     draft = created.json()["draft"]
     assert draft["text"] == "dictated text"
@@ -73,7 +77,9 @@ def test_b7_dictation_create_draft_and_mark_inserted(client, monkeypatch, tmp_pa
     assert listed.status_code == 200
     assert listed.json()["drafts"][0]["id"] == draft["id"]
 
-    inserted = client.post(f"/dictation/drafts/{draft['id']}/inserted", json={"method": "clipboard_review"})
+    inserted = client.post(
+        f"/dictation/drafts/{draft['id']}/inserted", json={"method": "clipboard_review"}
+    )
     assert inserted.status_code == 200
     assert inserted.json()["draft"]["status"] == "inserted"
 
@@ -164,4 +170,7 @@ def test_b7_dictation_transcribe_requires_whisper(client, monkeypatch, tmp_path)
     )
 
     assert response.status_code == 503
-    assert response.json()["detail"]["review_policy"] == "manual transcript draft is still available through /dictation/drafts"
+    assert (
+        response.json()["detail"]["review_policy"]
+        == "manual transcript draft is still available through /dictation/drafts"
+    )

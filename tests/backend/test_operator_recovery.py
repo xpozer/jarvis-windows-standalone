@@ -20,8 +20,14 @@ def _client_with_temp_store(monkeypatch, tmp_path):
 
 def test_w15_error_run_can_retry_and_becomes_running(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    client.post("/operator/runs/run_error/event", json={"kind": "start", "title": "Start", "workspace_id": "code"})
-    client.post("/operator/runs/run_error/event", json={"kind": "error", "title": "Fehler", "status": "error", "workspace_id": "code"})
+    client.post(
+        "/operator/runs/run_error/event",
+        json={"kind": "start", "title": "Start", "workspace_id": "code"},
+    )
+    client.post(
+        "/operator/runs/run_error/event",
+        json={"kind": "error", "title": "Fehler", "status": "error", "workspace_id": "code"},
+    )
 
     res = client.post("/operator/runs/run_error/retry", json={"reason": "Noch einmal versuchen"})
 
@@ -34,8 +40,14 @@ def test_w15_error_run_can_retry_and_becomes_running(monkeypatch, tmp_path):
 
 def test_w15_blocked_run_can_resume_after_approval(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    client.post("/operator/runs/run_blocked/event", json={"kind": "start", "title": "Start", "workspace_id": "code"})
-    client.post("/operator/runs/run_blocked/event", json={"kind": "approval", "title": "Freigabe", "status": "pending", "workspace_id": "code"})
+    client.post(
+        "/operator/runs/run_blocked/event",
+        json={"kind": "start", "title": "Start", "workspace_id": "code"},
+    )
+    client.post(
+        "/operator/runs/run_blocked/event",
+        json={"kind": "approval", "title": "Freigabe", "status": "pending", "workspace_id": "code"},
+    )
 
     res = client.post("/operator/runs/run_blocked/resume", json={"reason": "Freigabe erteilt"})
 
@@ -48,7 +60,10 @@ def test_w15_blocked_run_can_resume_after_approval(monkeypatch, tmp_path):
 
 def test_w15_abort_marks_run_error_and_adds_result(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    client.post("/operator/runs/run_abort/event", json={"kind": "start", "title": "Start", "workspace_id": "code"})
+    client.post(
+        "/operator/runs/run_abort/event",
+        json={"kind": "start", "title": "Start", "workspace_id": "code"},
+    )
 
     res = client.post("/operator/runs/run_abort/abort", json={"reason": "Nutzer stoppt"})
 
@@ -61,9 +76,18 @@ def test_w15_abort_marks_run_error_and_adds_result(monkeypatch, tmp_path):
 
 def test_w15_report_summarizes_events(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    client.post("/operator/runs/run_report/event", json={"kind": "start", "title": "Start", "workspace_id": "code"})
-    client.post("/operator/runs/run_report/event", json={"kind": "tool", "title": "Diagnose", "status": "ok", "workspace_id": "code"})
-    client.post("/operator/runs/run_report/event", json={"kind": "result", "title": "Fertig", "status": "done", "workspace_id": "code"})
+    client.post(
+        "/operator/runs/run_report/event",
+        json={"kind": "start", "title": "Start", "workspace_id": "code"},
+    )
+    client.post(
+        "/operator/runs/run_report/event",
+        json={"kind": "tool", "title": "Diagnose", "status": "ok", "workspace_id": "code"},
+    )
+    client.post(
+        "/operator/runs/run_report/event",
+        json={"kind": "result", "title": "Fertig", "status": "done", "workspace_id": "code"},
+    )
 
     res = client.get("/operator/runs/run_report/report")
 
@@ -76,8 +100,14 @@ def test_w15_report_summarizes_events(monkeypatch, tmp_path):
 
 def test_w15_done_run_rejects_recovery(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    client.post("/operator/runs/run_done/event", json={"kind": "start", "title": "Start", "workspace_id": "code"})
-    client.post("/operator/runs/run_done/event", json={"kind": "result", "title": "Fertig", "status": "done", "workspace_id": "code"})
+    client.post(
+        "/operator/runs/run_done/event",
+        json={"kind": "start", "title": "Start", "workspace_id": "code"},
+    )
+    client.post(
+        "/operator/runs/run_done/event",
+        json={"kind": "result", "title": "Fertig", "status": "done", "workspace_id": "code"},
+    )
 
     res = client.post("/operator/runs/run_done/retry", json={"reason": "Soll nicht gehen"})
 

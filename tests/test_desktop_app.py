@@ -17,7 +17,18 @@ def test_desktop_app_config_keeps_slash_page():
 
 
 def test_desktop_app_parse_args():
-    config = parse_args(["--port", "8123", "--page", "/diagnostics.html", "--browser", "--no-backend", "--timeout", "10"])
+    config = parse_args(
+        [
+            "--port",
+            "8123",
+            "--page",
+            "/diagnostics.html",
+            "--browser",
+            "--no-backend",
+            "--timeout",
+            "10",
+        ]
+    )
 
     assert config.port == 8123
     assert config.page == "/diagnostics.html"

@@ -1,4 +1,5 @@
 """W4 Skill Manager — API Tests."""
+
 from __future__ import annotations
 
 

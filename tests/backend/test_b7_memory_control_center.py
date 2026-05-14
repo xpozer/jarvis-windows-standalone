@@ -47,7 +47,10 @@ def test_b7_memory_fact_create_requires_text(client):
 def test_b7_memory_export(client):
     client.post(
         "/memory/facts",
-        json={"fact_text": "Export should include visible memory facts.", "workspace_id": "default"},
+        json={
+            "fact_text": "Export should include visible memory facts.",
+            "workspace_id": "default",
+        },
     )
 
     response = client.get("/memory/export?limit=50")

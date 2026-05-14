@@ -6,7 +6,9 @@ def patch_dictation_files(monkeypatch, tmp_path):
 
     monkeypatch.setattr(dictation, "DICTATION_STATE_FILE", tmp_path / "dictation_state.json")
     monkeypatch.setattr(dictation, "DICTATION_DRAFTS_FILE", tmp_path / "dictation_drafts.json")
-    monkeypatch.setattr(dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json")
+    monkeypatch.setattr(
+        dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json"
+    )
     monkeypatch.setattr(approval_center, "APPROVALS_FILE", tmp_path / "approval_center.json")
     return dictation
 
@@ -37,7 +39,9 @@ def test_b7_insert_plan_can_request_approval(client, monkeypatch, tmp_path):
         json={"target_app": "active_app", "method": "planned_direct_insert"},
     ).json()["plan"]
 
-    response = client.post(f"/dictation/insert-plans/{plan['id']}/approval", json={"reason": "test"})
+    response = client.post(
+        f"/dictation/insert-plans/{plan['id']}/approval", json={"reason": "test"}
+    )
 
     assert response.status_code == 200
     data = response.json()
@@ -60,7 +64,9 @@ def test_b7_insert_plan_approval_is_idempotent(client, monkeypatch, tmp_path):
     patch_dictation_files(monkeypatch, tmp_path)
 
     draft = client.post("/dictation/drafts", json={"text": "same approval"}).json()["draft"]
-    plan = client.post(f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}).json()["plan"]
+    plan = client.post(
+        f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}
+    ).json()["plan"]
 
     first = client.post(f"/dictation/insert-plans/{plan['id']}/approval", json={}).json()
     second = client.post(f"/dictation/insert-plans/{plan['id']}/approval", json={}).json()
@@ -82,7 +88,9 @@ def test_b7_status_counts_approval_linked_plans(client, monkeypatch, tmp_path):
     patch_dictation_files(monkeypatch, tmp_path)
 
     draft = client.post("/dictation/drafts", json={"text": "count approval"}).json()["draft"]
-    plan = client.post(f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}).json()["plan"]
+    plan = client.post(
+        f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}
+    ).json()["plan"]
     client.post(f"/dictation/insert-plans/{plan['id']}/approval", json={})
 
     status = client.get("/dictation/status").json()

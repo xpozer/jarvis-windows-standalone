@@ -6,14 +6,20 @@ def patch_dictation_files(monkeypatch, tmp_path):
 
     monkeypatch.setattr(dictation, "DICTATION_STATE_FILE", tmp_path / "dictation_state.json")
     monkeypatch.setattr(dictation, "DICTATION_DRAFTS_FILE", tmp_path / "dictation_drafts.json")
-    monkeypatch.setattr(dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json")
-    monkeypatch.setattr(dictation_hotkey, "HOTKEY_STATE_FILE", tmp_path / "dictation_hotkey_state.json")
+    monkeypatch.setattr(
+        dictation, "DICTATION_INSERT_PLANS_FILE", tmp_path / "dictation_insert_plans.json"
+    )
+    monkeypatch.setattr(
+        dictation_hotkey, "HOTKEY_STATE_FILE", tmp_path / "dictation_hotkey_state.json"
+    )
     monkeypatch.setattr(approval_center, "APPROVALS_FILE", tmp_path / "approval_center.json")
     return dictation, approval_center
 
 
 def create_approved_plan(client):
-    draft = client.post("/dictation/drafts", json={"text": "approved clipboard text"}).json()["draft"]
+    draft = client.post("/dictation/drafts", json={"text": "approved clipboard text"}).json()[
+        "draft"
+    ]
     plan = client.post(
         f"/dictation/drafts/{draft['id']}/insert-plan",
         json={"target_app": "active_app", "method": "planned_direct_insert"},
@@ -27,7 +33,9 @@ def create_approved_plan(client):
 def test_b7_completion_clipboard_executor_requires_approval(client, monkeypatch, tmp_path):
     patch_dictation_files(monkeypatch, tmp_path)
     draft = client.post("/dictation/drafts", json={"text": "not approved"}).json()["draft"]
-    plan = client.post(f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}).json()["plan"]
+    plan = client.post(
+        f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}
+    ).json()["plan"]
 
     response = client.post(f"/dictation/insert-plans/{plan['id']}/execute-clipboard")
 
@@ -38,7 +46,9 @@ def test_b7_completion_clipboard_executor_requires_approval(client, monkeypatch,
 def test_b7_completion_clipboard_executor_requires_approved_status(client, monkeypatch, tmp_path):
     patch_dictation_files(monkeypatch, tmp_path)
     draft = client.post("/dictation/drafts", json={"text": "pending only"}).json()["draft"]
-    plan = client.post(f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}).json()["plan"]
+    plan = client.post(
+        f"/dictation/drafts/{draft['id']}/insert-plan", json={"method": "planned_direct_insert"}
+    ).json()["plan"]
     client.post(f"/dictation/insert-plans/{plan['id']}/approval", json={})
 
     response = client.post(f"/dictation/insert-plans/{plan['id']}/execute-clipboard")
@@ -47,7 +57,9 @@ def test_b7_completion_clipboard_executor_requires_approved_status(client, monke
     assert response.json()["detail"]["error"] == "approval is not approved"
 
 
-def test_b7_completion_clipboard_executor_returns_text_after_approval(client, monkeypatch, tmp_path):
+def test_b7_completion_clipboard_executor_returns_text_after_approval(
+    client, monkeypatch, tmp_path
+):
     patch_dictation_files(monkeypatch, tmp_path)
     plan, approval_id = create_approved_plan(client)
 

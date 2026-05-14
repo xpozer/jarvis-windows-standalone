@@ -30,8 +30,16 @@ def test_b7_research_ask_captures_sources(client, monkeypatch, tmp_path):
         research_capture.legacy_research,
         "search_web",
         lambda query, limit=6: [
-            {"title": "Local first AI", "url": "https://example.com/local", "snippet": "Local first keeps data on device."},
-            {"title": "AI assistant privacy", "url": "https://example.com/privacy", "snippet": "Privacy improves with explicit consent."},
+            {
+                "title": "Local first AI",
+                "url": "https://example.com/local",
+                "snippet": "Local first keeps data on device.",
+            },
+            {
+                "title": "AI assistant privacy",
+                "url": "https://example.com/privacy",
+                "snippet": "Privacy improves with explicit consent.",
+            },
         ],
     )
     monkeypatch.setattr(
@@ -69,7 +77,9 @@ def test_b7_research_history_item(client, monkeypatch, tmp_path):
     monkeypatch.setattr(
         research_capture.legacy_research,
         "search_web",
-        lambda query, limit=6: [{"title": "One", "url": "https://example.com/one", "snippet": "One snippet"}],
+        lambda query, limit=6: [
+            {"title": "One", "url": "https://example.com/one", "snippet": "One snippet"}
+        ],
     )
     monkeypatch.setattr(research_capture, "call_llm", lambda *args, **kwargs: "Answer [R1]")
 
@@ -85,7 +95,9 @@ def test_b7_research_clear_history(client, monkeypatch, tmp_path):
     monkeypatch.setattr(
         research_capture.legacy_research,
         "search_web",
-        lambda query, limit=6: [{"title": "One", "url": "https://example.com/one", "snippet": "One snippet"}],
+        lambda query, limit=6: [
+            {"title": "One", "url": "https://example.com/one", "snippet": "One snippet"}
+        ],
     )
     monkeypatch.setattr(research_capture, "call_llm", lambda *args, **kwargs: "Answer [R1]")
     client.post("/research/ask", json={"query": "one"})
