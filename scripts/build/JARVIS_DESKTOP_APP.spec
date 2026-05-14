@@ -1,11 +1,19 @@
-# PyInstaller spec for the JARVIS Desktop App wrapper.
-# Build from repository root:
-#   pyinstaller scripts/build/JARVIS_DESKTOP_APP.spec --clean --noconfirm
+# -*- mode: python ; coding: utf-8 -*-
 
 from pathlib import Path
 
-block_cipher = None
+
 root = Path.cwd()
+frontend_dist = root / "frontend" / "dist"
+datas = []
+if frontend_dist.exists():
+    datas.append((str(frontend_dist), "frontend/dist"))
+frontend_public = root / "frontend" / "public"
+if frontend_public.exists():
+    datas.append((str(frontend_public), "frontend/public"))
+docs = root / "docs"
+if docs.exists():
+    datas.append((str(docs), "docs"))
 
 hiddenimports = [
     "uvicorn",
@@ -24,37 +32,30 @@ hiddenimports = [
 
 try:
     import webview  # noqa: F401
+
     hiddenimports.append("webview")
 except Exception:
     pass
 
-
 a = Analysis(
-    [str(root / "jarvis" / "desktop_app.py")],
+    ["jarvis/desktop_app.py"],
     pathex=[str(root)],
     binaries=[],
-    datas=[
-        (str(root / "frontend" / "public"), "frontend/public"),
-        (str(root / "docs"), "docs"),
-    ],
+    datas=datas,
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tests", "node_modules", ".venv"],
-    win_no_prefer_redirects=False,
-    win_private_assemblies=False,
-    cipher=block_cipher,
+    excludes=[],
     noarchive=False,
+    optimize=0,
 )
-
-pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
+pyz = PYZ(a.pure)
 
 exe = EXE(
     pyz,
     a.scripts,
     a.binaries,
-    a.zipfiles,
     a.datas,
     [],
     name="JARVIS",

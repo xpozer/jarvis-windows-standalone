@@ -74,6 +74,16 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maintenance\build-release-zip.ps1 -TagName "${{ github.ref_name }}" -ReleaseDir "release" -SkipFrontendBuild
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build\BUILD_JARVIS_INSTALLER.ps1 -ReleaseDir "release" -SkipFrontendBuild
+
       - name: Generate changelog excerpt
         shell: pwsh
         run: |
@@ -92,3 +102,4 @@ jobs:
             release/*.zip
             release/*.sha256.txt
             release/release-manifest-*.json
+            release/JARVIS-Setup-*.exe

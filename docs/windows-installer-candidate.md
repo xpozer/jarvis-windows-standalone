@@ -86,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build/SIGN_JARVIS_ARTIFACT.ps1 
 5. Confirm first-run page opens.
 6. Confirm uninstall removes installed app files.
 
-## Important Current Limitation
+## Installer Icon
 
 The Inno Setup script references:
 
@@ -94,7 +94,7 @@ The Inno Setup script references:
 installer/assets/jarvis.ico
 ```
 
-A real icon file must be added before public release, or `SetupIconFile` must be removed for local test builds.
+A real icon file should be added before public release. Local and CI builds can still run without it; the installer script only sets `SetupIconFile` when `installer/assets/jarvis.ico` exists.
 
 ## Security and Trust
 
