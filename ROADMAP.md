@@ -548,6 +548,8 @@ Measured 90 days after public B9 release:
 
 # B10 Platform Expansion: From Tool to Platform
 
+**Status:** Foundation complete; follow-up hardening open
+
 ## Goal and Strategic Lever
 
 B10 is the post-B7/B8/B9 consumer platform expansion. It keeps Windows-only scope for now, but opens backend, frontend and installer toward the private user market.
@@ -559,6 +561,20 @@ Full specification:
 ```text
 docs/b10-platform-expansion.md
 ```
+
+Current foundation wave:
+
+- provider and local-model discovery
+- permission profiles and emergency stop foundation
+- MCP HTTP registry/client foundation
+- Computer Use primitive wrapper
+- proactive notification queue
+- mobile token/chat bridge
+- Doctor/Wizard onboarding foundation
+- Skill Marketplace local/ZIP foundation
+- landing page and mobile shell foundation
+
+These foundations are not the final B10 product release. The Definition of Done below remains open until the listed user-facing polish, safety gates, installer, mobile and launch requirements are complete.
 
 ## Scope
 

@@ -38,7 +38,7 @@ B9 IndustrialPlugin
 B10 Platform Expansion
 ```
 
-B7 foundation is functionally complete. Product hardening is now focused on turning the local web stack into a normal Windows app experience.
+B7 foundation is functionally complete. B10 Foundation Wave is merged, but product hardening remains open. B8 execution hardening and B10 follow-up hardening are the next implementation focus areas; B9 remains a planned specialist plugin track.
 
 The public-facing product promise is:
 
@@ -51,7 +51,7 @@ The public-facing product promise is:
 | Default branch | clean | `main` is the active strategic branch |
 | Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
 | README | current | Repositioned around B7 Foundation Complete, Desktop App Wrapper and Installer Candidate |
-| ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
+| ROADMAP | current | B7/B8/B9 plus B10 Foundation Wave and follow-ups are documented |
 | Documentation index | current | `docs/README.md` links B7 docs, desktop wrapper and Windows installer candidate |
 | Desktop wrapper | prototype complete | Python launcher, optional pywebview, browser fallback and PyInstaller spec |
 | Installer candidate | in progress | Inno Setup script, build script and signing helper are staged |
@@ -70,6 +70,7 @@ The public-facing product promise is:
 | B5 Dashboard + UI | complete | HUD, UI pages, voice surfaces and mic default off principle |
 | B6 Installer + QA | complete | Windows installer, repair flow, release and QA foundation |
 | B7 Everyday Operator | foundation complete | Mass-user foundation exists; product hardening continues |
+| B10 Platform Expansion | foundation complete | All ten B10 subtracks have foundation APIs/UI/docs; follow-up hardening remains open |
 
 ## B7 Product Hardening
 
@@ -95,7 +96,7 @@ Current hardening work:
 | Inno Setup script | in progress |
 | Code signing helper | in progress |
 | Tray icon UX | planned |
-| Release artifact workflow | planned |
+| Release artifact workflow | complete |
 
 Hardening documents:
 
@@ -153,12 +154,18 @@ Create jarvis-industrial-de as a specialist industrial skill pack and JARVIS-nat
 
 ### B10 Platform Expansion
 
-Status: documented, later platform phase
+Status: foundation complete, follow-up hardening open
 
 Goal:
 
 ```text
 Turn JARVIS from a strong Windows assistant into a consumer platform with free model choice, MCP, Computer Use, visible permissions, proactivity, mobile companion, marketplace, installer and launch package.
+```
+
+Current foundation:
+
+```text
+B10 Foundation Wave is merged: providers/local models, permission profiles, MCP registry/client, Computer Use wrapper, proactivity queue, mobile token bridge, Doctor/Wizard, Skill Marketplace and landing/mobile UI foundations. This is not a product-complete B10 release; remaining hardening is tracked in docs/b10-platform-expansion.md.
 ```
 
 Main document:
@@ -188,7 +195,10 @@ docs/b10-platform-expansion.md
 | PR #116 B7 Completion Bundle | merged into `main` |
 | PR #117 B7 Hardening Documentation | merged into `main` |
 | PR #118 Desktop App Wrapper Prototype | merged into `main` |
-| One-click Windows Installer Candidate | in progress in bundled PR |
+| PR #120 Release installer artifact workflow | merged into `main` |
+| PR #121 B8 SkillCompat manifest registry | merged into `main` |
+| PR #122 B8 DiagCenter manifest health check | merged into `main` |
+| PR #123 B10 Foundation Wave | merged into `main`; follow-up CI/Wizard stabilization required |
 
 ## Risks
 
@@ -207,16 +217,16 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-After the One-click Windows Installer Candidate:
+First:
 
 ```text
-release: add GitHub Actions installer artifact workflow
+fix: stabilize B10 wizard routes and restore Python CI
 ```
 
 Then:
 
 ```text
-feat: start B8 SkillCompat manifest registry
+feat: continue B8 M2 Sandbox Execution + ConfirmationFlow, or start B10 hardening for the highest-risk foundation gaps
 ```
 
 ## Quality Gate for Future Work

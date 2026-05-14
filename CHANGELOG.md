@@ -8,10 +8,21 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 
 ### Added
 
+- B10 Platform Expansion Foundation Wave: provider/local model APIs, permission profile APIs, MCP registry/client foundation, Computer Use primitives, proactivity notifications, mobile token bridge, Doctor/Wizard onboarding foundation, Skill Marketplace foundation and landing/mobile UI shells.
 - B8 SkillCompat Manifest Registry foundation: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local installed skill registry and compat endpoints under `/skills/compat/*`.
 - `SkillInstalled` AuditLog event for validated compatible skill installs.
 - B8 manifest registry documentation and tests for valid manifests, invalid manifests and risk escalation.
 - DiagCenter SkillCompat health check for malformed installed manifests and broken registry data.
+
+### Fixed
+
+- B10 Wizard API now uses the existing first-run setup state, restoring Python test collection after PR #123.
+- B10 Proactivity routes keep the existing `/proactive/*` safe-trigger API while adding the new `/api/proactive/*` foundation.
+- Operator Timeline events now sort deterministically when multiple events share the same timestamp.
+
+### Changed
+
+- ROADMAP and PROJECT_STATUS now distinguish B10 Foundation Wave completion from product-complete B10 release work, and keep B9 marked as planned/open.
 
 ## [B6.10.0] - 2026-05-09
 

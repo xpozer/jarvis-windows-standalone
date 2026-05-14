@@ -138,3 +138,38 @@ def test_b7_first_run_readiness_reports_cloud_provider_secret(client, monkeypatc
     assert data["provider"]["provider"] == "openai"
     assert data["provider"]["secret_required"] is True
     assert data["provider"]["secret_env"] == "OPENAI_API_KEY"
+
+
+def test_b10_wizard_routes_share_first_run_state(client, monkeypatch, tmp_path):
+    from services import first_run
+
+    monkeypatch.setattr(first_run, "FIRST_RUN_FILE", tmp_path / "first_run.json")
+    monkeypatch.setattr(first_run, "_ollama_reachable", lambda timeout=1.5: False)
+
+    status = client.get("/api/wizard/status")
+
+    assert status.status_code == 200
+    data = status.json()
+    assert data["ok"] is True
+    assert data["current_step"] == "provider_choice"
+    assert data["completed"] is False
+    assert data["steps"][0]["id"] == "provider_choice"
+    assert data["steps"][0]["done"] is False
+
+    advanced = client.post("/api/wizard/advance", json={"step_id": "provider_choice"})
+    assert advanced.status_code == 200
+    advanced_data = advanced.json()
+    assert advanced_data["ok"] is True
+    assert advanced_data["steps"][0]["done"] is True
+    assert advanced_data["current_step"] == "microphone_test"
+
+    onboarding = client.get("/api/wizard/onboarding")
+    assert onboarding.status_code == 200
+    onboarding_data = onboarding.json()
+    assert onboarding_data["ok"] is True
+    assert onboarding_data["wizard"]["current_step"] == "microphone_test"
+    assert onboarding_data["readiness"]["provider"]["provider"] == "ollama"
+
+    reset = client.post("/api/wizard/reset")
+    assert reset.status_code == 200
+    assert reset.json()["current_step"] == "provider_choice"

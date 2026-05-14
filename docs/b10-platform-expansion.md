@@ -2,6 +2,8 @@
 
 Full specification for B10 subtracks.
 
+Current status: B10 Foundation Wave is merged. That means each subtrack has a working backend or UI foundation where listed below. It does not mean B10 is product-complete; every `Remaining` item is still open follow-up work.
+
 ## Recommended Order
 
 1. B10.5 Visible Permission Model ← Wave 1 (done)
@@ -125,6 +127,7 @@ Delivered:
 - `POST /api/proactive/notifications/{id}/dismiss` — dismiss
 - `GET /api/proactive/status` — active trigger count + recent notifications
 - `POST /api/proactive/evaluate` — evaluate all time/threshold triggers now
+- Existing `/proactive/triggers` and `/proactive/trigger` safe-trigger endpoints remain available for B7 Operator compatibility
 - Default trigger: Morgen-Briefing at 08:00
 - `ProactiveNotification.tsx` — fixed bottom-right toast panel, auto-polls every 60 s
 
@@ -165,9 +168,9 @@ Delivered:
 - `POST /api/doctor/repair/dirs` — auto-create missing directories
 - `POST /api/doctor/repair/env` — copy .env.example → .env
 - `POST /api/doctor/repair/all` — run all auto-repairs + re-check
-- `backend/services/first_run.py` — wizard state (5 steps: welcome, provider, check, privacy, done)
+- `backend/services/first_run.py` — wizard state backed by the existing four first-run setup gates: provider choice, microphone safety, workspace folder and privacy summary
 - `GET /api/wizard/status` — current wizard state
-- `GET /api/wizard/onboarding` — combined wizard + system-check status
+- `GET /api/wizard/onboarding` — combined wizard + readiness status
 - `POST /api/wizard/advance` — advance to next step
 - `POST /api/wizard/reset` — restart wizard
 - `installer/JARVIS.iss` — Inno Setup 6 spec for single .exe build

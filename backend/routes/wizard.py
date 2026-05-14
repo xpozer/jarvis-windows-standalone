@@ -1,9 +1,9 @@
 """B10.8 — First-run wizard API."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-
 from services.first_run import advance_step, get_onboarding_status, get_wizard_state, reset_wizard
 
 router = APIRouter(prefix="/api/wizard", tags=["wizard"])

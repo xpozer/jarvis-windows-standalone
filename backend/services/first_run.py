@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from contextlib import suppress
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib import request
 
 import audit_log as audit
-from config import DATA_DIR, OLLAMA_BASE, PROVIDER_CONFIG
 from utils import read_json, write_json
+
+from config import DATA_DIR, OLLAMA_BASE, PROVIDER_CONFIG
 
 FIRST_RUN_FILE = DATA_DIR / "first_run.json"
 
@@ -19,11 +21,18 @@ DEFAULT_STEPS = {
     "privacy_summary": False,
 }
 
+WIZARD_STEP_LABELS = {
+    "provider_choice": "Choose model provider",
+    "microphone_test": "Confirm microphone safety",
+    "workspace_folder": "Choose workspace folder",
+    "privacy_summary": "Review privacy defaults",
+}
+
 KNOWN_PROVIDERS = {"ollama", "openai", "anthropic", "groq", "gemini", "openrouter"}
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def default_state() -> dict[str, Any]:
@@ -80,6 +89,83 @@ def setup_status() -> dict[str, Any]:
     }
 
 
+def _wizard_steps(state: dict[str, Any]) -> list[dict[str, Any]]:
+    steps = state.get("steps", {})
+    return [
+        {
+            "id": step_id,
+            "label": WIZARD_STEP_LABELS[step_id],
+            "done": bool(steps.get(step_id)),
+        }
+        for step_id in DEFAULT_STEPS
+    ]
+
+
+def _current_wizard_step(state: dict[str, Any]) -> str:
+    if state.get("completed"):
+        return "done"
+    steps = state.get("steps", {})
+    for step_id in DEFAULT_STEPS:
+        if not steps.get(step_id):
+            return step_id
+    return "done"
+
+
+def get_wizard_state() -> dict[str, Any]:
+    state = load_state()
+    steps = _wizard_steps(state)
+    current_step = _current_wizard_step(state)
+    return {
+        "ok": True,
+        "completed": bool(state.get("completed")),
+        "setup_required": not bool(state.get("completed")),
+        "current_step": current_step,
+        "steps": steps,
+        "state": state,
+    }
+
+
+def advance_step(step_id: str) -> dict[str, Any]:
+    step = str(step_id or "").strip()
+    state = load_state()
+    if step == "done":
+        return complete_setup({"steps": {key: True for key in DEFAULT_STEPS}})
+    if step not in DEFAULT_STEPS:
+        return {
+            **get_wizard_state(),
+            "ok": False,
+            "error": {
+                "code": "unknown_wizard_step",
+                "message": f"Unknown wizard step: {step or 'empty'}",
+            },
+        }
+    steps = dict(state.get("steps") or {})
+    steps[step] = True
+    state["steps"] = steps
+    if all(bool(steps.get(key)) for key in DEFAULT_STEPS):
+        state["completed"] = True
+        state["completed_at"] = now_iso()
+    save_state(state)
+    return get_wizard_state()
+
+
+def reset_wizard() -> dict[str, Any]:
+    reset_setup()
+    return get_wizard_state()
+
+
+def get_onboarding_status() -> dict[str, Any]:
+    state = load_state()
+    return {
+        "ok": True,
+        "wizard": get_wizard_state(),
+        "readiness": readiness(
+            str(state.get("provider") or "ollama"),
+            state.get("workspace_path"),
+        ),
+    }
+
+
 def _ollama_reachable(timeout: float = 1.5) -> bool:
     url = OLLAMA_BASE.rstrip("/") + "/api/tags"
     try:
@@ -103,7 +189,11 @@ def provider_readiness(provider: str | None = None) -> dict[str, Any]:
             "ready": reachable,
             "configured": True,
             "message": "Ollama is reachable." if reachable else "Ollama is not reachable yet.",
-            "next_action": "Start Ollama or choose a cloud/hybrid provider." if not reachable else "Continue setup.",
+            "next_action": (
+                "Start Ollama or choose a cloud/hybrid provider."
+                if not reachable
+                else "Continue setup."
+            ),
             "secret_required": False,
             "base_url": OLLAMA_BASE,
         }
@@ -124,8 +214,16 @@ def provider_readiness(provider: str | None = None) -> dict[str, Any]:
         "mode": "cloud",
         "ready": configured,
         "configured": configured,
-        "message": f"{provider_id} API key is configured." if configured else f"{provider_id} API key is not configured.",
-        "next_action": "Continue setup." if configured else f"Set {env_hint} in your local environment or .env file.",
+        "message": (
+            f"{provider_id} API key is configured."
+            if configured
+            else f"{provider_id} API key is not configured."
+        ),
+        "next_action": (
+            "Continue setup."
+            if configured
+            else f"Set {env_hint} in your local environment or .env file."
+        ),
         "secret_required": True,
         "secret_env": env_hint,
     }
@@ -171,8 +269,16 @@ def workspace_readiness(path: str | None = None) -> dict[str, Any]:
         "exists": exists,
         "is_dir": is_dir,
         "writable": writable,
-        "message": "Workspace folder is ready." if exists and is_dir and writable else "Workspace folder is not ready yet.",
-        "next_action": "Continue setup." if exists and is_dir and writable else "Create the folder or choose another writable local folder.",
+        "message": (
+            "Workspace folder is ready."
+            if exists and is_dir and writable
+            else "Workspace folder is not ready yet."
+        ),
+        "next_action": (
+            "Continue setup."
+            if exists and is_dir and writable
+            else "Create the folder or choose another writable local folder."
+        ),
     }
 
 
@@ -217,7 +323,7 @@ def complete_setup(payload: dict[str, Any] | None = None) -> dict[str, Any]:
         }
     )
     save_state(state)
-    try:
+    with suppress(Exception):
         audit.log_action(
             "FirstRunCompleted",
             agent="system",
@@ -230,16 +336,12 @@ def complete_setup(payload: dict[str, Any] | None = None) -> dict[str, Any]:
                 "mic_default_off": True,
             },
         )
-    except Exception:
-        pass
     return {"ok": True, "setup_required": False, "state": state}
 
 
 def reset_setup() -> dict[str, Any]:
     state = default_state()
     write_json(FIRST_RUN_FILE, state)
-    try:
+    with suppress(Exception):
         audit.log_action("FirstRunReset", agent="system", result="ok")
-    except Exception:
-        pass
     return {"ok": True, "setup_required": True, "state": state}

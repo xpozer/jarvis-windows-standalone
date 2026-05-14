@@ -44,7 +44,15 @@ def add_event(run_id: str, body: dict[str, Any]) -> dict[str, Any]:
                 INSERT INTO operator_runs(id, workspace_id, title, status, created_at, updated_at, finished_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
-                (clean_run_id, workspace_id, title, _run_status(kind, status), ts, ts, _finished_at(kind, status, ts)),
+                (
+                    clean_run_id,
+                    workspace_id,
+                    title,
+                    _run_status(kind, status),
+                    ts,
+                    ts,
+                    _finished_at(kind, status, ts),
+                ),
             )
         db.execute(
             """
@@ -56,7 +64,13 @@ def add_event(run_id: str, body: dict[str, Any]) -> dict[str, Any]:
         next_status = _derive_status(clean_run_id, db)
         db.execute(
             "UPDATE operator_runs SET status = ?, workspace_id = ?, updated_at = ?, finished_at = ? WHERE id = ?",
-            (next_status, workspace_id, ts, _finished_at(kind, status, ts) if next_status in {"done", "error"} else None, clean_run_id),
+            (
+                next_status,
+                workspace_id,
+                ts,
+                _finished_at(kind, status, ts) if next_status in {"done", "error"} else None,
+                clean_run_id,
+            ),
         )
     return {"ok": True, "run": get_run(clean_run_id)["run"], "event": _event_out(event)}
 
@@ -72,7 +86,9 @@ def list_runs(workspace_id: str | None = None, limit: int = 30) -> dict[str, Any
                 (ws, max_items),
             ).fetchall()
         else:
-            rows = db.execute("SELECT * FROM operator_runs ORDER BY updated_at DESC LIMIT ?", (max_items,)).fetchall()
+            rows = db.execute(
+                "SELECT * FROM operator_runs ORDER BY updated_at DESC LIMIT ?", (max_items,)
+            ).fetchall()
     runs = [row_to_dict(row) for row in rows]
     return {"ok": True, "count": len(runs), "runs": runs}
 
@@ -85,7 +101,7 @@ def get_run(run_id: str) -> dict[str, Any]:
         if not row:
             return {"ok": False, "error": "not_found"}
         events = db.execute(
-            "SELECT * FROM operator_run_events WHERE run_id = ? ORDER BY created_at ASC, id ASC",
+            "SELECT * FROM operator_run_events WHERE run_id = ? ORDER BY created_at ASC, rowid ASC",
             (clean_run_id,),
         ).fetchall()
     return {"ok": True, "run": row_to_dict(row), "events": [row_to_dict(event) for event in events]}
@@ -107,7 +123,10 @@ def record_feedback(run_id: str, item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _derive_status(run_id: str, db) -> str:
-    rows = db.execute("SELECT kind, status FROM operator_run_events WHERE run_id = ? ORDER BY created_at ASC", (run_id,)).fetchall()
+    rows = db.execute(
+        "SELECT kind, status FROM operator_run_events WHERE run_id = ? ORDER BY created_at ASC, rowid ASC",
+        (run_id,),
+    ).fetchall()
     values = [(str(row["kind"]), str(row["status"])) for row in rows]
     if values:
         last_kind, last_status = values[-1]
