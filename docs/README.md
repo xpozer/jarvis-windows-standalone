@@ -15,6 +15,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`b7-release-notes.md`](b7-release-notes.md) | B7 foundation release notes |
 | [`b7-smoke-test.md`](b7-smoke-test.md) | B7 foundation smoke test |
 | [`b7-release-checklist.md`](b7-release-checklist.md) | B7 release hardening checklist |
+| [`desktop-app-wrapper.md`](desktop-app-wrapper.md) | desktop wrapper prototype for JARVIS as a Windows app |
 | [`../LAUNCH.md`](../LAUNCH.md) | 90-day launch plan |
 | [`../COMPARISON.md`](../COMPARISON.md) | comparison against other projects |
 | [`../STRATEGY_INTERNAL.md`](../STRATEGY_INTERNAL.md) | internal strategy memo and positioning notes |
