@@ -26,6 +26,7 @@ echo.
 
 :: ── Step 2: Electron Build ────────────────────────────────────────────────────
 echo [2/4] Electron-App bauen (electron-builder)...
+set CSC_IDENTITY_AUTO_DISCOVERY=false
 cd frontend
 call npx --yes electron-builder --dir --win --x64
 if errorlevel 1 (

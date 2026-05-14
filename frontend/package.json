@@ -36,6 +36,7 @@
       "output": "../release/electron"
     },
     "win": {
+      "signAndEditExecutable": false,
       "icon": "public/favicon.ico",
       "target": [
         { "target": "dir", "arch": ["x64"] }
