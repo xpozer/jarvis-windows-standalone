@@ -86,12 +86,25 @@ Remaining:
 
 ## B10.4 — Computer Use
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- ComputerAgent with screenshot, click, type, scroll, hotkey
-- Permission prompts for every action
-- WindowsAllowlist for target windows
+Delivered:
+- `backend/services/computer_use.py` — pyautogui wrapper (screenshot, click, type, scroll, hotkey, move; FAILSAFE=True)
+- `backend/routes/computer_use.py` — REST endpoints at `/api/computer/*`
+- `GET /api/computer/status` — availability check + install hint
+- `GET /api/computer/screenshot` — full-screen capture → base64 PNG (risk: low)
+- `POST /api/computer/click` — click at x/y (risk: medium)
+- `POST /api/computer/type` — type text at focus (risk: medium, max 1000 chars)
+- `POST /api/computer/scroll` — scroll at x/y (risk: medium)
+- `POST /api/computer/hotkey` — key combo e.g. ["ctrl","c"] (risk: high)
+- `POST /api/computer/move` — move mouse (risk: low)
+- `ComputerUsePanel.tsx` — frontend panel with screenshot preview, type and hotkey inputs
+
+Remaining:
+- [ ] WindowsAllowlist (only allow actions on specific window titles)
+- [ ] Per-action ConfirmationFlow (medium/high risk must go through approval UI)
+- [ ] pyautogui in optional deps (add to pyproject.toml `[computer]` extra)
+- [ ] ComputerAgent that plans multi-step sequences
 
 ## B10.5 — Visible Permission Model
 
@@ -99,22 +112,48 @@ See above (Wave 1).
 
 ## B10.6 — Proactivity
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- ProactiveAgent with time/event/threshold triggers
-- Morning briefings and nudges
-- User-configurable triggers
+Delivered:
+- `backend/services/proactive_agent.py` — trigger store, notification queue, time-trigger evaluation
+- `backend/routes/proactive.py` — CRUD for triggers, fire, evaluate, dismiss notifications, status
+- `GET /api/proactive/triggers` — list all triggers
+- `POST /api/proactive/triggers` — add trigger (time | event | threshold)
+- `DELETE /api/proactive/triggers/{id}` — remove trigger
+- `POST /api/proactive/triggers/{id}/fire` — manual fire
+- `GET /api/proactive/notifications` — pending notifications
+- `POST /api/proactive/notifications/{id}/dismiss` — dismiss
+- `GET /api/proactive/status` — active trigger count + recent notifications
+- `POST /api/proactive/evaluate` — evaluate all time/threshold triggers now
+- Default trigger: Morgen-Briefing at 08:00
+- `ProactiveNotification.tsx` — fixed bottom-right toast panel, auto-polls every 60 s
+
+Remaining:
+- [ ] Background scheduler (APScheduler or asyncio loop) for automatic evaluation
+- [ ] Event triggers (react to backend events like agent errors, task completion)
+- [ ] Threshold triggers (e.g. disk usage, error count)
+- [ ] Trigger config UI page
 
 ## B10.7 — Mobile Companion
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- Token-auth API bridge
-- Mobile PWA
-- Offline queue
-- Push notifications
+Delivered:
+- `backend/services/mobile_auth.py` — SHA-256 bearer token store, 30-day TTL, generate/validate/revoke/list
+- `backend/routes/mobile.py` — token CRUD + authenticated endpoints
+- `POST /api/mobile/tokens` — generate bearer token (raw shown once)
+- `GET /api/mobile/tokens` — list active tokens (hashes hidden)
+- `DELETE /api/mobile/tokens/{id}` — revoke token
+- `GET /api/mobile/status` — authenticated ping
+- `GET /api/mobile/briefing` — today's proactive notifications for mobile
+- `POST /api/mobile/chat` — chat bridge to general agent
+- `frontend/public/mobile.html` — standalone PWA shell (token login + chat, no build step)
+
+Remaining:
+- [ ] Offline queue (IndexedDB on client, sync on reconnect)
+- [ ] Push notifications (Web Push / FCM)
+- [ ] QR code pairing flow (show QR with IP + token)
+- [ ] HTTPS / mkcert setup for LAN access
 
 ## B10.8 — Onboarding and Installer
 
@@ -142,22 +181,34 @@ Remaining:
 
 ## B10.9 — Skill Marketplace
 
-**Status:** Not started (depends on B8 SkillCompat)
+**Status:** Foundation complete
 
-Scope:
-- Skill format (B8 manifest)
-- Drag-and-drop ZIP loader
-- GitHub registry source
-- Browser UI
-- Subprocess sandbox
+Delivered:
+- `backend/services/skill_marketplace.py` — local skill scan, ZIP install/uninstall, GitHub registry fetch with cache
+- `backend/routes/marketplace.py` — REST endpoints at `/api/marketplace/*`
+- `GET /api/marketplace/skills` — list all installed skills from `jarvis_skills/`
+- `GET /api/marketplace/skills/{id}` — skill detail
+- `GET /api/marketplace/registry` — fetch remote index (cached in `data/marketplace_cache.json`)
+- `POST /api/marketplace/install/zip` — install from uploaded ZIP (max 10 MB, expects `skill.json` in root)
+- `DELETE /api/marketplace/skills/{id}` — uninstall
+- `SkillMarketplace.tsx` — frontend panel with ZIP upload, list, risk badges, uninstall
+
+Remaining:
+- [ ] Subprocess sandbox (run skill tools in isolated process)
+- [ ] Drag-and-drop ZIP in UI
+- [ ] One-click install from registry (download + install flow)
+- [ ] Skill update check (compare installed vs. registry version)
 
 ## B10.10 — Marketing Foundation
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- Landing page
-- Demo video
-- Comparison table
-- Community channels
-- Show HN post
+Delivered:
+- `frontend/public/landing.html` — dark-themed landing page: hero, stats bar, 9-card features grid, comparison table (JARVIS vs. ChatGPT Desktop vs. Copilot), 3-step install guide, footer
+- Serves at `/landing.html` via existing static file mount, no build step
+
+Remaining:
+- [ ] Demo video / GIF
+- [ ] Community channels (Discord / Reddit)
+- [ ] Show HN post draft
+- [ ] og:image / social preview card
