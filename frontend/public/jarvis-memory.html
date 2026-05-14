@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Memory Control Center</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; --bad:#ff6b6b; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 20% 0%,rgba(0,212,255,.18),transparent 34rem),radial-gradient(circle at 90% 18%,rgba(0,255,136,.10),transparent 28rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1180px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:860px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    input, textarea { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    textarea { min-height:100px; resize:vertical; line-height:1.5; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button.danger { border-color:rgba(255,107,107,.42); background:rgba(255,107,107,.12); }
+    .box { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; line-height:1.5; }
+    .item { padding:14px; border:1px solid rgba(138,161,189,.18); border-radius:16px; margin-top:12px; background:rgba(255,255,255,.03); }
+    .item h3 { margin:0 0 8px; color:var(--text); }
+    .meta { color:var(--muted); font-size:13px; }
+    .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
+    .ok { color:var(--ok); } .warnText { color:var(--warn); }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Memory Control Center</div>
+      <h1>See, add, export and forget memory.</h1>
+      <p class="lead">Memory must be visible and controllable. This page shows stored facts, conversation sessions and delete or export controls.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Add memory</h2>
+        <label for="factText">Fact text</label>
+        <textarea id="factText" placeholder="Example: The user prefers local first AI features."></textarea>
+        <label for="workspace">Workspace</label>
+        <input id="workspace" value="default" />
+        <label for="tags">Tags comma separated</label>
+        <input id="tags" value="manual,user-controlled" />
+        <div class="actions">
+          <button class="primary" id="addFact">Add fact</button>
+          <button id="refresh">Refresh</button>
+          <button id="exportMemory">Export</button>
+        </div>
+        <div class="box" id="status">Loading memory...</div>
+        <div class="box" id="exportBox">Export appears here.</div>
+      </div>
+
+      <div class="card">
+        <h2>Stored facts</h2>
+        <div id="facts" class="box">No facts loaded yet.</div>
+        <h2 style="margin-top:24px">Sessions</h2>
+        <div id="sessions" class="box">No sessions loaded yet.</div>
+        <div class="pill-list">
+          <span class="pill ok">Visible memory</span>
+          <span class="pill ok">Manual add</span>
+          <span class="pill ok">Export</span>
+          <span class="pill warnText">Delete is medium risk</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const factsEl = document.getElementById("facts");
+    const sessionsEl = document.getElementById("sessions");
+    const exportEl = document.getElementById("exportBox");
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]));
+    }
+
+    function renderFacts(facts) {
+      if (!facts || !facts.length) { factsEl.innerHTML = "No memory facts yet."; return; }
+      factsEl.innerHTML = facts.map(item => `
+        <div class="item">
+          <h3>${escapeHtml(item.text || item.fact_text || "Memory fact")}</h3>
+          <div class="meta">Workspace: ${escapeHtml(item.workspace_id)} | Importance: ${escapeHtml(item.importance)} | Confidence: ${escapeHtml(item.confidence)}</div>
+          <div class="meta">Source: ${escapeHtml(item.source_type)} | ${escapeHtml(item.source_ref)}</div>
+          <div class="meta">Tags: ${(item.tags || []).map(escapeHtml).join(", ")}</div>
+          <div class="actions"><button class="danger" onclick="deleteFact('${item.id}')">Delete</button></div>
+        </div>
+      `).join("");
+    }
+
+    function renderSessions(sessions) {
+      if (!sessions || !sessions.length) { sessionsEl.innerHTML = "No sessions stored yet."; return; }
+      sessionsEl.innerHTML = sessions.slice(0, 10).map(item => `
+        <div class="item">
+          <h3>${escapeHtml(item.title || item.id || "Session")}</h3>
+          <div class="meta">ID: ${escapeHtml(item.id)} | Workspace: ${escapeHtml(item.workspace_id || "default")}</div>
+          <div class="meta">Messages: ${escapeHtml(item.message_count || (item.messages || []).length || 0)}</div>
+          <div class="actions"><button class="danger" onclick="deleteSession('${item.id}')">Delete session</button></div>
+        </div>
+      `).join("");
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/memory/control", { cache:"no-store" });
+        const data = await res.json();
+        statusEl.textContent = `Facts: ${(data.facts || []).length}\nSessions: ${(data.sessions || []).length}\nMemory enabled: ${data.controls && data.controls.memory_enabled ? "yes" : "yes"}`;
+        renderFacts(data.facts || []);
+        renderSessions(data.sessions || []);
+      } catch (err) { statusEl.textContent = `Could not load memory: ${err}`; }
+    }
+
+    async function addFact() {
+      const text = document.getElementById("factText").value.trim();
+      if (!text) { statusEl.textContent = "Type a fact first."; return; }
+      const tags = document.getElementById("tags").value.split(",").map(t => t.trim()).filter(Boolean);
+      const body = { fact_text: text, workspace_id: document.getElementById("workspace").value || "default", tags, source_type:"manual", source_ref:"memory-control" };
+      const res = await fetch("/memory/facts", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      if (!res.ok) statusEl.textContent = JSON.stringify(await res.json(), null, 2);
+      document.getElementById("factText").value = "";
+      await refresh();
+    }
+
+    async function deleteFact(id) {
+      await fetch(`/memory/facts/${id}`, { method:"DELETE" });
+      await refresh();
+    }
+
+    async function deleteSession(id) {
+      await fetch(`/memory/session/${id}`, { method:"DELETE" });
+      await refresh();
+    }
+
+    async function exportMemory() {
+      const res = await fetch("/memory/export", { cache:"no-store" });
+      const data = await res.json();
+      exportEl.textContent = JSON.stringify(data.export || data, null, 2);
+    }
+
+    document.getElementById("addFact").addEventListener("click", addFact);
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("exportMemory").addEventListener("click", exportMemory);
+    refresh();
+  </script>
+</body>
+</html>

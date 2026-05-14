@@ -16,6 +16,100 @@ async def read_json(req: Request) -> dict:
     return body if isinstance(body, dict) else {}
 
 
+@router.get("/control")
+def memory_control_center(
+    limit: int = Query(25, ge=1, le=100),
+    workspace_id: str = Query(""),
+) -> dict:
+    ws = workspace_id.strip() or None
+    facts = memory.list_facts(limit=limit, workspace_id=ws)
+    sessions = conversations.list_sessions_with_messages(limit=limit, workspace_id=ws)
+    stats = conversations.memory_stats()
+    return {
+        "ok": True,
+        "workspace_id": ws,
+        "stats": stats,
+        "facts": [_memory_fact_view(item) for item in facts],
+        "sessions": sessions,
+        "controls": {
+            "can_export": True,
+            "can_delete_facts": True,
+            "can_delete_messages": True,
+            "can_forget_by_query": True,
+            "memory_enabled": True,
+        },
+    }
+
+
+@router.post("/facts")
+async def memory_fact_create(req: Request) -> dict:
+    body = await read_json(req)
+    text = str(body.get("fact_text") or body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="fact_text fehlt")
+    tags = body.get("tags")
+    if not isinstance(tags, list):
+        tags = []
+    workspace_id = str(body.get("workspace_id") or "default").strip() or "default"
+    item = memory.add_fact(
+        fact_text=text,
+        source_type=str(body.get("source_type") or "manual"),
+        source_ref=str(body.get("source_ref") or "memory-control"),
+        confidence=float(body.get("confidence") or 0.8),
+        importance=int(body.get("importance") or 3),
+        tags=[str(tag) for tag in tags],
+        workspace_id=workspace_id,
+    )
+    runtime_audit.audit(
+        "memory",
+        "memory.control.fact.created",
+        text[:180],
+        "low",
+        {"fact_id": item["id"], "workspace_id": workspace_id},
+    )
+    return {"ok": True, "fact": _memory_fact_view(item)}
+
+
+@router.delete("/facts/{fact_id}")
+def memory_fact_delete(fact_id: str) -> dict:
+    result = memory.delete_fact(fact_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail="Memory Fakt nicht gefunden")
+    runtime_audit.audit(
+        "memory",
+        "memory.control.fact.deleted",
+        fact_id,
+        "medium",
+        {"fact_id": fact_id},
+    )
+    return result
+
+
+@router.get("/export")
+def memory_export(
+    workspace_id: str = Query(""),
+    limit: int = Query(200, ge=1, le=500),
+) -> dict:
+    ws = workspace_id.strip() or None
+    facts = memory.list_facts(limit=limit, workspace_id=ws)
+    sessions = conversations.list_sessions_with_messages(limit=limit, workspace_id=ws)
+    payload = {
+        "version": 1,
+        "workspace_id": ws,
+        "facts": [_memory_fact_view(item) for item in facts],
+        "sessions": sessions,
+        "counts": {"facts": len(facts), "sessions": len(sessions)},
+    }
+    runtime_audit.audit(
+        "memory",
+        "memory.control.exported",
+        "Memory export created",
+        "low",
+        {"workspace_id": ws, "facts": len(facts), "sessions": len(sessions)},
+    )
+    return {"ok": True, "export": payload}
+
+
 @router.get("/sessions")
 def memory_sessions(workspace_id: str = Query("", description="Optional workspace filter")) -> dict:
     ws = workspace_id.strip() or None
@@ -65,7 +159,7 @@ def memory_facts(
 ) -> dict:
     ws = workspace_id.strip() or None
     facts = memory.list_facts(limit=limit, workspace_id=ws)
-    return {"ok": True, "facts": facts, "total": len(facts), "workspace_id": ws}
+    return {"ok": True, "facts": [_memory_fact_view(item) for item in facts], "total": len(facts), "workspace_id": ws}
 
 
 @router.get("/explain")
@@ -181,6 +275,7 @@ async def memory_session_rename(session_id: str, req: Request) -> dict:
 def memory_session_delete(session_id: str) -> dict:
     if not conversations.delete_session(session_id):
         raise HTTPException(status_code=404, detail="Memory Session nicht gefunden")
+    runtime_audit.audit("memory", "memory.control.session.deleted", session_id, "medium", {"session_id": session_id})
     return {"ok": True, "deleted": session_id}
 
 
@@ -189,6 +284,7 @@ def memory_message_delete(message_id: str) -> dict:
     deleted = conversations.delete_message(message_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Memory Nachricht nicht gefunden")
+    runtime_audit.audit("memory", "memory.control.message.deleted", message_id, "medium", deleted)
     return {"ok": True, "deleted": deleted["message_id"], "session_id": deleted["session_id"]}
 
 
@@ -196,6 +292,27 @@ def memory_message_delete(message_id: str) -> dict:
 def memory_workspaces() -> dict:
     """List all workspaces (default seed + future custom ones)."""
     return {"ok": True, "workspaces": conversations.list_workspaces()}
+
+
+def _memory_fact_view(item: dict) -> dict:
+    tags = item.get("tags")
+    if not isinstance(tags, list):
+        tags = []
+    return {
+        "kind": "memory_fact",
+        "id": item.get("id"),
+        "text": item.get("fact_text") or item.get("text") or "",
+        "fact_text": item.get("fact_text") or item.get("text") or "",
+        "workspace_id": item.get("workspace_id") or "default",
+        "source_type": item.get("source_type"),
+        "source_ref": item.get("source_ref"),
+        "confidence": item.get("confidence"),
+        "importance": item.get("importance"),
+        "tags": tags,
+        "created_at": item.get("created_at"),
+        "updated_at": item.get("updated_at"),
+        "enabled": True,
+    }
 
 
 def _explain_answer(query: str, items: list[dict]) -> str:
