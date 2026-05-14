@@ -27,7 +27,7 @@ echo.
 :: ── Step 2: Electron Build ────────────────────────────────────────────────────
 echo [2/4] Electron-App bauen (electron-builder)...
 cd frontend
-call npx --yes electron-builder --dir --win x64
+call npx --yes electron-builder --dir --win --x64
 if errorlevel 1 (
   echo.
   echo  FEHLER: Electron-Build fehlgeschlagen.

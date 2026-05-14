@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "electron:dev": "electron .",
-    "electron:build": "electron-builder --dir --win x64",
-    "electron:pack": "electron-builder --win x64"
+    "electron:build": "electron-builder --dir --win --x64",
+    "electron:pack": "electron-builder --win --x64"
   },
   "dependencies": {
     "react": "^19.2.6",
