@@ -102,6 +102,7 @@ def status() -> dict[str, Any]:
         "draft_count": len(list_drafts(100)),
         "insert_plan_count": len(plans),
         "approval_linked_plan_count": len([plan for plan in plans if plan.get("approval_id")]),
+        "executed_plan_count": len([plan for plan in plans if plan.get("status") == "clipboard_ready"]),
         "safety": {
             "mic_default_off": True,
             "push_to_talk_required": True,
@@ -109,6 +110,7 @@ def status() -> dict[str, Any]:
             "default_insert_policy": "clipboard_review",
             "global_hotkey_registered": False,
             "approval_required_for_direct_insert": True,
+            "clipboard_executor_requires_approval": True,
         },
     }
 
@@ -342,6 +344,51 @@ def request_insert_plan_approval(plan_id: str, reason: str = "") -> dict[str, An
     except Exception:
         pass
     return {"ok": True, "plan": plan, "approval": approval, "already_requested": False}
+
+
+def execute_approved_clipboard_plan(plan_id: str) -> dict[str, Any]:
+    plan = _find_plan(plan_id)
+    if not plan:
+        return {"ok": False, "error": "insert plan not found"}
+    if not plan.get("approval_id"):
+        return {"ok": False, "error": "approval is required before execution"}
+    approval_result = approval_center.get_approval(str(plan.get("approval_id")))
+    approval = approval_result.get("approval") if approval_result.get("ok") else None
+    if not approval or approval.get("status") != "approved":
+        return {"ok": False, "error": "approval is not approved", "approval": approval}
+    draft = _find_draft(str(plan.get("draft_id") or ""))
+    if not draft:
+        return {"ok": False, "error": "draft not found"}
+    text = str(draft.get("text") or "")
+    plan["status"] = "clipboard_ready"
+    plan["approval_status"] = "approved"
+    plan["executed_method"] = "clipboard_review"
+    plan["direct_insert_enabled"] = False
+    plan["clipboard_text"] = text
+    plan["updated_at"] = now_iso()
+    _save_plan_update(plan)
+    try:
+        audit.log_action(
+            "DictationClipboardPlanExecuted",
+            agent="voice",
+            tool="dictation",
+            risk_level="medium",
+            result=text[:120],
+            meta={"plan_id": plan_id, "approval_id": plan.get("approval_id"), "method": "clipboard_review"},
+        )
+    except Exception:
+        pass
+    return {
+        "ok": True,
+        "plan": plan,
+        "draft": draft,
+        "clipboard_text": text,
+        "execution": {
+            "method": "clipboard_review",
+            "direct_insert_enabled": False,
+            "user_action_required": "Copy clipboard_text on the client and paste it manually into the target app.",
+        },
+    }
 
 
 def mark_inserted(draft_id: str, method: str = "clipboard_review") -> dict[str, Any]:
