@@ -81,6 +81,7 @@ from routes.contacts import router as contacts_router
 from routes.capture import router as capture_router
 from routes.focus import router as focus_router
 from routes.briefing import router as briefing_router
+from routes.daily_review import router as daily_review_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -233,6 +234,7 @@ app.include_router(contacts_router)
 app.include_router(capture_router)
 app.include_router(focus_router)
 app.include_router(briefing_router)
+app.include_router(daily_review_router)
 
 
 @app.get("/", include_in_schema=False)
