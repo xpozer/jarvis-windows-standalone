@@ -34,13 +34,16 @@ The current roadmap priority is:
 B7 Everyday Operator
 B8 SkillCompat
 B9 IndustrialPlugin
+B10 Platform Expansion
 ```
 
-The active product goal is B7:
+The active implementation goal remains B7:
 
 > Make JARVIS useful for a normal Windows user within the first 10 minutes.
 
-The public-facing product promise is now:
+B10 is now documented as the later consumer platform expansion after B7/B8/B9.
+
+The public-facing product promise is:
 
 > A local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, automate safe actions and keep your data private.
 
@@ -50,10 +53,9 @@ The public-facing product promise is now:
 |---|---:|---|
 | Default branch | clean | `main` is the active strategic branch |
 | Open pull requests | clean | Open PR count should stay low; large related B7 steps are bundled |
-| Old stacked PRs | closed | Old W3/W4, v18 frontend and release-hygiene PRs were closed as superseded or already present |
 | README | current | Repositioned around Everyday Operator and mass-user value |
-| ROADMAP | current | B7/B8/B9 priority model is documented |
-| Documentation index | current | `docs/README.md` exists and links the main docs |
+| ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
+| Documentation index | current | `docs/README.md` links the main docs including B10 |
 | Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
 | Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
 | Credential / Permission Vault | present | MVP foundation is in `main` |
@@ -103,20 +105,6 @@ Core workstreams:
 | Memory control center | high | planned |
 | Friendly DiagCenter messages | high | planned |
 
-Main documents:
-
-| File | Purpose |
-|---|---|
-| `ROADMAP.md` | B1 to B9 roadmap |
-| `docs/architecture/B7_EVERYDAY_OPERATOR.md` | B7 architecture and API plan |
-| `docs/b7-first-run-foundation.md` | B7 first-run setup foundation |
-| `docs/b7-dictate-anywhere-foundation.md` | B7 dictation, Whisper capture and insert plan foundation |
-| `docs/b7-local-document-chat-foundation.md` | B7 local document chat foundation |
-| `docs/b7-browser-research-source-capture.md` | B7 browser research source capture foundation |
-| `docs/b7-approval-center-foundation.md` | B7 approval center foundation |
-| `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | prioritized B7 implementation backlog |
-| `LAUNCH.md` | 90-day launch plan |
-
 ### B8 SkillCompat
 
 Status: planned, second priority
@@ -126,14 +114,6 @@ Goal:
 ```text
 Load and execute agentskills.io-style skills through JARVIS with manifest validation, sandboxing, RiskLevel mapping, ConfirmationFlow and AuditLog.
 ```
-
-Main document:
-
-```text
-docs/architecture/B7_SKILLCOMPAT.md
-```
-
-Naming note: the file name still contains `B7` from the first draft, but strategically SkillCompat is now B8.
 
 ### B9 IndustrialPlugin
 
@@ -145,30 +125,43 @@ Goal:
 Create jarvis-industrial-de as a specialist industrial skill pack and JARVIS-native plugin.
 ```
 
-Initial modules:
+### B10 Platform Expansion
+
+Status: documented, later platform phase
+
+Goal:
 
 ```text
-vde-lookup
-sap-offer-builder
-lnw-generator
-cable-calc
-im-quizmaster
+Turn JARVIS from a strong Windows assistant into a consumer platform with free model choice, MCP, Computer Use, visible permissions, proactivity, mobile companion, marketplace, installer and launch package.
 ```
+
+Subtracks:
+
+| Track | Purpose |
+|---|---|
+| B10.1 Multi-Provider Brain | Cloud and local provider adapters plus ModelRouter |
+| B10.2 Local Models as Default | Ollama auto-detection, hardware check, Privacy Mode |
+| B10.3 MCP Standard Tool Layer | MCP client, server config UI and tool RiskLevel mapping |
+| B10.4 Computer Use | screenshot, click, type, scroll and hotkey tools with permission prompts |
+| B10.5 Visible Permission Model | prompt component, RiskBadge, permission profiles and emergency stop |
+| B10.6 Proactivity | ProactiveAgent, triggers, briefings and nudges |
+| B10.7 Mobile Companion | token-auth API, PWA, bridge, offline queue and push notifications |
+| B10.8 Onboarding and Installer | single `.exe`, wizard, auto-update and Doctor Tool |
+| B10.9 Skill Marketplace | skill format, registry, browser UI and sandbox |
+| B10.10 Marketing Foundation | landing page, demo video, comparison table and launch posting plan |
 
 Main document:
 
 ```text
-docs/architecture/B8_INDUSTRIAL_PLUGIN.md
+docs/b10-platform-expansion.md
 ```
-
-Naming note: the file name still contains `B8` from the first draft, but strategically IndustrialPlugin is now B9.
 
 ## Current Documentation Map
 
 | File | Purpose |
 |---|---|
 | `README.md` | public project front page |
-| `ROADMAP.md` | strategic roadmap B1 to B9 |
+| `ROADMAP.md` | strategic roadmap B1 to B10 |
 | `CHANGELOG.md` | versioned changes |
 | `PROJECT_STATUS.md` | current state and next steps |
 | `COMPARISON.md` | comparison against OpenJarvis, isair/jarvis and Microsoft JARVIS |
@@ -185,6 +178,7 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 | `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
 | `docs/b7-approval-center-foundation.md` | approval center foundation |
+| `docs/b10-platform-expansion.md` | B10 consumer platform expansion |
 | `docs/architecture/B7_SKILLCOMPAT.md` | SkillCompat architecture |
 | `docs/architecture/B8_INDUSTRIAL_PLUGIN.md` | IndustrialPlugin architecture |
 | `docs/B7_EVERYDAY_OPERATOR_BACKLOG.md` | B7 implementation backlog |
@@ -201,26 +195,28 @@ Naming note: the file name still contains `B8` from the first draft, but strateg
 | PR #107 Browser Recording, Hotkey Plan and Insert Plans | merged into `main` |
 | PR #108 Local Document Chat Foundation | merged into `main` |
 | PR #109 Browser Research Source Capture | merged into `main` |
-| Approval Center Foundation | in progress in bundled B7 PR |
+| PR #110 Approval Center Foundation | merged into `main` |
+| B10 Platform Expansion roadmap | in progress in documentation PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
 | Product still feels too technical | medium | First-run, dictation, document chat, research and approvals pages now provide user-facing flows |
-| Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities |
+| Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities; B10 installer deepens this |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
 | User trust in automation | medium | Approval Center foundation now exists; execution integration still pending |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
+| Platform scope gets too large | high | Keep B10 behind B7/B8/B9 and implement in strict subtracks |
 | Documentation drift | medium | Keep README, ROADMAP, PROJECT_STATUS and docs index synchronized |
 | License risk from ecosystem inspiration | medium | Use clean-room implementation and explicit license review before code reuse |
 | Protected standard text risk | high | No VDE/DIN/Beuth protected text in repository or fixtures |
 
 ## Next Best Step
 
-After Approval Center foundation is merged, the next implementation step should be:
+Current implementation should continue with:
 
 ```text
 feat: add Memory Control Center foundation
