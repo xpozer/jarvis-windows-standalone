@@ -24,6 +24,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
 | [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
 | [`b7-global-dictation-hotkey-prototype.md`](b7-global-dictation-hotkey-prototype.md) | B7 global dictation hotkey prototype with safe signal bridge |
+| [`b7-dictation-insert-plan-approvals.md`](b7-dictation-insert-plan-approvals.md) | B7 dictation insert plans linked to Approval Center review |
 | [`b7-local-document-chat-foundation.md`](b7-local-document-chat-foundation.md) | B7 local document upload, chunking and source-linked Q&A foundation |
 | [`b7-browser-research-source-capture.md`](b7-browser-research-source-capture.md) | B7 browser research with captured sources and local history |
 | [`b7-approval-center-foundation.md`](b7-approval-center-foundation.md) | B7 pending action review, RiskLevel display and approval decisions |
