@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="JARVIS — lokaler Windows-Assistent. Kein Cloud-Zwang, keine Abos, deine Daten bleiben bei dir." />
+  <title>JARVIS — Lokaler Windows-Assistent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d0d1a;
+      --surface: #12122a;
+      --border: #1e1e3a;
+      --accent: #00ff88;
+      --accent2: #0088ff;
+      --text: #e0e0e0;
+      --muted: #888;
+      --danger: #ff4444;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* NAV */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 48px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+    .nav-logo { font-size: 18px; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
+    .nav-links { display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta { background: var(--accent); color: #000; border: none; border-radius: 5px; padding: 8px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .nav-cta:hover { opacity: 0.9; }
+
+    /* HERO */
+    .hero { max-width: 900px; margin: 0 auto; padding: 96px 24px 80px; text-align: center; }
+    .hero-badge { display: inline-block; background: #00ff8814; border: 1px solid #00ff8840; color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 1px; padding: 4px 14px; border-radius: 20px; margin-bottom: 28px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 60px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 600px; margin: 0 auto 40px; }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: var(--accent); color: #000; border: none; border-radius: 6px; padding: 13px 28px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary:hover { opacity: 0.9; text-decoration: none; }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 13px 28px; font-size: 15px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    /* STATS */
+    .stats { display: flex; justify-content: center; gap: 48px; padding: 48px 24px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat-num { font-size: 32px; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* SECTION */
+    section { max-width: 1100px; margin: 0 auto; padding: 80px 24px; }
+    section h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    section .lead { color: var(--muted); margin-bottom: 48px; font-size: 16px; }
+
+    /* FEATURES */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+    .feature-icon { font-size: 22px; margin-bottom: 12px; }
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .feature-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 3px; margin-top: 10px; }
+    .badge-new { background: #00ff8820; color: var(--accent); border: 1px solid #00ff8840; }
+    .badge-beta { background: #0088ff20; color: var(--accent2); border: 1px solid #0088ff40; }
+
+    /* COMPARISON */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 12px 16px; border-bottom: 2px solid var(--border); color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface); }
+    .check { color: var(--accent); font-weight: 700; }
+    .cross { color: var(--danger); }
+    .col-jarvis { color: var(--accent); font-weight: 700; }
+    .col-header-jarvis { color: var(--accent); }
+
+    /* INSTALL */
+    .install-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 28px; margin-top: 32px; }
+    .install-block pre { background: #0a0a16; border: 1px solid var(--border); border-radius: 6px; padding: 16px 20px; font-size: 13px; color: #a0ffa0; overflow-x: auto; margin-top: 12px; }
+    .install-step { margin-bottom: 20px; }
+    .install-step h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .install-step p { font-size: 13px; color: var(--muted); }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 40px 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; color: var(--muted); font-size: 13px; }
+    footer .footer-logo { font-size: 15px; font-weight: 800; color: var(--accent); letter-spacing: 2px; }
+    footer .footer-links { display: flex; gap: 20px; }
+    footer .footer-links a { color: var(--muted); }
+    footer .footer-links a:hover { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">JARVIS</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#compare">Vergleich</a>
+    <a href="#install">Installation</a>
+    <a href="https://github.com/xpozer/jarvis-windows-standalone">GitHub</a>
+  </div>
+  <a href="https://github.com/xpozer/jarvis-windows-standalone/releases" class="nav-cta">Download</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Open Source · Local First · Windows</div>
+  <h1>Dein Assistent.<br/><span>Deine Daten.</span></h1>
+  <p>JARVIS läuft komplett lokal auf deinem Windows-PC. Kein Cloud-Zwang, keine Abos, keine Telemetrie. Deine Konversationen verlassen deinen Rechner nicht.</p>
+  <div class="hero-actions">
+    <a href="https://github.com/xpozer/jarvis-windows-standalone/releases" class="btn-primary">Download</a>
+    <a href="https://github.com/xpozer/jarvis-windows-standalone" class="btn-secondary">GitHub ansehen</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Lokal &amp; Offline-fähig</div></div>
+  <div class="stat"><div class="stat-num">0</div><div class="stat-label">Abo-Gebühren</div></div>
+  <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Integrierte Agenten</div></div>
+  <div class="stat"><div class="stat-num">MCP</div><div class="stat-label">Tool-Standard</div></div>
+</div>
+
+<section id="features">
+  <h2>Was JARVIS kann</h2>
+  <p class="lead">Gebaut für den täglichen Einsatz — nicht für eine Demo.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h3>Multi-Provider</h3>
+      <p>Nutzt OpenRouter, Ollama oder direkt Anthropic/OpenAI. Wechsel per API, kein Neustart.</p>
+      <span class="feature-badge badge-new">B10.1</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Privacy Mode</h3>
+      <p>Schaltet auf rein lokale Modelle um. Kein Token verlässt das Gerät.</p>
+      <span class="feature-badge badge-new">B10.2</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔌</div>
+      <h3>MCP Tool Layer</h3>
+      <p>Integriert externe MCP-Server per JSON-RPC. Auto-Discovery über .mcp.json.</p>
+      <span class="feature-badge badge-new">B10.3</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🖥️</div>
+      <h3>Computer Use</h3>
+      <p>Screenshot, Klick, Tippen, Hotkeys — JARVIS kann den Desktop bedienen.</p>
+      <span class="feature-badge badge-beta">Beta</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Proaktive Benachrichtigungen</h3>
+      <p>Morgen-Briefings, Zeit- und Schwellwert-Trigger, konfigurierbar per API.</p>
+      <span class="feature-badge badge-new">B10.6</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile Companion</h3>
+      <p>Token-gesicherte API + PWA-Shell. Chat und Briefings vom Handy, im Heimnetz.</p>
+      <span class="feature-badge badge-new">B10.7</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3>Permission Profiles</h3>
+      <p>Conservative / Normal / Power — steuert, welche Aktionen Auto-Approval bekommen.</p>
+      <span class="feature-badge badge-new">B10.5</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Skill Marketplace</h3>
+      <p>Skills als ZIP installieren, Registry aus GitHub laden, Manifest-Standard kompatibel.</p>
+      <span class="feature-badge badge-new">B10.9</span>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🩺</div>
+      <h3>Doctor Tool</h3>
+      <p>8 System-Checks, Auto-Repair für häufige Probleme, First-Run Wizard.</p>
+      <span class="feature-badge badge-new">B10.8</span>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <h2>Vergleich</h2>
+  <p class="lead">Was kostenlose Cloud-Assistenten nicht können.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="col-header-jarvis">JARVIS</th>
+          <th>ChatGPT Desktop</th>
+          <th>Copilot</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Vollständig lokal (kein Internet nötig)</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>Eigene LLMs (Ollama)</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>MCP Tool-Standard</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>Desktop-Steuerung</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td>begrenzt</td></tr>
+        <tr><td>Open Source</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>Keine Telemetrie</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>Skill Marketplace</td><td class="check col-jarvis">✓</td><td class="cross">✗</td><td class="cross">✗</td></tr>
+        <tr><td>Kosten</td><td class="col-jarvis">Gratis</td><td>20 $/Monat</td><td>Abo</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Installation</h2>
+  <p class="lead">Drei Schritte bis zum laufenden System.</p>
+  <div class="install-block">
+    <div class="install-step">
+      <h4>1. Installer herunterladen</h4>
+      <p>Die aktuelle <code>JARVIS-Setup-*.exe</code> von der Releases-Seite laden und ausführen.</p>
+      <pre>https://github.com/xpozer/jarvis-windows-standalone/releases</pre>
+    </div>
+    <div class="install-step">
+      <h4>2. Ollama installieren (optional, für lokale Modelle)</h4>
+      <p>Für vollständig lokalen Betrieb Ollama installieren und ein Modell pullen.</p>
+      <pre>winget install Ollama.Ollama
+ollama pull llama3.2</pre>
+    </div>
+    <div class="install-step">
+      <h4>3. Starten</h4>
+      <p>JARVIS starten — der First-Run Wizard führt durch die Grundkonfiguration.</p>
+      <pre>START_BACKEND.bat   # oder über das Startmenü-Icon</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">JARVIS</div>
+  <div class="footer-links">
+    <a href="https://github.com/xpozer/jarvis-windows-standalone">GitHub</a>
+    <a href="https://github.com/xpozer/jarvis-windows-standalone/releases">Releases</a>
+    <a href="https://github.com/xpozer/jarvis-windows-standalone/issues">Issues</a>
+  </div>
+  <div>MIT License</div>
+</footer>
+
+</body>
+</html>
