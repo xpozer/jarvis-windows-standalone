@@ -243,3 +243,53 @@ def reset_setup() -> dict[str, Any]:
     except Exception:
         pass
     return {"ok": True, "setup_required": True, "state": state}
+
+
+# ── Wizard shims (routes/wizard.py API) ──────────────────────────────────────
+
+_WIZARD_STEPS = ["welcome", "provider", "check", "privacy", "done"]
+
+
+def get_wizard_state() -> dict[str, Any]:
+    state = load_state()
+    completed = bool(state.get("completed"))
+    step_flags = state.get("steps", {})
+    done_count = sum(1 for v in step_flags.values() if v)
+    current_step = _WIZARD_STEPS[min(done_count, len(_WIZARD_STEPS) - 1)]
+    return {
+        "completed": completed,
+        "current_step": current_step,
+        "steps": _WIZARD_STEPS,
+        "step_flags": step_flags,
+        "state": state,
+    }
+
+
+def advance_step(step_id: str) -> dict[str, Any]:
+    state = load_state()
+    steps = state.get("steps", dict(DEFAULT_STEPS))
+    # mark any matching step done
+    if step_id in steps:
+        steps[step_id] = True
+    elif step_id == "done":
+        return complete_setup({"steps": {k: True for k in steps}})
+    state["steps"] = steps
+    save_state(state)
+    return get_wizard_state()
+
+
+def reset_wizard() -> dict[str, Any]:
+    return reset_setup()
+
+
+def get_onboarding_status() -> dict[str, Any]:
+    wizard = get_wizard_state()
+    ready = readiness()
+    return {
+        "wizard": wizard,
+        "readiness": ready,
+        "setup_required": not wizard["completed"],
+        "all_ready": wizard["completed"] and all(
+            v.get("ready", False) for v in ready.values() if isinstance(v, dict)
+        ),
+    }
