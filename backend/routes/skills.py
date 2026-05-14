@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
-
-from services import skill_manager
+from services import skill_compat, skill_manager
 
 router = APIRouter()
 
 
 # --- bestehende Endpoints (rueckwaertskompatibel) ---
+
 
 @router.get("/skills/list")
 def skills_list():
@@ -35,7 +35,44 @@ def skills_reload():
     return skill_manager.reload_skills()
 
 
+# --- B8 SkillCompat Endpoints ---
+
+
+@router.get("/skills/compat/status")
+def skill_compat_status():
+    return skill_compat.status()
+
+
+@router.get("/skills/compat/schema")
+def skill_compat_schema():
+    return {"ok": True, "schema": skill_compat.load_schema()}
+
+
+@router.get("/skills/compat/installed")
+def skill_compat_installed():
+    return skill_compat.list_installed()
+
+
+class SkillCompatInstallRequest(BaseModel):
+    manifest: dict
+    source: dict | None = None
+    installed_path: str = ""
+
+
+@router.post("/skills/compat/install")
+def skill_compat_install(body: SkillCompatInstallRequest):
+    result = skill_compat.validate_manifest_result(body.manifest)
+    if not result.get("ok"):
+        raise HTTPException(status_code=422, detail=result["error"])
+    return skill_compat.install_manifest(
+        body.manifest,
+        source=body.source,
+        installed_path=body.installed_path,
+    )
+
+
 # --- neue W4 Endpoints ---
+
 
 @router.get("/skills/{skill_id}")
 def get_skill(skill_id: str):
