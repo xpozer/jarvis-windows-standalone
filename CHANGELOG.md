@@ -17,6 +17,11 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `PROJECT_STATUS.md`: synchronized to reflect B8 M1 complete / M2-M3 open, B9 foundation pushed / milestones incomplete, B10 foundation complete / follow-ups open, B11 foundation complete, B12 planned.
 - `fix(wizard)`: PR #126 — restored four missing shims in `services/first_run.py` that broke CI after PR #123 merge conflict resolution.
 
+### Fixed
+
+- Restored legacy `/proactive/triggers` and `/proactive/trigger` operator endpoints while keeping `/api/proactive/*` routes unchanged.
+- Synced `frontend/package-lock.json` with the Electron installer dependencies so `npm ci` can run in CI.
+
 ## [B6.10.0] - 2026-05-09
 
 ### Added
