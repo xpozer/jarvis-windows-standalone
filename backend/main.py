@@ -79,6 +79,8 @@ from routes.computer_use import router as computer_use_router
 from routes.marketplace import router as marketplace_router
 from routes.contacts import router as contacts_router
 from routes.capture import router as capture_router
+from routes.focus import router as focus_router
+from routes.briefing import router as briefing_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -229,6 +231,8 @@ app.include_router(computer_use_router)
 app.include_router(marketplace_router)
 app.include_router(contacts_router)
 app.include_router(capture_router)
+app.include_router(focus_router)
+app.include_router(briefing_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -345,7 +349,7 @@ def spa_fallback(full_path: str):
         "document-chat/", "documents.html", "research/", "research.html", "approvals/", "approvals.html",
         "memory/", "memory.html", "diagnostics.html",
         "permissions/", "providers/", "mcp/",
-        "doctor/", "wizard/", "mobile/", "computer/", "marketplace/", "contacts/", "capture/",
+        "doctor/", "wizard/", "mobile/", "computer/", "marketplace/", "contacts/", "capture/", "focus/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
