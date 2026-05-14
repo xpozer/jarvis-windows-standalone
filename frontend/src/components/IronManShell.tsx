@@ -22,6 +22,7 @@ import { useReplyTts } from "../hooks/useReplyTts";
 import { SettingsModalBody } from "./SettingsModal";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { WizardModal } from "./WizardModal";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -220,6 +221,22 @@ export function IronManShell({
       window.clearInterval(timer);
     };
   }, [workspaces.active, thinking, conversation.length]);
+
+  // First-run wizard: show on startup if setup is not complete
+  useEffect(() => {
+    fetch("/first-run/status")
+      .then(r => r.json())
+      .then((data: { setup_required: boolean; next_steps?: string[] }) => {
+        if (data.setup_required) {
+          modals.open({
+            id: "first-run-wizard",
+            title: "JARVIS Einrichtung",
+            body: <WizardModal initialStep={data.next_steps?.[0]} onComplete={() => modals.close("first-run-wizard")} />,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function openSlashTarget(cmd: SlashCommand) {
     // Special case: /settings opens the in-shell SettingsModal
