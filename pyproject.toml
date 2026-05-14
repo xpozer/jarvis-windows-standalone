@@ -59,10 +59,15 @@ voice = [
 security = [
   "detect-secrets==1.5.0"
 ]
+desktop = [
+  "pywebview==5.4",
+  "pyinstaller==6.16.0"
+]
 
 [project.scripts]
 jarvis = "jarvis.__main__:app"
 jarvis-api = "jarvis.api.main:main"
+jarvis-app = "jarvis.desktop_app:main"
 jarvis-diagnose = "jarvis.diagcenter.cli:main"
 
 [tool.setuptools.packages.find]
