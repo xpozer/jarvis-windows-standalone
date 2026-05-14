@@ -1,21 +1,47 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Request, HTTPException, UploadFile, File
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+
+import services.email_service as svc
+
+router = APIRouter(prefix="/email", tags=["email"])
 
 
-from services import email as email_service
+class SendRequest(BaseModel):
+    to: str
+    subject: str
+    body: str
+    reply_to_id: Optional[str] = None
 
-router = APIRouter()
 
-@router.get("/email/status")
+@router.get("/status")
 def email_status():
-    return email_service.email_status()
+    return svc.status()
 
-@router.post("/email/scan")
-async def email_scan(req: Request):
-    return await email_service.email_scan(req=req)
 
-@router.post("/email/delete")
-async def email_delete(req: Request):
-    return await email_service.email_delete(req=req)
+@router.get("/inbox")
+def get_inbox(limit: int = 10, folder: str = "INBOX"):
+    return {"messages": svc.fetch_inbox(limit=limit, folder=folder)}
+
+
+@router.get("/inbox/{seq}")
+def get_message(seq: str):
+    msg = svc.fetch_message(seq)
+    if not msg:
+        raise HTTPException(404, "Message not found")
+    return msg
+
+
+@router.post("/send")
+def send(body: SendRequest):
+    result = svc.send_email(body.to, body.subject, body.body, body.reply_to_id)
+    if not result["ok"]:
+        raise HTTPException(500, result.get("error", "Send failed"))
+    return result
+
+
+@router.get("/digest")
+def get_digest(limit: int = 5):
+    return svc.digest(limit=limit)
