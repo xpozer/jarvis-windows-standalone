@@ -174,7 +174,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     const canvas: HTMLCanvasElement = canvasEl;
     const lineCanvas: HTMLCanvasElement = lineCanvasEl;
     let destroyed = false;
-    const N = 2000;
+    const N = 2500;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -183,6 +183,22 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth/canvas.clientHeight, 1, 1000);
     camera.position.z = 80;
+
+    // ── Nucleus (glowing core) ─────────────────────────────────
+    const nucleusLayers = [
+      { r: 1.4, op: 0.95 },
+      { r: 3.8, op: 0.18 },
+      { r: 8.0, op: 0.04 },
+    ].map(({ r, op }) => {
+      const g = new THREE.SphereGeometry(r, 20, 20);
+      const m = new THREE.MeshBasicMaterial({
+        color: 0x00d4ff, transparent: true, opacity: op,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(g, m);
+      scene.add(mesh);
+      return { mesh, mat: m, baseOp: op };
+    });
 
     // ── Particles ──────────────────────────────────────────────
     const geo = new THREE.BufferGeometry();
@@ -248,7 +264,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     scene.add(lines);
 
     // ── Electrons ──────────────────────────────────────────────
-    const MAX_ELECTRONS = 200;
+    const MAX_ELECTRONS = 400;
     const electronGeo = new THREE.BufferGeometry();
     const electronPos2 = new Float32Array(MAX_ELECTRONS * 3);
     electronGeo.setAttribute("position", new THREE.BufferAttribute(electronPos2, 3));
@@ -315,6 +331,30 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     let targetSize=0.35, currentSize=0.35;
     let lineAmount=0, targetLineAmount=0;
     let electronSpawnRate=0, targetElectronRate=0;
+
+    // State color targets (vivid per-state palette)
+    const STATE_PARTICLE_COLORS: Record<OrbState, THREE.Color> = {
+      idle:     new THREE.Color(0x00d4ff),
+      listening:new THREE.Color(0xffbb00),
+      thinking: new THREE.Color(0xff2055),
+      speaking: new THREE.Color(0x00ff88),
+      error:    new THREE.Color(0xff2200),
+    };
+    const STATE_LINE_COLORS: Record<OrbState, THREE.Color> = {
+      idle:     new THREE.Color(0x0088bb),
+      listening:new THREE.Color(0xcc8800),
+      thinking: new THREE.Color(0xcc0033),
+      speaking: new THREE.Color(0x00cc66),
+      error:    new THREE.Color(0xcc1100),
+    };
+    const STATE_NUCLEUS_COLORS: Record<OrbState, THREE.Color> = {
+      idle:     new THREE.Color(0x22eeff),
+      listening:new THREE.Color(0xffcc22),
+      thinking: new THREE.Color(0xff3366),
+      speaking: new THREE.Color(0x22ffaa),
+      error:    new THREE.Color(0xff3300),
+    };
+    let shockwaveProgress = 0; // 0=inactive, >0=active shockwave expanding
     let spinX=0, spinY=0, spinZ=0;
     let transitionEnergy=0, lastOrbState: OrbState="idle";
     let cloudZ=0, cloudZVel=0;
@@ -396,25 +436,25 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
       // ── State targets ────────────────────────────────────────
       switch (st) {
-        case "idle":     targetRadius=28-currentTypingAttention*4; targetSpeed=0.2+currentTypingAttention*0.15; targetBright=0.5; targetSize=0.35; targetLineAmount=0.15+currentTypingAttention*0.2; targetElectronRate=0; break;
-        case "listening":targetRadius=22; targetSpeed=0.3;  targetBright=0.65; targetSize=0.4;  targetLineAmount=0.4;  targetElectronRate=0; break;
-        case "thinking": targetRadius=16; targetSpeed=0.5;  targetBright=0.7;  targetSize=0.3;  targetLineAmount=1.0;  targetElectronRate=0.015; break;
-        case "speaking": targetRadius=18; targetSpeed=0.2;  targetBright=0.7;  targetSize=0.4;  targetLineAmount=0.8;  targetElectronRate=0; break;
-        case "error":    targetRadius=20; targetSpeed=0.75; targetBright=0.85; targetSize=0.35; targetLineAmount=0.6;  targetElectronRate=0.008; break;
+        case "idle":     targetRadius=28-currentTypingAttention*4; targetSpeed=0.2+currentTypingAttention*0.15; targetBright=0.55; targetSize=0.38; targetLineAmount=0.18+currentTypingAttention*0.2; targetElectronRate=0; break;
+        case "listening":targetRadius=22; targetSpeed=0.35;  targetBright=0.72; targetSize=0.42;  targetLineAmount=0.45;  targetElectronRate=0.003; break;
+        case "thinking": targetRadius=16; targetSpeed=0.55;  targetBright=0.78;  targetSize=0.32;  targetLineAmount=1.0;  targetElectronRate=0.03; break;
+        case "speaking": targetRadius=18; targetSpeed=0.25;  targetBright=0.75;  targetSize=0.42;  targetLineAmount=0.85;  targetElectronRate=0.008; break;
+        case "error":    targetRadius=20; targetSpeed=0.85; targetBright=0.9; targetSize=0.38; targetLineAmount=0.65;  targetElectronRate=0.02; break;
       }
       if (pulsePower > 0.03) {
         targetBright = Math.min(1, targetBright + pulsePower * 0.3);
         targetLineAmount = Math.min(1.25, targetLineAmount + pulsePower * 0.35);
-        targetElectronRate = Math.max(targetElectronRate, 0.01 + pulsePower * 0.012);
+        targetElectronRate = Math.max(targetElectronRate, 0.02 + pulsePower * 0.015);
         if (pulseKind.includes("error")) targetSpeed += pulsePower * 0.25;
       }
 
-      const lf=0.02;
+      const lf = 0.038 + transitionEnergy * 0.04;
       currentRadius+=(targetRadius-currentRadius)*lf; currentSpeed+=(targetSpeed-currentSpeed)*lf;
       currentBright+=(targetBright-currentBright)*lf; currentSize+=(targetSize-currentSize)*lf;
       lineAmount+=(targetLineAmount-lineAmount)*lf; electronSpawnRate+=(targetElectronRate-electronSpawnRate)*lf;
 
-      if (st!==lastOrbState){transitionEnergy=1.0;lastOrbState=st;}
+      if (st!==lastOrbState){transitionEnergy=1.0; shockwaveProgress=1.0; lastOrbState=st;}
       transitionEnergy*=0.985;
       if (transitionEnergy>0.05){spinX+=transitionEnergy*0.012*Math.sin(t*1.7);spinY+=transitionEnergy*0.015;spinZ+=transitionEnergy*0.008*Math.cos(t*1.3);}
 
@@ -541,7 +581,8 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       } else {lineGeo.setDrawRange(0,0);activeConnections=[];}
 
       if(activeConnections.length>0&&electronSpawnRate>0.005){
-        if(activeElectrons.length<3&&t-lastElectronSpawn>1.0){
+        const maxActive = st === "thinking" ? 12 : st === "speaking" ? 6 : st === "error" ? 8 : 3;
+        if(activeElectrons.length<maxActive&&t-lastElectronSpawn>0.5){
           const conn=activeConnections[Math.floor(Math.random()*activeConnections.length)];
           activeElectrons.push({sx:conn.x1,sy:conn.y1,sz:conn.z1,ex:conn.x2,ey:conn.y2,ez:conn.z2,t:0,speed:0.003+Math.random()*0.003});
           lastElectronSpawn=t;
@@ -592,12 +633,29 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       } else {
         heatPoints.visible=false; points.visible=true;
         mat.opacity=currentBright+bass*0.08+pulsePower*0.1; mat.size=currentSize+bass*0.05+pulsePower*0.05;
-        if(pulseKind.includes("error")){mat.color.lerp(new THREE.Color(0xff2d4f),0.04);lineMat.color.lerp(new THREE.Color(0xff2d4f),0.04);}
-        else if(pulseKind.includes("memory")){mat.color.lerp(new THREE.Color(0xffffff),0.035);lineMat.color.lerp(new THREE.Color(0x8de8ff),0.035);}
-        else if(st==="error"){mat.color.lerp(new THREE.Color(0xff3b5c),0.04);lineMat.color.lerp(new THREE.Color(0xff3b5c),0.04);}
-        else if(st==="thinking"){mat.color.lerp(new THREE.Color(0xff3f67),0.02);lineMat.color.lerp(new THREE.Color(0xff3f67),0.02);}
-        else if(st==="speaking"){mat.color.lerp(new THREE.Color(0x5ab8f0),0.015);lineMat.color.lerp(new THREE.Color(0x5ab8f0),0.015);}
-        else{mat.color.lerp(new THREE.Color(0x4ca8e8),0.015);lineMat.color.lerp(new THREE.Color(0x4ca8e8),0.015);}
+        const colorLF = 0.04 + transitionEnergy * 0.06;
+        const targetPC = pulsePower > 0.2 && pulseKind.includes("memory")
+          ? new THREE.Color(0xffffff)
+          : STATE_PARTICLE_COLORS[st];
+        const targetLC = STATE_LINE_COLORS[st];
+        mat.color.lerp(targetPC, colorLF);
+        lineMat.color.lerp(targetLC, colorLF);
+
+        // Nucleus color and pulse
+        const nucColor = STATE_NUCLEUS_COLORS[st];
+        const nucPulse = 0.85 + Math.sin(t * (st === "thinking" ? 8 : st === "error" ? 12 : 3)) * 0.15;
+        nucleusLayers.forEach(({ mat: nm, baseOp }, i) => {
+          nm.color.lerp(nucColor, colorLF * 1.5);
+          const stateOp = st === "thinking" ? 1.4 : st === "listening" ? 1.2 : st === "speaking" ? 1.3 : st === "error" ? 1.5 : 1.0;
+          nm.opacity = baseOp * nucPulse * stateOp * (1 + pulsePower * 0.3);
+        });
+
+        // Shockwave: temporarily enlarge outer corona
+        if (shockwaveProgress > 0.01) {
+          shockwaveProgress *= 0.94;
+          const sw = shockwaveProgress;
+          mat.size = currentSize + sw * 0.4;
+        }
       }
 
       camera.position.x=Math.sin(t*0.02)*5; camera.position.y=Math.cos(t*0.03)*3;
@@ -615,6 +673,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       renderer.dispose();
       [geo,lineGeo,electronGeo,heatGeo,hlGeoA,hlGeoB,trailGeo,memGeo].forEach(g=>g.dispose());
       [mat,lineMat,electronMat,heatMat,hlMatA,hlMatB,trailMat,memMat].forEach(m=>m.dispose());
+      nucleusLayers.forEach(({ mesh, mat: nm }) => { mesh.geometry.dispose(); nm.dispose(); scene.remove(mesh); });
     };
   }, [handleCanvasClick, handleMouseMove]);
 

@@ -1,1 +1,47 @@
 .jarvis-legacy-orb-wrap{position:absolute;left:52%;top:44%;width:49.5vw;max-width:1025px;min-width:700px;aspect-ratio:1;transform:translate(-50%,-50%);z-index:8;overflow:hidden;border-radius:50%;isolation:isolate;filter:drop-shadow(0 0 52px rgba(5,216,255,.38))}.jarvis-legacy-orb-wrap::before{content:"";position:absolute;inset:1.8%;border-radius:50%;border:1px solid rgba(0,190,255,.16);box-shadow:0 0 42px rgba(0,190,255,.16),inset 0 0 42px rgba(0,190,255,.07);z-index:1;pointer-events:none}.jarvis-legacy-orb-wrap::after{content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;z-index:3;opacity:.44;background:repeating-conic-gradient(from 0deg,rgba(0,210,255,.38) 0deg,rgba(0,210,255,.38) 2deg,transparent 2.2deg,transparent 10deg);-webkit-mask:radial-gradient(circle,transparent 0 58%,#000 60% 64%,transparent 66%);mask:radial-gradient(circle,transparent 0 58%,#000 60% 64%,transparent 66%);animation:jv-orb-rotor-spin 42s linear infinite}.jarvis-legacy-orb-wrap canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;border-radius:50%;background:transparent!important}.jarvis-legacy-orb-wrap canvas:first-of-type{z-index:2!important;mix-blend-mode:screen}.jarvis-legacy-orb-wrap canvas:nth-of-type(2){z-index:5!important;mix-blend-mode:screen}.jarvis-core-label{position:absolute;left:52%;top:84%;transform:translateX(-50%);z-index:9;text-align:center;pointer-events:none}.jarvis-core-label h2{font-size:26px!important}.jarvis-core-label p{font-size:17px!important}.jarvis-core-label div{display:none!important}@keyframes jv-orb-rotor-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.orb-popup{pointer-events:none;z-index:50}.orb-popup-inner{position:relative;background:rgba(4,14,30,.92);border:1px solid rgba(76,168,232,.45);padding:14px 18px;min-width:210px;max-width:270px;backdrop-filter:blur(14px);box-shadow:0 0 28px rgba(76,168,232,.12),inset 0 0 20px rgba(76,168,232,.03)}.orb-popup-corner{position:absolute;width:6px;height:6px;border-color:#4ca8e8;border-style:solid}.orb-popup-corner.tl{top:-1px;left:-1px;border-width:1px 0 0 1px}.orb-popup-corner.tr{top:-1px;right:-1px;border-width:1px 1px 0 0}.orb-popup-corner.bl{bottom:-1px;left:-1px;border-width:0 0 1px 1px}.orb-popup-corner.br{bottom:-1px;right:-1px;border-width:0 1px 1px 0}.orb-popup-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#4ca8e8;box-shadow:0 0 8px #4ca8e8;top:-3px;left:-3px;animation:orb-dot-pulse 1.2s ease-in-out infinite}@keyframes orb-dot-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.5)}}.orb-popup-nodeid{font-family:Consolas,monospace;font-size:9px;letter-spacing:3px;color:rgba(76,168,232,.35);margin-bottom:5px}.orb-popup-label{font-family:Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:1px;color:#a8d8f8;margin-bottom:8px;line-height:1.4;text-transform:uppercase}.orb-popup-desc{font-family:Consolas,monospace;font-size:9.5px;color:rgba(76,168,232,.55);line-height:1.65;letter-spacing:.3px;margin-bottom:10px;white-space:pre-line}.orb-popup-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}.orb-popup-bar-label{font-family:Consolas,monospace;font-size:8px;color:rgba(76,168,232,.3);letter-spacing:1.5px;width:52px;flex-shrink:0}.orb-popup-bar-track{flex:1;height:2px;background:rgba(76,168,232,.08);overflow:hidden}.orb-popup-bar-fill{height:100%;background:#4ca8e8;box-shadow:0 0 5px #4ca8e8;transition:width .4s}.orb-dual-popup{pointer-events:none;z-index:50}.orb-dual-inner{background:rgba(4,14,30,.92);border:1px solid rgba(76,168,232,.35);padding:12px 16px;min-width:200px;backdrop-filter:blur(14px)}.orb-dual-title{font-family:Consolas,monospace;font-size:9px;letter-spacing:2px;color:rgba(76,168,232,.35);margin-bottom:8px}.orb-dual-nodes{display:flex;justify-content:space-between;font-family:Consolas,monospace;font-size:9px;color:rgba(76,168,232,.5);margin-bottom:8px}.orb-dual-signal{height:3px;background:rgba(76,168,232,.08);overflow:hidden;position:relative;margin-bottom:4px}.orb-signal-pulse{position:absolute;top:0;height:100%;width:20%;background:#4ca8e8;box-shadow:0 0 6px #4ca8e8;animation:orb-signal-travel 1.2s linear infinite}.orb-signal-pulse.reverse{animation-direction:reverse;animation-duration:.9s}@keyframes orb-signal-travel{0%{left:-20%}100%{left:100%}}.orb-dual-latency{font-family:Consolas,monospace;font-size:8px;color:rgba(76,168,232,.3);letter-spacing:1px;margin-top:4px}.is-thinking .jarvis-legacy-orb-wrap{filter:drop-shadow(0 0 64px rgba(255,63,103,.45)) drop-shadow(0 0 52px rgba(5,216,255,.27))}.is-thinking .jarvis-legacy-orb-wrap::after{opacity:.58;animation-duration:18s;background:repeating-conic-gradient(from 0deg,rgba(255,63,103,.34) 0deg,rgba(255,63,103,.34) 2deg,rgba(0,210,255,.36) 2.2deg,rgba(0,210,255,.36) 4deg,transparent 4.3deg,transparent 10deg)}@media(max-width:1600px){.jarvis-legacy-orb-wrap{min-width:520px;width:52vw}.jarvis-core-label{top:83%}}
+
+/* ── State-specific orb glows ─────────────────────────────────────────── */
+.is-listening .jarvis-legacy-orb-wrap {
+  filter: drop-shadow(0 0 64px rgba(255,180,0,.52)) drop-shadow(0 0 52px rgba(5,216,255,.22));
+}
+.is-listening .jarvis-legacy-orb-wrap::after {
+  opacity: .50;
+  animation-duration: 28s;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255,180,0,.36) 0deg, rgba(255,180,0,.36) 2deg,
+    rgba(0,210,255,.28) 2.2deg, rgba(0,210,255,.28) 4deg,
+    transparent 4.3deg, transparent 10deg);
+}
+.is-speaking .jarvis-legacy-orb-wrap {
+  filter: drop-shadow(0 0 68px rgba(0,255,136,.50)) drop-shadow(0 0 44px rgba(0,180,90,.30));
+}
+.is-speaking .jarvis-legacy-orb-wrap::after {
+  opacity: .55;
+  animation-duration: 22s;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(0,255,136,.38) 0deg, rgba(0,255,136,.38) 2deg,
+    rgba(0,210,255,.28) 2.2deg, rgba(0,210,255,.28) 4deg,
+    transparent 4.3deg, transparent 10deg);
+}
+.is-error .jarvis-legacy-orb-wrap {
+  filter: drop-shadow(0 0 80px rgba(255,32,0,.62)) drop-shadow(0 0 44px rgba(255,0,60,.40));
+}
+.is-error .jarvis-legacy-orb-wrap::after {
+  opacity: .70;
+  animation-duration: 8s;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255,32,0,.48) 0deg, rgba(255,32,0,.48) 2deg,
+    rgba(255,100,0,.36) 2.2deg, rgba(255,100,0,.36) 4deg,
+    transparent 4.3deg, transparent 10deg);
+}
+
+/* Bigger base glow in all non-idle states */
+.is-thinking .jarvis-legacy-orb-wrap,
+.is-listening .jarvis-legacy-orb-wrap,
+.is-speaking .jarvis-legacy-orb-wrap,
+.is-error .jarvis-legacy-orb-wrap {
+  transition: filter 0.8s ease;
+}
+.jarvis-legacy-orb-wrap {
+  transition: filter 1.2s ease;
+}
