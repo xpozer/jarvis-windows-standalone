@@ -127,11 +127,11 @@ docs/b7-release-checklist.md
 
 ### B8 SkillCompat
 
-Status: M1 complete. M2 (subprocess sandbox) and M3 (catalog integration, revocation) not started.
+Status: M1 complete. M2 sandbox execution foundation complete; OS-level network isolation and UI/reporting hardening remain open. M3 (catalog integration, revocation) not started.
 
 M1 delivered: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local skill registry, read-only compat API, SkillInstalled AuditLog event, DiagCenter malformed-manifest health checks.
 
-Remaining: subprocess sandbox, timeout enforcement, filesystem allowlist validation, network-disabled default, revocation, rollback, CI validation workflow.
+Remaining: OS-level network isolation, execution status UI, retry/reporting hooks, revocation, rollback, external catalog integration.
 
 ### B9 IndustrialPlugin
 
@@ -151,9 +151,11 @@ All 6 subtracks have working APIs. Production hardening (real email OAuth, backg
 
 ### B12 All-Day Assistant: Hardening and Polish
 
-Status: Planned. See `ROADMAP.md` for full milestone breakdown.
+Status: Started. See `ROADMAP.md` for full milestone breakdown.
 
 This is the next strategic block. It turns foundation APIs into a product a normal user can rely on every day.
+
+Current slice: B12 M2 now has per-workspace Document Chat filtering for ingest/search. Workspace selector, workspace tool permissions and first-run default workspace remain open.
 
 ## Recently Completed
 

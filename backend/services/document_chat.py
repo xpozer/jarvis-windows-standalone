@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from contextlib import suppress
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import audit_log as audit
+from utils import read_json, write_json
+
 from config import DATA_DIR, DEFAULT_MODEL
 from services import _runtime as core
 from services.llm_client import call_llm
-from utils import read_json, write_json
 
 DOCUMENT_CHAT_DIR = DATA_DIR / "document_chat"
 DOCUMENT_CHAT_UPLOADS = DOCUMENT_CHAT_DIR / "uploads"
@@ -23,12 +25,26 @@ CHUNK_OVERLAP = 180
 MAX_CONTEXT_CHUNKS = 8
 
 ALLOWED_SUFFIXES = {
-    ".txt", ".md", ".log", ".csv", ".json", ".py", ".ps1", ".bat", ".ts", ".tsx", ".js", ".css", ".html", ".docx", ".pdf"
+    ".txt",
+    ".md",
+    ".log",
+    ".csv",
+    ".json",
+    ".py",
+    ".ps1",
+    ".bat",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".css",
+    ".html",
+    ".docx",
+    ".pdf",
 }
 
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def safe_filename(name: str) -> str:
@@ -72,7 +88,40 @@ def chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVE
 
 def extract_keywords(query: str) -> set[str]:
     stop = {
-        "der", "die", "das", "und", "oder", "was", "wie", "wo", "wer", "warum", "ist", "sind", "ein", "eine", "mit", "für", "von", "auf", "im", "in", "to", "the", "and", "or", "what", "how", "why", "is", "are", "a", "an", "of", "for", "with"
+        "der",
+        "die",
+        "das",
+        "und",
+        "oder",
+        "was",
+        "wie",
+        "wo",
+        "wer",
+        "warum",
+        "ist",
+        "sind",
+        "ein",
+        "eine",
+        "mit",
+        "für",
+        "von",
+        "auf",
+        "im",
+        "in",
+        "to",
+        "the",
+        "and",
+        "or",
+        "what",
+        "how",
+        "why",
+        "is",
+        "are",
+        "a",
+        "an",
+        "of",
+        "for",
+        "with",
     }
     words = []
     for raw in (query or "").lower().replace("?", " ").replace(",", " ").replace(".", " ").split():
@@ -94,9 +143,16 @@ def score_chunk(query: str, chunk: dict[str, Any]) -> int:
     return score
 
 
-def search_chunks(query: str, limit: int = MAX_CONTEXT_CHUNKS) -> list[dict[str, Any]]:
+def search_chunks(
+    query: str,
+    limit: int = MAX_CONTEXT_CHUNKS,
+    workspace_id: str | None = None,
+) -> list[dict[str, Any]]:
     index = load_index()
     chunks = list(index.get("chunks") or [])
+    workspace = str(workspace_id or "").strip()
+    if workspace:
+        chunks = [chunk for chunk in chunks if str(chunk.get("workspace_id") or "") == workspace]
     ranked = []
     for chunk in chunks:
         score = score_chunk(query, chunk)
@@ -104,19 +160,32 @@ def search_chunks(query: str, limit: int = MAX_CONTEXT_CHUNKS) -> list[dict[str,
             item = dict(chunk)
             item["score"] = score
             ranked.append(item)
-    ranked.sort(key=lambda item: (int(item.get("score") or 0), str(item.get("created_at") or "")), reverse=True)
+    ranked.sort(
+        key=lambda item: (int(item.get("score") or 0), str(item.get("created_at") or "")),
+        reverse=True,
+    )
     if ranked:
         return ranked[: max(1, min(limit, 20))]
     return chunks[: max(1, min(limit, 20))]
 
 
-def ingest_file(filename: str, raw: bytes, content_type: str | None = None) -> dict[str, Any]:
+def ingest_file(
+    filename: str,
+    raw: bytes,
+    content_type: str | None = None,
+    workspace_id: str | None = None,
+) -> dict[str, Any]:
     if len(raw) > MAX_UPLOAD_BYTES:
         return {"ok": False, "error": "file too large", "max_bytes": MAX_UPLOAD_BYTES}
     safe_name = safe_filename(filename)
     suffix = Path(safe_name).suffix.lower()
     if suffix and suffix not in ALLOWED_SUFFIXES:
-        return {"ok": False, "error": "unsupported file type", "suffix": suffix, "allowed": sorted(ALLOWED_SUFFIXES)}
+        return {
+            "ok": False,
+            "error": "unsupported file type",
+            "suffix": suffix,
+            "allowed": sorted(ALLOWED_SUFFIXES),
+        }
 
     document_id = str(uuid.uuid4())
     target = DOCUMENT_CHAT_UPLOADS / f"{document_id}_{safe_name}"
@@ -129,6 +198,7 @@ def ingest_file(filename: str, raw: bytes, content_type: str | None = None) -> d
     document = {
         "id": document_id,
         "filename": safe_name,
+        "workspace_id": str(workspace_id or "").strip() or None,
         "path": str(target),
         "content_type": content_type,
         "size_bytes": len(raw),
@@ -144,6 +214,7 @@ def ingest_file(filename: str, raw: bytes, content_type: str | None = None) -> d
             {
                 "id": f"{document_id}:{i}",
                 "document_id": document_id,
+                "workspace_id": str(workspace_id or "").strip() or None,
                 "filename": safe_name,
                 "chunk_index": i,
                 "text": text,
@@ -151,7 +222,7 @@ def ingest_file(filename: str, raw: bytes, content_type: str | None = None) -> d
             }
         )
     save_index(index)
-    try:
+    with suppress(Exception):
         audit.log_action(
             "DocumentChatIngested",
             agent="document_chat",
@@ -160,8 +231,6 @@ def ingest_file(filename: str, raw: bytes, content_type: str | None = None) -> d
             result=safe_name,
             meta={"document_id": document_id, "chunks": len(chunks), "size_bytes": len(raw)},
         )
-    except Exception:
-        pass
     return {"ok": True, "document": document, "chunks_created": len(chunks)}
 
 
@@ -177,7 +246,9 @@ def list_documents() -> dict[str, Any]:
 def build_context(chunks: list[dict[str, Any]]) -> str:
     lines = []
     for idx, chunk in enumerate(chunks, 1):
-        lines.append(f"[S{idx}] {chunk.get('filename')} chunk {chunk.get('chunk_index')}\n{chunk.get('text')}")
+        lines.append(
+            f"[S{idx}] {chunk.get('filename')} chunk {chunk.get('chunk_index')}\n{chunk.get('text')}"
+        )
     return "\n\n".join(lines)
 
 
@@ -188,19 +259,27 @@ def fallback_answer(question: str, chunks: list[dict[str, Any]]) -> str:
     return (
         "Ich habe passende Stellen gefunden, aber der LLM Provider war nicht erreichbar. "
         f"Relevante Quellen: {sources}.\n\n"
-        + "\n\n".join(f"[S{i+1}] {chunk.get('filename')}: {str(chunk.get('text') or '')[:500]}" for i, chunk in enumerate(chunks[:4]))
+        + "\n\n".join(
+            f"[S{i+1}] {chunk.get('filename')}: {str(chunk.get('text') or '')[:500]}"
+            for i, chunk in enumerate(chunks[:4])
+        )
     )
 
 
-def ask(question: str, limit: int = MAX_CONTEXT_CHUNKS) -> dict[str, Any]:
+def ask(
+    question: str,
+    limit: int = MAX_CONTEXT_CHUNKS,
+    workspace_id: str | None = None,
+) -> dict[str, Any]:
     query = str(question or "").strip()
     if not query:
         return {"ok": False, "error": "question is required"}
-    chunks = search_chunks(query, limit=limit)
+    chunks = search_chunks(query, limit=limit, workspace_id=workspace_id)
     sources = [
         {
             "source_id": f"S{i+1}",
             "document_id": chunk.get("document_id"),
+            "workspace_id": chunk.get("workspace_id"),
             "filename": chunk.get("filename"),
             "chunk_index": chunk.get("chunk_index"),
             "score": chunk.get("score", 0),
@@ -224,7 +303,7 @@ def ask(question: str, limit: int = MAX_CONTEXT_CHUNKS) -> dict[str, Any]:
         answer = str(call_llm(messages, DEFAULT_MODEL, temperature=0.15, stream=False)).strip()
     except Exception:
         answer = fallback_answer(query, chunks)
-    try:
+    with suppress(Exception):
         audit.log_action(
             "DocumentChatAsked",
             agent="document_chat",
@@ -233,15 +312,23 @@ def ask(question: str, limit: int = MAX_CONTEXT_CHUNKS) -> dict[str, Any]:
             result=query[:160],
             meta={"sources": len(sources)},
         )
-    except Exception:
-        pass
-    return {"ok": True, "question": query, "answer": answer, "sources": sources}
+    return {
+        "ok": True,
+        "question": query,
+        "workspace_id": str(workspace_id or "").strip() or None,
+        "answer": answer,
+        "sources": sources,
+    }
 
 
 def reset_index() -> dict[str, Any]:
     save_index({"documents": [], "chunks": []})
-    try:
-        audit.log_action("DocumentChatIndexReset", agent="document_chat", tool="document_chat", risk_level="medium", result="reset")
-    except Exception:
-        pass
+    with suppress(Exception):
+        audit.log_action(
+            "DocumentChatIndexReset",
+            agent="document_chat",
+            tool="document_chat",
+            risk_level="medium",
+            result="reset",
+        )
     return {"ok": True, "documents": [], "chunk_count": 0}

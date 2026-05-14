@@ -352,16 +352,18 @@ Estimated effort: 8 person-days
 
 Estimated effort: 12 person-days
 
-- [ ] Implement subprocess execution wrapper.
-- [ ] Add timeout enforcement.
-- [ ] Add stdout and stderr capture limits.
-- [ ] Add filesystem allowlist validation.
-- [ ] Add environment sanitization.
-- [ ] Block shell execution by default.
-- [ ] Add network-disabled default policy.
-- [ ] Integrate RiskLevels with ConfirmationFlow.
-- [ ] Add AuditLog events `SkillExecuted` and `SkillFailed`.
-- [ ] Add tests for timeout, denied path and confirmation requirement.
+- [x] Implement subprocess execution wrapper for Python-compatible skills.
+- [x] Add timeout enforcement.
+- [x] Add stdout and stderr capture limits.
+- [x] Add filesystem allowlist validation for the installed skill root and entrypoint.
+- [x] Add environment sanitization.
+- [x] Block shell execution by default (`shell=False`, Python runtime only).
+- [x] Add network-disabled default policy metadata (`runtime.network` defaults false; OS-level network isolation still open).
+- [x] Integrate RiskLevels with ConfirmationFlow for medium/high-risk execution.
+- [x] Add AuditLog events `SkillExecuted` and `SkillFailed`.
+- [x] Add tests for timeout, denied path and confirmation requirement.
+- [ ] Add OS-level network isolation or documented offline runner boundary.
+- [ ] Add execution status UI and retry/reporting hooks.
 
 ### M3: Catalog Integration, Revocation and CI
 
@@ -650,7 +652,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Tasks:**
 - [ ] Workspace selector in sidebar (reuse existing `/workspaces` route)
 - [ ] Per-workspace memory scope (tag all facts with workspace_id)
-- [ ] Per-workspace document collection filter
+- [x] Per-workspace document collection filter for Document Chat ingest/search.
 - [ ] Workspace-specific tool permissions (read/write/full per workspace)
 - [ ] Default workspace set in first-run wizard
 **Acceptance:** Switching workspace changes memory context and available documents.

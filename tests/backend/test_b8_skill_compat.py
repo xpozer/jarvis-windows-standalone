@@ -163,3 +163,120 @@ def test_b8_diagcenter_includes_skillcompat_manifest_health(client, monkeypatch,
     assert skill_check["ok"] is False
     assert skill_check["error"] == "1 malformed installed skill manifest"
     assert data["sections"]["skill_compat"]["issues"][0]["code"] == "invalid_manifest"
+
+
+def test_b8_skill_execution_runs_python_entrypoint_in_sandbox(monkeypatch, tmp_path):
+    import audit_log
+    from services import skill_compat
+
+    registry_file = tmp_path / "skill_compat.json"
+    skill_dir = tmp_path / "skills" / "local-note-helper"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "handler.py").write_text(
+        "import json, sys\n"
+        "payload = json.load(sys.stdin)\n"
+        "print(json.dumps({'draft': payload['text'].upper()}))\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", registry_file)
+    monkeypatch.setattr(audit_log, "AUDIT_FILE", tmp_path / "audit_log.json")
+
+    skill_compat.install_manifest(
+        example_manifest(runtime={"type": "python", "entrypoint": "handler.py"}),
+        installed_path=str(skill_dir),
+    )
+
+    result = skill_compat.execute_skill("local-note-helper@0.1.0", {"text": "hello"})
+
+    assert result["ok"] is True
+    assert result["status"] == "executed"
+    assert result["stdout_json"]["draft"] == "HELLO"
+    assert result["sandbox"]["network"] is False
+    audit_entries = audit_log.get_entries(agent="skill_compat")
+    assert audit_entries[0]["action"] == "SkillExecuted"
+
+
+def test_b8_skill_execution_enforces_timeout(monkeypatch, tmp_path):
+    from services import skill_compat
+
+    registry_file = tmp_path / "skill_compat.json"
+    skill_dir = tmp_path / "skills" / "slow-helper"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "handler.py").write_text("import time\ntime.sleep(3)\n", encoding="utf-8")
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", registry_file)
+
+    skill_compat.install_manifest(
+        example_manifest(
+            name="slow-helper",
+            runtime={"type": "python", "entrypoint": "handler.py", "timeout_seconds": 1},
+        ),
+        installed_path=str(skill_dir),
+    )
+
+    result = skill_compat.execute_skill("slow-helper@0.1.0", {})
+
+    assert result["ok"] is False
+    assert result["status"] == "failed"
+    assert result["error"]["code"] == "timeout"
+
+
+def test_b8_skill_execution_rejects_denied_path(monkeypatch, tmp_path):
+    from services import skill_compat
+
+    registry_file = tmp_path / "skill_compat.json"
+    skill_dir = tmp_path / "skills" / "path-helper"
+    allowed_dir = tmp_path / "allowed"
+    skill_dir.mkdir(parents=True)
+    allowed_dir.mkdir()
+    (skill_dir / "handler.py").write_text("print('should not run')\n", encoding="utf-8")
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", registry_file)
+
+    skill_compat.install_manifest(
+        example_manifest(
+            name="path-helper",
+            runtime={
+                "type": "python",
+                "entrypoint": "handler.py",
+                "allowed_paths": [str(allowed_dir)],
+            },
+        ),
+        installed_path=str(skill_dir),
+    )
+
+    result = skill_compat.execute_skill("path-helper@0.1.0", {})
+
+    assert result["ok"] is False
+    assert result["status"] == "blocked"
+    assert result["error"]["code"] == "denied_path"
+
+
+def test_b8_skill_execution_requires_approval_for_medium_risk(monkeypatch, tmp_path):
+    from services import approval_center, skill_compat
+
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", tmp_path / "skill_compat.json")
+    monkeypatch.setattr(approval_center, "APPROVALS_FILE", tmp_path / "approvals.json")
+    skill_dir = tmp_path / "skills" / "write-helper"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "handler.py").write_text("print('should wait')\n", encoding="utf-8")
+
+    manifest = example_manifest(
+        name="write-helper",
+        permissions=[
+            {
+                "name": "filesystem",
+                "scope": "workspace",
+                "access": "write",
+                "required": True,
+                "reason": "Write generated files.",
+            }
+        ],
+    )
+    skill_compat.install_manifest(manifest, installed_path=str(skill_dir))
+
+    result = skill_compat.execute_skill("write-helper@0.1.0", {"text": "hello"})
+
+    assert result["ok"] is True
+    assert result["status"] == "pending_approval"
+    assert result["approval_required"] is True
+    assert result["approval"]["risk_level"] == "medium"
+    assert approval_center.list_approvals(status="pending")["count"] == 1

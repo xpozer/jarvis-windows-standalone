@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from typing import Annotated
 
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from services import document_chat
 
 router = APIRouter(prefix="/document-chat", tags=["document-chat"])
@@ -28,9 +29,17 @@ def api_document_chat_status():
 
 
 @router.post("/documents")
-async def api_document_chat_ingest(file: UploadFile = File(...)):
+async def api_document_chat_ingest(
+    file: Annotated[UploadFile, File(...)],
+    workspace_id: str = "",
+):
     raw = await file.read()
-    result = document_chat.ingest_file(file.filename or "upload.txt", raw, file.content_type)
+    result = document_chat.ingest_file(
+        file.filename or "upload.txt",
+        raw,
+        file.content_type,
+        workspace_id=workspace_id or None,
+    )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result)
     return result
@@ -44,7 +53,11 @@ def api_document_chat_documents():
 @router.post("/ask")
 async def api_document_chat_ask(req: Request):
     body = await read_body(req)
-    result = document_chat.ask(str(body.get("question") or ""), limit=int(body.get("limit") or document_chat.MAX_CONTEXT_CHUNKS))
+    result = document_chat.ask(
+        str(body.get("question") or ""),
+        limit=int(body.get("limit") or document_chat.MAX_CONTEXT_CHUNKS),
+        workspace_id=str(body.get("workspace_id") or "") or None,
+    )
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=result.get("error") or "question failed")
     return result
