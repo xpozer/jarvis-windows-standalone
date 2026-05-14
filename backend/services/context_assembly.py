@@ -96,6 +96,24 @@ def build_bundle(
     user_text_clean = (user_text or "").strip()
     built_at = datetime.now().isoformat(timespec="seconds")
 
+    # User profile (user scope — always injected)
+    try:
+        from services import user_profile as _up
+        profile_str = _up.as_context_string()
+        if profile_str:
+            items.append(
+                {
+                    "kind": "system_hint",
+                    "content": profile_str,
+                    "source": "user_profile",
+                    "time": built_at,
+                    "score": 1.0,
+                    "reason": "Persistentes Nutzerprofil (immer aktiv).",
+                }
+            )
+    except Exception:
+        pass
+
     # Workspace info
     workspace_name: str | None = None
     if workspace_id:
