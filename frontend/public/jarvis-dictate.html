@@ -38,7 +38,7 @@
     <header>
       <div class="eyebrow">B7 Dictate Anywhere</div>
       <h1>Record, transcribe, review, then insert safely.</h1>
-      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft, create an insert plan and send it to Approval Center before anything can touch another app.</p>
+      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft, create an insert plan, approve it and copy the approved text through the safe clipboard executor.</p>
     </header>
 
     <section class="grid">
@@ -78,6 +78,7 @@
           <button id="draft">Create draft</button>
           <button id="plan">Create insert plan</button>
           <button id="approval">Request approval</button>
+          <button id="executeClipboard">Execute approved clipboard</button>
           <button id="copy">Copy transcript</button>
           <button id="refresh">Refresh</button>
           <button id="clear">Clear drafts</button>
@@ -89,18 +90,19 @@
 
       <aside class="card">
         <h2>Safety model</h2>
-        <p style="color:var(--muted);line-height:1.5">Whisper output is a draft first. Insert plans can now create Approval Center requests. Direct app typing remains disabled until an approved executor exists.</p>
+        <p style="color:var(--muted);line-height:1.5">Whisper output is a draft first. Insert plans create Approval Center requests. The approved executor only returns text for clipboard review. It still does not type into another app.</p>
         <div class="pill-list">
           <span class="pill ok">Mic default off</span>
           <span class="pill ok">Browser recording button</span>
           <span class="pill ok">Whisper draft capture</span>
           <span class="pill ok">Hotkey signal only</span>
           <span class="pill ok">Approval Center linked</span>
-          <span class="pill warnText">Native OS hook not enabled</span>
+          <span class="pill ok">Approved clipboard executor</span>
+          <span class="pill warnText">Native OS hook skeleton only</span>
           <span class="pill warnText">Direct insert disabled</span>
         </div>
         <h2 style="margin-top:24px">Approval flow</h2>
-        <p style="color:var(--muted);line-height:1.5">Create an insert plan, then request approval. You can review the pending request in `/approvals.html` before a future executor is allowed to act.</p>
+        <p style="color:var(--muted);line-height:1.5">Create an insert plan, request approval, approve it in `/approvals.html`, then run the clipboard executor. You still paste manually into the target app.</p>
       </aside>
     </section>
   </main>
@@ -133,6 +135,7 @@
         `Mic default off: ${safety.mic_default_off ? "yes" : "yes"}`,
         `Direct insert enabled: ${safety.direct_insert_enabled ? "yes" : "no"}`,
         `Approval required for direct insert: ${safety.approval_required_for_direct_insert ? "yes" : "yes"}`,
+        `Clipboard executor requires approval: ${safety.clipboard_executor_requires_approval ? "yes" : "yes"}`,
         `Default insert policy: ${safety.default_insert_policy || "clipboard_review"}`,
         `Hotkey: ${hotkey.combo || runner.combo || "Ctrl+Alt+Space"} | enabled: ${hotkey.enabled || runner.enabled ? "yes" : "no"} | registered: ${hotkey.registered || runner.registered ? "yes" : "no"}`,
         `Runner active: ${runner.runner_active ? "yes" : "no"}`,
@@ -140,6 +143,7 @@
         `Last hotkey event: ${runner.last_event ? JSON.stringify(runner.last_event) : "none"}`,
         `Insert plans: ${data.insert_plan_count || 0}`,
         `Approval linked plans: ${data.approval_linked_plan_count || 0}`,
+        `Executed clipboard plans: ${data.executed_plan_count || 0}`,
       ].join("\n");
       if (state.last_transcript && !transcriptEl.value) transcriptEl.value = state.last_transcript;
       if (hotkey.combo || runner.combo) hotkeyEl.value = hotkey.combo || runner.combo;
@@ -242,6 +246,15 @@
       statusEl.textContent = res.ok ? `Approval requested: ${data.approval && data.approval.id ? data.approval.id : "existing"}\nOpen /approvals.html to review.` : JSON.stringify(data, null, 2);
       await refresh();
     }
+    async function executeClipboard() {
+      if (!latestPlanId) { statusEl.textContent = "Create an insert plan first."; return; }
+      const res = await fetch(`/dictation/insert-plans/${latestPlanId}/execute-clipboard`, { method:"POST" });
+      const data = await res.json();
+      if (!res.ok) { statusEl.textContent = JSON.stringify(data, null, 2); return; }
+      await navigator.clipboard.writeText(data.clipboard_text || "");
+      statusEl.textContent = "Approved text copied to clipboard. Paste manually into the target app.";
+      await refresh();
+    }
     async function copyTranscript() {
       const text = transcriptEl.value || "";
       if (!text) return;
@@ -263,6 +276,7 @@
     document.getElementById("draft").addEventListener("click", draft);
     document.getElementById("plan").addEventListener("click", createInsertPlan);
     document.getElementById("approval").addEventListener("click", requestApproval);
+    document.getElementById("executeClipboard").addEventListener("click", executeClipboard);
     document.getElementById("copy").addEventListener("click", copyTranscript);
     document.getElementById("refresh").addEventListener("click", refresh);
     document.getElementById("clear").addEventListener("click", clearDrafts);
