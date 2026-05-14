@@ -5,6 +5,7 @@ import { RuntimeControlPanel } from "./RuntimeControlPanel";
 import { SecurityPanel } from "./SecurityPanel";
 import { UpdateCenterPanel } from "./UpdateCenterPanel";
 import { LifeOSPanel } from "./LifeOSPanel";
+import { MemoryEditorPanel } from "./MemoryEditorPanel";
 import { agentToolsModules, moduleMap } from "../features/dashboard/dashboardConfig";
 import type { EndpointCard, ResultState } from "../features/dashboard/dashboardConfig";
 import "./dashboard-modules.css";
@@ -12,6 +13,8 @@ import "./dashboard-modules.css";
 type Props = {
   activeNav: string;
   onSend: (message: string) => void;
+  dashboardTheme?: "jarvis" | "matrix" | "ultron";
+  onThemeChange?: (theme: "jarvis" | "matrix" | "ultron") => void;
 };
 
 function pretty(value: unknown) {
@@ -32,7 +35,7 @@ function countHint(data: unknown) {
   return "Antwort erhalten";
 }
 
-export function DashboardModules({ activeNav, onSend }: Props) {
+export function DashboardModules({ activeNav, onSend, dashboardTheme = "jarvis", onThemeChange }: Props) {
   const module = moduleMap[activeNav];
   const [results, setResults] = useState<ResultState>({});
   const [query, setQuery] = useState("");
@@ -82,12 +85,16 @@ export function DashboardModules({ activeNav, onSend }: Props) {
     return <RuntimeControlPanel onSend={onSend} />;
   }
 
-  if (activeNav === "Update Center") {
-    return <UpdateCenterPanel onSend={onSend} />;
+  if (activeNav === "Optionen / Updates" || activeNav === "Update Center") {
+    return <UpdateCenterPanel onSend={onSend} dashboardTheme={dashboardTheme} onThemeChange={onThemeChange || (() => {})} />;
   }
 
   if (activeNav === "LifeOS") {
     return <LifeOSPanel onSend={onSend} />;
+  }
+
+  if (activeNav === "Speicherbanken") {
+    return <MemoryEditorPanel onSend={onSend} />;
   }
 
   if (!visible || !module) return null;

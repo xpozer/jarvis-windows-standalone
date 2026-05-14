@@ -20,6 +20,7 @@ const STATE_LABELS: Record<OrbState, string> = {
   listening: "HOEREN AKTIV",
   thinking: "VERARBEITUNG",
   speaking: "SPRACHAUSGABE",
+  error: "SYSTEMFEHLER",
 };
 
 const WAKE_LABELS: Record<WakeWordStatus, string> = {

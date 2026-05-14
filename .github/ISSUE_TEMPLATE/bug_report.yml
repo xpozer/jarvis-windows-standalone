@@ -1,0 +1,112 @@
+name: Bug report
+description: Report a reproducible defect in JARVIS
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Do not include secrets, tokens, customer data or private local paths.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List exact steps.
+      placeholder: |
+        1. Start JARVIS with ...
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: block
+    attributes:
+      label: Affected roadmap block
+      multiple: true
+      options:
+        - B1 Foundation
+        - B2 Agent System
+        - B3 WorkAgent + Knowledge
+        - B4 DiagCenter + Security
+        - B5 Dashboard + UI
+        - B6 Installer + QA
+        - B7 SkillCompat
+        - B8 IndustrialPlugin
+        - Unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Backend
+        - Frontend
+        - Installer
+        - Voice
+        - DiagCenter
+        - Knowledge
+        - Tool Engine
+        - Security / Permissions
+        - Skill Execution
+        - Industrial Plugin
+        - Documentation
+        - Unknown
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: JARVIS version or commit
+      placeholder: "B6.5.1 / v17 FINAL / commit SHA"
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        Windows version:
+        Python version:
+        Node version:
+        PowerShell version:
+        Start path: START_JARVIS / INSTALL_JARVIS / dev / other
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant logs. Remove secrets and private data.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: DIAGNOSE.bat output
+      description: Run DIAGNOSE.bat if possible and paste the relevant output.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+    validations:
+      required: false

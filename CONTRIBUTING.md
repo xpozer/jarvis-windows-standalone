@@ -1,63 +1,60 @@
-# Mitwirken an JARVIS Windows Standalone
+# CONTRIBUTING.md
 
-Danke, dass du am Projekt mitarbeitest. Dieses Dokument beschreibt den sauberen Entwicklungsablauf für JARVIS.
+# Contributing to JARVIS Windows Standalone
 
-## Branch Strategie
+Thank you for contributing to JARVIS. The project is a local-first Windows standalone assistant with industrial workflow focus. Contributions must preserve the core product identity: AgentRegistry, ToolRegistry with RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
 
-| Branch | Zweck |
+## Branch Strategy
+
+| Branch | Purpose |
 |---|---|
-| main | Stabiler Stand. Nur geprüfte Änderungen und Releases. |
-| develop | Integrationsbranch für kommende Versionen. |
-| feature/* | Neue Funktionen, kleinere Umbauten und isolierte Änderungen. |
-| fix/* | Fehlerbehebungen. |
-| docs/* | Dokumentationsänderungen. |
-| chore/* | Wartung, Struktur, Build und Tooling. |
+| `main` | Stable branch. Only reviewed changes and releases. |
+| `develop` | Integration branch for upcoming releases. |
+| `feature/B7-*` | SkillCompat work. |
+| `feature/B8-*` | IndustrialPlugin work. |
+| `feature/*` | General features. |
+| `fix/*` | Bug fixes. |
+| `docs/*` | Documentation changes. |
+| `chore/*` | Maintenance, structure, tooling. |
 
-Empfohlener Ablauf:
+Recommended flow:
 
 ```powershell
 git checkout develop
 git pull
-git checkout -b feature/mein-thema
+git checkout -b feature/B7-skill-manifest-validator
 ```
 
-Nach der Änderung:
+## Commit Convention
 
-```powershell
-git status
-git add .
-git commit -m "feat: add local diagnostics view"
-git push origin feature/mein-thema
-```
+Use Conventional Commits. Commit messages may use German wording after the type, but the type prefix must stay conventional.
 
-## Commit Message Konvention
-
-Bitte nutze Conventional Commits.
-
-| Typ | Verwendung |
-|---|---|
-| feat | Neue Funktion |
-| fix | Fehlerbehebung |
-| docs | Dokumentation |
-| refactor | Umbau ohne Funktionsänderung |
-| test | Tests |
-| chore | Wartung, Build, Hilfsdateien |
-| ci | GitHub Actions und Automatisierung |
-| security | Sicherheitsrelevante Änderung |
-
-Beispiele:
+Examples:
 
 ```text
-feat: add work agent registry
-fix: repair windows installer path detection
-docs: expand README setup section
-chore: reorganize maintenance scripts
-security: add local allowlist validation
+feat: add skill manifest validator
+fix: repair Windows installer path detection
+docs: expand B8 industrial plugin architecture
+test: add sandbox timeout coverage
+security: enforce WindowsAllowlist for skill execution
 ```
 
-## Lokal entwickeln
+Allowed types:
 
-### Backend vorbereiten
+| Type | Use |
+|---|---|
+| `feat` | New feature |
+| `fix` | Bug fix |
+| `docs` | Documentation |
+| `refactor` | Code restructuring without behavior change |
+| `test` | Tests |
+| `chore` | Maintenance and tooling |
+| `ci` | GitHub Actions and automation |
+| `security` | Security-relevant change |
+
+## Local Development
+
+### Backend
 
 ```powershell
 py -3.11 -m venv .venv
@@ -66,7 +63,7 @@ python -m pip install --upgrade pip
 pip install -e .[dev]
 ```
 
-### Frontend vorbereiten
+### Frontend
 
 ```powershell
 cd frontend
@@ -74,72 +71,127 @@ npm install
 npm run dev
 ```
 
-### Dashboard prüfen
+## Code Style
 
-```text
-docs/index.html
-```
+### Python
 
-Die Datei kann lokal im Browser geöffnet werden.
-
-## Lokal testen
-
-### Python Lint
+Use Ruff and Black:
 
 ```powershell
 ruff check .
 black --check .
 ```
 
-### Python Tests
+### TypeScript
 
-```powershell
-pytest --cov=jarvis --cov-report=term-missing
-```
-
-### Frontend Tests und Build
+Use the frontend tooling:
 
 ```powershell
 cd frontend
 npm run lint
-npm test
+npm run typecheck
 npm run build
 ```
 
-## Pull Request Hinweise
+If ESLint or Prettier configuration changes, document the reason in the PR.
 
-Ein Pull Request sollte enthalten:
+## Test Requirements
 
-| Punkt | Erwartung |
-|---|---|
-| Beschreibung | Was wurde geändert und warum |
-| Tests | Welche Tests wurden ausgeführt |
-| Risiko | Welche Bereiche könnten betroffen sein |
-| Screenshots | Bei UI Änderungen, wenn sinnvoll |
-| Changelog | Eintrag, wenn Nutzerverhalten betroffen ist |
-| Dokumentation | README oder passende Doku aktualisiert |
+New backend modules require Pytest coverage.
 
-Bitte erstelle Pull Requests gegen `develop`, außer es handelt sich um einen Hotfix für `main`.
+Minimum expectation for new B7/B8 modules:
 
-## Pull Request Checkliste
+- unit tests for validation logic
+- failure-path tests
+- security-boundary tests where applicable
+- at least 80 percent coverage for newly added modules
 
-Vor dem Erstellen prüfen:
+Recommended command:
 
-```text
-[ ] Änderung ist auf einen klaren Zweck begrenzt
-[ ] Lokale Tests wurden ausgeführt
-[ ] Frontend Build wurde geprüft, falls UI betroffen ist
-[ ] README oder Doku wurde aktualisiert, falls nötig
-[ ] CHANGELOG wurde aktualisiert, falls Nutzerverhalten betroffen ist
-[ ] Keine Secrets, Tokens oder lokalen Pfade wurden committed
-[ ] Voice Modul bleibt standardmäßig mit Mikrofon aus
+```powershell
+pytest --cov=jarvis --cov=backend --cov-report=term-missing
 ```
 
-## Datenschutz und lokale Daten
+## Pull Requests
 
-JARVIS ist als lokales Tool geplant. Bitte achte darauf, dass keine privaten Daten, Kundendaten, Logdateien, Secrets oder lokalen Pfade in Git landen.
+Pull requests should include:
 
-Nicht committen:
+- clear summary
+- block assignment B1 to B8
+- executed tests
+- risk level
+- AuditLog changes, if applicable
+- security impact, if applicable
+- documentation updates
+- breaking changes, if any
+
+Use `.github/pull_request_template.md`.
+
+## B7 SkillCompat Contributions
+
+B7 contributions must not weaken the JARVIS safety model.
+
+Required for B7 PRs:
+
+- every skill permission maps to a JARVIS RiskLevel
+- medium/high-risk execution requires ConfirmationFlow
+- untrusted skill code is never executed in-process
+- filesystem access goes through WindowsAllowlist
+- skill lifecycle actions write AuditLog events
+- DiagCenter receives actionable failure details
+
+Do not copy code from OpenJarvis, Hermes Agent, OpenClaw or other projects without explicit license review.
+
+## B8 Industrial Skill Submission Guide
+
+External contributors may submit industrial skills for the planned `jarvis-industrial-de` plugin line.
+
+A skill submission must include:
+
+- skill manifest
+- clear description
+- inputs and outputs
+- RiskLevel
+- required permissions
+- examples in German or English
+- smoke test
+- compliance note if the skill touches norms or regulated workflows
+
+Industrial skill rules:
+
+- no protected VDE, DIN, Beuth or paid standard text
+- no real customer data
+- no live SAP order data
+- no direct SAP write action without explicit high-risk approval design
+- no automatic LNW signing or submission
+- no cloud lock-in
+
+Recommended initial B8 skills:
+
+- `vde-lookup`
+- `sap-offer-builder`
+- `lnw-generator`
+- `cable-calc`
+- `im-quizmaster`
+
+## Documentation Requirements
+
+Update documentation when behavior changes.
+
+Check these files where relevant:
+
+- `README.md`
+- `ROADMAP.md`
+- `CHANGELOG.md`
+- `PROJECT_STATUS.md`
+- `docs/architecture/B7_SKILLCOMPAT.md`
+- `docs/architecture/B8_INDUSTRIAL_PLUGIN.md`
+- `SECURITY.md`
+- `NOTICE.md`
+
+## Security Rules
+
+Never commit:
 
 ```text
 .env
@@ -147,16 +199,15 @@ Nicht committen:
 logs/
 audit/
 knowledge_index/
+data/
 *.log
+*.key
+*.pem
+*.pfx
+*.crt
+*.token
 ```
 
-## Coding Grundsätze
+Voice-related contributions must keep microphone default off.
 
-| Bereich | Regel |
-|---|---|
-| Backend | Kleine Funktionen, klare Fehlerbehandlung, strukturierte Logs |
-| Frontend | Komponenten sauber trennen, API Typen nicht doppelt pflegen |
-| Installer | Windows Pfade robust behandeln, Execution Policy beachten |
-| Security | RiskLevel und Allowlist nicht umgehen |
-| Voice | Push to Talk als Standard, Wake Word nur optional |
-| Tests | Neue Logik braucht passende Tests |
+Skill and plugin contributions must preserve RiskLevels, ConfirmationFlow, AuditLog and WindowsAllowlist.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 
-export type OrbState = "idle" | "listening" | "thinking" | "speaking";
+export type OrbState = "idle" | "listening" | "thinking" | "speaking" | "error";
 export type OrbEventSignal = {
   kind: string;
   label?: string;
@@ -44,6 +44,13 @@ const NEURAL_CONTENT: Record<OrbState, Array<{ label: string; desc: string; acti
     { label: "Prosodie-Modul", desc: "Rhythmus und Betonung werden\ndem Inhalt angepasst.", active: 65, conn: 58, energy: 62 },
     { label: "Buffer-Flush", desc: "Ausgabepuffer wird geleert.\nNächste Sequenz wird geladen.", active: 75, conn: 60, energy: 71 },
     { label: "Feedback-Loop", desc: "Eigene Ausgabe wird überwacht\nund auf Kohärenz geprüft.", active: 70, conn: 65, energy: 68 },
+  ],
+  error: [
+    { label: "Systemfehler", desc: "Kritischer Fehler erkannt.\nSubsystem antwortet nicht.", active: 94, conn: 38, energy: 88 },
+    { label: "Inkohärenz", desc: "Inferenzpfad unterbrochen.\nNeustart wird vorbereitet.", active: 87, conn: 29, energy: 91 },
+    { label: "Stack-Trace aktiv", desc: "Fehlerprotokoll wird generiert.\nKontext-Dump läuft.", active: 91, conn: 44, energy: 85 },
+    { label: "Notfall-Isolation", desc: "Betroffene Cluster isoliert.\nSicherheits-Shutdown aktiv.", active: 96, conn: 22, energy: 93 },
+    { label: "Recovery-Probe", desc: "Wiederherstellungsversuch #1.\nPrüfe alternativen Pfad.", active: 82, conn: 35, energy: 79 },
   ],
 };
 
@@ -393,6 +400,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         case "listening":targetRadius=22; targetSpeed=0.3;  targetBright=0.65; targetSize=0.4;  targetLineAmount=0.4;  targetElectronRate=0; break;
         case "thinking": targetRadius=16; targetSpeed=0.5;  targetBright=0.7;  targetSize=0.3;  targetLineAmount=1.0;  targetElectronRate=0.015; break;
         case "speaking": targetRadius=18; targetSpeed=0.2;  targetBright=0.7;  targetSize=0.4;  targetLineAmount=0.8;  targetElectronRate=0; break;
+        case "error":    targetRadius=20; targetSpeed=0.75; targetBright=0.85; targetSize=0.35; targetLineAmount=0.6;  targetElectronRate=0.008; break;
       }
       if (pulsePower > 0.03) {
         targetBright = Math.min(1, targetBright + pulsePower * 0.3);
@@ -413,6 +421,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       if (st==="speaking"){bass=0.3+Math.abs(Math.sin(t*4))*0.25+Math.random()*0.1;}
       else if (st==="thinking"){bass=0.1+Math.sin(t*2)*0.05;}
       else if (st==="listening"){bass=0.08+Math.random()*0.1;}
+      else if (st==="error"){bass=0.18+Math.abs(Math.sin(t*7+Math.random()*0.5))*0.18+Math.random()*0.12;}
       else {bass=0.02+Math.sin(t*0.8)*0.02+currentTypingAttention*0.06;}
 
       let zTarget=Math.sin(t*0.12)*8;
@@ -585,6 +594,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         mat.opacity=currentBright+bass*0.08+pulsePower*0.1; mat.size=currentSize+bass*0.05+pulsePower*0.05;
         if(pulseKind.includes("error")){mat.color.lerp(new THREE.Color(0xff2d4f),0.04);lineMat.color.lerp(new THREE.Color(0xff2d4f),0.04);}
         else if(pulseKind.includes("memory")){mat.color.lerp(new THREE.Color(0xffffff),0.035);lineMat.color.lerp(new THREE.Color(0x8de8ff),0.035);}
+        else if(st==="error"){mat.color.lerp(new THREE.Color(0xff3b5c),0.04);lineMat.color.lerp(new THREE.Color(0xff3b5c),0.04);}
         else if(st==="thinking"){mat.color.lerp(new THREE.Color(0xff3f67),0.02);lineMat.color.lerp(new THREE.Color(0xff3f67),0.02);}
         else if(st==="speaking"){mat.color.lerp(new THREE.Color(0x5ab8f0),0.015);lineMat.color.lerp(new THREE.Color(0x5ab8f0),0.015);}
         else{mat.color.lerp(new THREE.Color(0x4ca8e8),0.015);lineMat.color.lerp(new THREE.Color(0x4ca8e8),0.015);}

@@ -1,15 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-import audit_log as audit
 import agent_registry
+import audit_log as audit
 import tool_registry
 
 from config import (
@@ -18,40 +19,61 @@ from config import (
     FRONTEND_DIAG,
     FRONTEND_DIST,
     FRONTEND_INDEX,
+    FRONTEND_PUBLIC,
 )
-from utils import log, read_json, write_json
+from utils import log, read_json, write_json  # noqa: F401
 
-from routes.chat import router as chat_router
-from routes.local_chat import router as local_chat_router
-from routes.files import router as files_router
-from routes.research import router as research_router
-from routes.notes_tasks import router as notes_tasks_router
-from routes.work import router as work_router
-from routes.windows import router as windows_router
-from routes.voice import router as voice_router
-from routes.backup import router as backup_router
-from routes.knowledge import router as knowledge_router
 from routes.agents import router as agents_router
-from routes.tools import router as tools_router
+from routes.approval_center import router as approval_center_router
 from routes.audit import router as audit_router
+from routes.backup import router as backup_router
+from routes.calendar import router as calendar_router
+from routes.chat import router as chat_router
+from routes.credential_vault import router as credential_vault_router
+from routes.day_start import router as day_start_router
+from routes.desktop import router as desktop_router
 from routes.diagnostic import router as diagnostic_router
+from routes.dictation import router as dictation_router
+from routes.document_chat import router as document_chat_router
+from routes.email import router as email_router
+from routes.entities import router as entities_router
+from routes.export import router as export_router
+from routes.files import router as files_router
+from routes.first_run import router as first_run_router
+from routes.knowledge import router as knowledge_router
+from routes.lifeos import router as lifeos_router
+from routes.local_chat import router as local_chat_router
+from routes.memory import router as memory_router
+from routes.metrics import router as metrics_router
+from routes.notes_tasks import router as notes_tasks_router
+from routes.open_loops import router as open_loops_router
+from routes.operator import router as operator_router
+from routes.plans import router as plans_router
+from routes.proactive import router as proactive_router
+from routes.realtime import router as realtime_router, telemetry_loop
+from routes.remote import router as remote_router
+from routes.research import router as research_router
+from routes.research_capture import router as research_capture_router
+from routes.runbooks import router as runbooks_router
 from routes.skills import router as skills_router
 from routes.system import router as system_router
-from routes.email import router as email_router
-from routes.export import router as export_router
-from routes.metrics import router as metrics_router
-from routes.calendar import router as calendar_router
-from routes.day_start import router as day_start_router
-from routes.usejarvis import router as usejarvis_router
+from routes.tools import router as tools_router
+from routes.tray import router as tray_router
 from routes.updates import router as updates_router
-from routes.lifeos import router as lifeos_router
+from routes.usejarvis import router as usejarvis_router
+from routes.vault import router as vault_router
+from routes.voice import router as voice_router
+from routes.windows import router as windows_router
+from routes.work import router as work_router
+from routes.workspaces import router as workspaces_router
+from routes.app_control import router as app_control_router
+from routes.spotify import router as spotify_router
 from routes.permissions import router as permissions_router
 from routes.emergency import router as emergency_router
 from routes.providers import router as providers_router
 from routes.mcp import router as mcp_router
 from routes.doctor import router as doctor_router
 from routes.wizard import router as wizard_router
-from routes.proactive import router as proactive_router
 from routes.mobile import router as mobile_router
 from routes.computer_use import router as computer_use_router
 from routes.marketplace import router as marketplace_router
@@ -67,7 +89,18 @@ ollama_online = core.ollama_online
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await on_startup()
-    yield
+    from services import realtime_bus
+
+    realtime_bus.bind_loop(asyncio.get_running_loop())
+    telemetry_task = asyncio.create_task(telemetry_loop())
+    try:
+        yield
+    finally:
+        telemetry_task.cancel()
+        try:
+            await telemetry_task
+        except (asyncio.CancelledError, Exception):
+            pass
 
 
 app = FastAPI(title="JARVIS Windows Standalone API", version=core.app_version(), lifespan=lifespan)
@@ -82,13 +115,16 @@ app.add_middleware(
 
 
 async def on_startup():
-    write_json(AGENT_STATUS_FILE, {
-        "active": None,
-        "phase": "idle",
-        "last_agent": None,
-        "updated_at": core.now_iso(),
-        "note": "Backend neu gestartet",
-    })
+    write_json(
+        AGENT_STATUS_FILE,
+        {
+            "active": None,
+            "phase": "idle",
+            "last_agent": None,
+            "updated_at": core.now_iso(),
+            "note": "Backend neu gestartet",
+        },
+    )
     try:
         agent_registry.reset_all_status()
         agent_registry.init_registry()
@@ -99,7 +135,13 @@ async def on_startup():
     try:
         usejarvis_runtime.init_runtime()
         usejarvis_workflow.init_workflow_runtime()
-        usejarvis_runtime.audit("system", "runtime.startup", "UseJARVIS Runtime und Workflow Runtime initialisiert", "low", {"version": core.app_version()})
+        usejarvis_runtime.audit(
+            "system",
+            "runtime.startup",
+            "UseJARVIS Runtime und Workflow Runtime initialisiert",
+            "low",
+            {"version": core.app_version()},
+        )
         log("INFO", "UseJARVIS Runtime und Workflow Runtime initialisiert")
     except Exception as e:
         log("WARN", "UseJARVIS Runtime Init fehlgeschlagen", error=str(e))
@@ -133,10 +175,14 @@ app.include_router(chat_router)
 app.include_router(local_chat_router)
 app.include_router(files_router)
 app.include_router(research_router)
+app.include_router(research_capture_router)
 app.include_router(notes_tasks_router)
 app.include_router(work_router)
 app.include_router(windows_router)
 app.include_router(voice_router)
+app.include_router(dictation_router)
+app.include_router(document_chat_router)
+app.include_router(approval_center_router)
 app.include_router(backup_router)
 app.include_router(knowledge_router)
 app.include_router(agents_router)
@@ -148,18 +194,34 @@ app.include_router(system_router)
 app.include_router(email_router)
 app.include_router(export_router)
 app.include_router(metrics_router)
+app.include_router(realtime_router)
 app.include_router(calendar_router)
 app.include_router(day_start_router)
+app.include_router(memory_router)
+app.include_router(workspaces_router)
 app.include_router(usejarvis_router)
 app.include_router(updates_router)
 app.include_router(lifeos_router)
+app.include_router(tray_router)
+app.include_router(plans_router)
+app.include_router(proactive_router)
+app.include_router(runbooks_router)
+app.include_router(desktop_router)
+app.include_router(remote_router)
+app.include_router(open_loops_router)
+app.include_router(vault_router)
+app.include_router(credential_vault_router)
+app.include_router(entities_router)
+app.include_router(operator_router)
+app.include_router(app_control_router)
+app.include_router(spotify_router)
+app.include_router(first_run_router)
 app.include_router(permissions_router)
 app.include_router(emergency_router)
 app.include_router(providers_router)
 app.include_router(mcp_router)
 app.include_router(doctor_router)
 app.include_router(wizard_router)
-app.include_router(proactive_router)
 app.include_router(mobile_router)
 app.include_router(computer_use_router)
 app.include_router(marketplace_router)
@@ -177,8 +239,79 @@ def root():
         "runtime": "/api/runtime/status",
         "workflows": "/api/runtime/workflows",
         "sidecars": "/api/runtime/sidecars",
+        "credential_vault": "/credential-vault/status",
+        "first_run": "/first-run/status",
+        "first_run_wizard": "/first-run.html",
+        "dictation": "/dictation/status",
+        "dictate_page": "/dictate.html",
+        "document_chat": "/document-chat/status",
+        "documents_page": "/documents.html",
+        "research_capture": "/research/status",
+        "research_page": "/research.html",
+        "approvals": "/approvals/status",
+        "approvals_page": "/approvals.html",
+        "memory_control": "/memory/control",
+        "memory_page": "/memory.html",
+        "friendly_diagnostics": "/diagnostics/friendly",
+        "diagnostics_page": "/diagnostics.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
+
+
+@app.get("/first-run.html", include_in_schema=False)
+def frontend_first_run():
+    candidate = FRONTEND_PUBLIC / "jarvis-first-run.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-first-run.html fehlt"}
+
+
+@app.get("/dictate.html", include_in_schema=False)
+def frontend_dictate():
+    candidate = FRONTEND_PUBLIC / "jarvis-dictate.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-dictate.html fehlt"}
+
+
+@app.get("/documents.html", include_in_schema=False)
+def frontend_documents():
+    candidate = FRONTEND_PUBLIC / "jarvis-documents.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-documents.html fehlt"}
+
+
+@app.get("/research.html", include_in_schema=False)
+def frontend_research():
+    candidate = FRONTEND_PUBLIC / "jarvis-research.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-research.html fehlt"}
+
+
+@app.get("/approvals.html", include_in_schema=False)
+def frontend_approvals():
+    candidate = FRONTEND_PUBLIC / "jarvis-approvals.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-approvals.html fehlt"}
+
+
+@app.get("/memory.html", include_in_schema=False)
+def frontend_memory_control():
+    candidate = FRONTEND_PUBLIC / "jarvis-memory.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-memory.html fehlt"}
+
+
+@app.get("/diagnostics.html", include_in_schema=False)
+def frontend_friendly_diagnostics():
+    candidate = FRONTEND_PUBLIC / "jarvis-diagnostics.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-diagnostics.html fehlt"}
 
 
 @app.get("/diagnose.html", include_in_schema=False)
@@ -202,14 +335,21 @@ def spa_fallback(full_path: str):
         "documents/", "web/", "work-agent/", "automation/", "briefing/", "folder-watch/",
         "backup/", "diagnostics/", "security/", "update/", "ui/", "knowledge/", "voice/",
         "dashboard", "app/", "health", "docs", "openapi.json", "agents/", "audit/",
-        "diagnostic/", "work/", "deep/", "self-check", "export/",
+        "diagnostic/", "work/", "deep/", "self-check", "export/", "plans/", "proactive/",
+        "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
+        "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
+        "document-chat/", "documents.html", "research/", "research.html", "approvals/", "approvals.html",
+        "memory/", "memory.html", "diagnostics.html",
         "permissions/", "providers/", "mcp/",
-        "doctor/", "wizard/", "proactive/", "mobile/", "computer/", "marketplace/",
+        "doctor/", "wizard/", "mobile/", "computer/", "marketplace/",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path
     if candidate.exists() and candidate.is_file():
         return FileResponse(candidate)
+    public_candidate = FRONTEND_PUBLIC / full_path
+    if public_candidate.exists() and public_candidate.is_file():
+        return FileResponse(public_candidate)
     if FRONTEND_INDEX.exists():
         return FileResponse(FRONTEND_INDEX)
     return {

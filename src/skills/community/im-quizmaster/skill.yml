@@ -1,0 +1,65 @@
+schema_version: "1.0"
+name: "im-quizmaster"
+version: "1.0.0"
+description: "Read-only Industriemeister learning mode for BwHa, MIKP, ZIB and NTG with quiz sessions and learning-card output."
+author:
+  name: "JARVIS Industrial Contributors"
+  url: "https://github.com/xpozer/jarvis-windows-standalone"
+license: "MIT"
+risk_level: "low"
+permissions:
+  - name: "read:knowledge"
+    scope: "learning-material"
+    access: "read"
+    required: false
+    reason: "Read local learning notes and approved question banks."
+inputs:
+  - name: "subject"
+    type: "string"
+    required: true
+    enum: ["BwHa", "MIKP", "ZIB", "NTG"]
+    description: "Industriemeister subject."
+  - name: "difficulty"
+    type: "string"
+    required: false
+    default: "medium"
+    enum: ["easy", "medium", "hard"]
+    description: "Question difficulty."
+  - name: "question_count"
+    type: "integer"
+    required: false
+    default: 5
+    description: "Number of questions to generate."
+  - name: "language"
+    type: "string"
+    required: false
+    default: "de"
+    enum: ["de", "en"]
+    description: "Output language."
+outputs:
+  - name: "quiz_session"
+    type: "markdown"
+    description: "Quiz questions, feedback structure and optional learning-card summary."
+examples:
+  - title: "NTG practice quiz"
+    input:
+      subject: "NTG"
+      difficulty: "medium"
+      question_count: 5
+      language: "en"
+    output:
+      quiz_session: "Returns questions and a learning-card summary format."
+tags:
+  - "industrial"
+  - "industriemeister"
+  - "learning"
+  - "BwHa"
+  - "MIKP"
+  - "ZIB"
+  - "NTG"
+  - "read-only"
+runtime:
+  type: "python"
+  entrypoint: "handler.py"
+  timeout_seconds: 20
+  network: false

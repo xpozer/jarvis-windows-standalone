@@ -1,0 +1,64 @@
+schema_version: "1.0"
+name: "cable-calc"
+version: "1.0.0"
+description: "Read-only cable sizing and voltage drop calculation helper with transparent assumptions and units."
+author:
+  name: "JARVIS Industrial Contributors"
+  url: "https://github.com/xpozer/jarvis-windows-standalone"
+license: "MIT"
+risk_level: "low"
+permissions:
+  - name: "read:knowledge"
+    scope: "calculation-guidance"
+    access: "read"
+    required: false
+    reason: "Read local calculation notes and source references when available."
+inputs:
+  - name: "current_a"
+    type: "number"
+    required: true
+    description: "Design current in ampere."
+  - name: "length_m"
+    type: "number"
+    required: true
+    description: "Cable length in meters."
+  - name: "voltage_v"
+    type: "number"
+    required: true
+    description: "Nominal voltage in volts."
+  - name: "material"
+    type: "string"
+    required: true
+    enum: ["copper", "aluminum"]
+    description: "Conductor material."
+  - name: "phase_mode"
+    type: "string"
+    required: true
+    enum: ["single_phase", "three_phase"]
+    description: "Electrical phase mode."
+outputs:
+  - name: "calculation_report"
+    type: "markdown"
+    description: "Calculation report with assumptions, formulas, values and review warning."
+examples:
+  - title: "Voltage drop calculation"
+    input:
+      current_a: 63
+      length_m: 80
+      voltage_v: 400
+      material: "copper"
+      phase_mode: "three_phase"
+    output:
+      calculation_report: "Returns calculation values and notes that final sizing requires professional review."
+tags:
+  - "industrial"
+  - "electrical"
+  - "cable"
+  - "voltage-drop"
+  - "calculation"
+  - "read-only"
+runtime:
+  type: "python"
+  entrypoint: "handler.py"
+  timeout_seconds: 20
+  network: false

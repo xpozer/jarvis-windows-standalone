@@ -1,0 +1,95 @@
+name: B8 Industrial skill submission
+description: Submit or propose a skill for the B8 IndustrialPlugin line
+title: "skill: "
+labels: ["block:B8", "type:feat", "skill-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit industrial skills only if they do not include protected VDE, DIN, Beuth or paid standard text. Do not include customer data, live SAP data or private files.
+  - type: input
+    id: skill_name
+    attributes:
+      label: Skill name
+      placeholder: "vde-lookup"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Skill description
+      description: What does the skill do?
+    validations:
+      required: true
+  - type: dropdown
+    id: module_type
+    attributes:
+      label: Module type
+      options:
+        - VDE / DGUV lookup
+        - SAP offer builder
+        - Leistungsnachweis generator
+        - Cable calculation
+        - Industriemeister learning
+        - Other industrial workflow
+    validations:
+      required: true
+  - type: dropdown
+    id: risk_level
+    attributes:
+      label: Proposed JARVIS RiskLevel
+      options:
+        - low
+        - medium
+        - high
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: Required permissions
+      value: |
+        - name:
+          scope:
+          access:
+          reason:
+    validations:
+      required: true
+  - type: textarea
+    id: inputs_outputs
+    attributes:
+      label: Inputs and outputs
+      value: |
+        Inputs:
+        -
+        Outputs:
+        -
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Provide at least one safe example without customer data or protected norm text.
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Compliance checklist
+      options:
+        - label: I did not include protected VDE, DIN, Beuth or paid standard text.
+          required: true
+        - label: I did not include customer names, order numbers or private data.
+          required: true
+        - label: The skill output includes assumptions or review warnings where needed.
+          required: true
+        - label: Medium or high-risk behavior is designed for ConfirmationFlow.
+          required: true
+  - type: textarea
+    id: test_plan
+    attributes:
+      label: Test plan
+      description: How can reviewers verify the skill?
+    validations:
+      required: true

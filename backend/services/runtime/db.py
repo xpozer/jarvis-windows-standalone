@@ -32,6 +32,7 @@ def init_runtime() -> None:
               fact_text TEXT NOT NULL,
               source_type TEXT NOT NULL,
               source_ref TEXT,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
               confidence REAL NOT NULL DEFAULT 0.8,
               importance INTEGER NOT NULL DEFAULT 3,
               tags_json TEXT NOT NULL DEFAULT '[]',
@@ -108,6 +109,43 @@ def init_runtime() -> None:
               payload_json TEXT NOT NULL DEFAULT '{}',
               created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS operator_runs (
+              id TEXT PRIMARY KEY,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              title TEXT NOT NULL,
+              status TEXT NOT NULL DEFAULT 'running',
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL,
+              finished_at TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS operator_run_events (
+              id TEXT PRIMARY KEY,
+              run_id TEXT NOT NULL,
+              kind TEXT NOT NULL,
+              title TEXT NOT NULL,
+              detail TEXT NOT NULL DEFAULT '',
+              status TEXT NOT NULL DEFAULT 'ok',
+              source TEXT NOT NULL DEFAULT '',
+              payload_json TEXT NOT NULL DEFAULT '{}',
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              created_at TEXT NOT NULL,
+              FOREIGN KEY(run_id) REFERENCES operator_runs(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS operator_templates (
+              id TEXT PRIMARY KEY,
+              name TEXT NOT NULL,
+              description TEXT NOT NULL DEFAULT '',
+              steps_json TEXT NOT NULL DEFAULT '[]',
+              risk TEXT NOT NULL DEFAULT 'low',
+              enabled INTEGER NOT NULL DEFAULT 1,
+              version INTEGER NOT NULL DEFAULT 1,
+              workspace_id TEXT NOT NULL DEFAULT 'default',
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );
             """
         )
         existing_cols = {row[1] for row in db.execute("PRAGMA table_info(action_requests)").fetchall()}
@@ -115,6 +153,18 @@ def init_runtime() -> None:
             db.execute("ALTER TABLE action_requests ADD COLUMN executed_at TEXT")
         if "result_json" not in existing_cols:
             db.execute("ALTER TABLE action_requests ADD COLUMN result_json TEXT NOT NULL DEFAULT '{}'")
+        memory_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_facts)").fetchall()}
+        if "workspace_id" not in memory_cols:
+            db.execute("ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+        entity_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_entities)").fetchall()}
+        if "workspace_id" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+        if "source_type" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN source_type TEXT NOT NULL DEFAULT 'manual'")
+        if "source_ref" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN source_ref TEXT")
+        if "tags_json" not in entity_cols:
+            db.execute("ALTER TABLE memory_entities ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'")
 
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:

@@ -1,24 +1,185 @@
-# JARVIS Windows Standalone
+<p align="center">
+  <img src="docs/assets/jarvis-hero.svg" alt="JARVIS Windows Standalone — Local-First Operator Console" width="100%" />
+</p>
 
-![Build](https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml/badge.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Version](https://img.shields.io/badge/version-B6.5.1-00d4ff.svg)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-green.svg)
+<p align="center">
+  <a href="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml"><img src="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
+  <img src="https://img.shields.io/badge/roadmap-B7%20Foundation%20Complete-00ff88.svg" alt="B7 Foundation Complete">
+  <img src="https://img.shields.io/badge/desktop-wrapper-prototype-00d4ff.svg" alt="Desktop Wrapper Prototype">
+  <img src="https://img.shields.io/badge/installer-candidate-ffcc66.svg" alt="Installer Candidate">
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-00ff88.svg" alt="Python">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-e6f1ff.svg" alt="Platform">
+  <img src="https://img.shields.io/badge/license-MIT-8aa1bd.svg" alt="License">
+</p>
 
-JARVIS ist ein modularer Windows Standalone Assistent für den beruflichen Einsatz in der Chemieindustrie im Bereich Elektro Arbeitsplanung. Er unterstützt bei SAP, FSM, Mail, Leistungsnachweisen, technischen Berechnungen, VDE und DGUV Recherche, Diagnose und lokaler Wissensverwaltung.
+<p align="center">
+  <b>Local-first Windows AI operator for everyday PC work.</b><br/>
+  Dictation · Local Documents · Research · Safe Actions · Memory Control · Friendly Diagnostics
+</p>
 
-JARVIS is a modular Windows standalone assistant for professional electrical work planning in the chemical industry. It helps with SAP, FSM, email workflows, service records, technical calculations, VDE and DGUV research, diagnostics and local knowledge management.
+<p align="center">
+  <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
+  <a href="#quick-install"><b>Quick Install</b></a> ·
+  <a href="#desktop-app-wrapper"><b>Desktop App</b></a> ·
+  <a href="#windows-installer-candidate"><b>Installer</b></a> ·
+  <a href="#b7-everyday-operator-foundation"><b>B7 Complete</b></a> ·
+  <a href="#roadmap-priority"><b>Roadmap</b></a> ·
+  <a href="ROADMAP.md"><b>Full Roadmap</b></a>
+</p>
 
-Version: B6.5.1
-Plattform: Windows 10 und Windows 11
-Betriebsart: Local first, keine externe Telemetrie
+---
+
+## What is JARVIS?
+
+JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate, understand your documents, research with sources, draft everyday text, approve safe actions and keep your data private.
+
+JARVIS started with strong industrial workflow capabilities. The current product direction is broader: make the local Windows assistant useful for normal people first, then expand it through skills and specialist plugins.
+
+The differentiator is industrial-grade safety for everyday use:
+
+- RiskLevels for tools and actions
+- ConfirmationFlow before side effects
+- Approval Center for reviewable actions
+- AuditLog for traceability
+- DiagCenter 2.0 for self-healing diagnostics
+- WindowsAllowlist for local filesystem boundaries
+- microphone default off
+- visible memory controls
+
+## Desktop App Wrapper
+
+JARVIS now has a desktop wrapper prototype. The HTML, TypeScript and FastAPI stack stays in place, but users can start JARVIS through a Windows app style entrypoint.
+
+```bat
+START_JARVIS_APP.bat
+```
+
+Or after installing the package:
+
+```powershell
+jarvis-app
+```
+
+Optional desktop dependencies:
+
+```powershell
+pip install -e .[desktop]
+```
+
+With `pywebview` installed, JARVIS opens in its own desktop window. Without it, the wrapper falls back to the default browser. The backend is started automatically if it is not already running.
+
+Build prototype EXE:
+
+```powershell
+pyinstaller scripts/build/JARVIS_DESKTOP_APP.spec --clean --noconfirm
+```
+
+Wrapper documentation: [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md)
+
+## Windows Installer Candidate
+
+JARVIS now has an Inno Setup based installer candidate.
+
+Build EXE and installer:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1
+```
+
+Expected output:
+
+```text
+dist/JARVIS.exe
+release/JARVIS-Setup-0.7.0-b7.exe
+```
+
+Build and sign with a real certificate:
+
+```powershell
+$env:JARVIS_SIGN_CERT_THUMBPRINT = "YOUR_CERT_THUMBPRINT"
+powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1 -Sign
+```
+
+Installer documentation: [`docs/windows-installer-candidate.md`](docs/windows-installer-candidate.md)
+
+## B7 Everyday Operator Foundation
+
+**Status: foundation complete.**
+
+B7 does not mean JARVIS is a finished consumer product. It means the mass-user foundation exists and the remaining work is product hardening, packaging and B8/B9/B10 roadmap execution.
+
+Completion document: [`docs/b7-completion.md`](docs/b7-completion.md)
+
+A normal user can now follow this foundation flow:
+
+```text
+1. Open first-run setup.
+2. Check provider, microphone and workspace readiness.
+3. Record or upload audio.
+4. Transcribe through Whisper when installed.
+5. Create a dictation draft.
+6. Create an insert plan.
+7. Send the insert plan to Approval Center.
+8. Approve the plan.
+9. Use the approved clipboard executor.
+10. Upload local documents.
+11. Ask local document questions with source-linked answers.
+12. Run browser research with captured sources.
+13. Review pending actions in Approval Center.
+14. View, create, delete and export memory.
+15. Read diagnostics in plain language.
+```
+
+## Everyday Entrypoints
+
+When the backend is running, these are the user-facing pages for B7:
+
+| Page | Purpose |
+|---|---|
+| `/first-run.html` | first-run setup foundation |
+| `/dictate.html` | browser recording, Whisper upload, drafts, insert plans, approval request, approved clipboard executor |
+| `/documents.html` | local document upload and source-linked Q&A |
+| `/research.html` | browser research with captured sources and local history |
+| `/approvals.html` | pending action review with RiskLevel and approve/deny flow |
+| `/memory.html` | visible memory, manual facts, deletion and export |
+| `/diagnostics.html` | friendly diagnostics with next steps and repair hints |
+| `/diagnose.html` | technical diagnostics |
+
+## Roadmap Priority
+
+| Priority | Block | Status | Purpose |
+|---:|---|---:|---|
+| 1 | B7 Everyday Operator Foundation | Complete | mass-user foundation for normal Windows users |
+| 2 | B7 Product Hardening | Active | desktop wrapper, installer, release polish |
+| 3 | B8 SkillCompat | Planned | agentskills.io-compatible skill ecosystem bridge |
+| 4 | B9 IndustrialPlugin | Planned | specialist industrial skill pack and domain credibility |
+| 5 | B10 Platform Expansion | Documented | multi-provider, MCP, Computer Use, mobile, marketplace and launch layer |
+
+Full roadmap: [`ROADMAP.md`](ROADMAP.md)
 
 ## Quick Install
 
-Für Endnutzer bleiben nur sechs Batch Einstiegspunkte sichtbar im Root:
+```bat
+INSTALL_JARVIS.bat
+```
+
+Desktop app wrapper:
+
+```bat
+START_JARVIS_APP.bat
+```
+
+Installer candidate build:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1
+```
+
+Visible end-user entrypoints stay limited to:
 
 ```text
 INSTALL_JARVIS.bat
+START_JARVIS_APP.bat
 START_JARVIS.bat
 UPDATE_JARVIS.bat
 UNINSTALL_JARVIS.bat
@@ -26,379 +187,106 @@ DIAGNOSE.bat
 REPAIR.bat
 ```
 
-Installation per Doppelklick oder Terminal:
-
-```bat
-INSTALL_JARVIS.bat
-```
-
-Falls Windows Skripte blockiert, starte die Batch Datei über ein Terminal mit normalen Benutzerrechten. Die Batch Wrapper starten PowerShell intern mit `-ExecutionPolicy Bypass`.
-
-## Skriptstruktur
-
-Der Root bleibt bewusst schlank. Operative PowerShell Logik liegt unter `scripts/`.
-
-```text
-scripts/install/
-  INSTALL_JARVIS.ps1
-  FIRST_SETUP.ps1
-  PRODUCT_INSTALLER.ps1
-  REPAIR.ps1
-  JARVIS_INSTALL_CONFIG.json
-
-scripts/maintenance/
-  CHECK_GITHUB_UPDATE.ps1
-  SELF_CHECK.ps1
-  check-installer-readiness.ps1
-  setup-lifeos-config.ps1
-
-scripts/dev/
-  START_JARVIS.ps1
-  START_DEV_FRONTEND.bat
-  START_FRONTEND_CMD.bat
-
-scripts/lib/
-  Invoke-JarVISCore.ps1
-```
-
-Die Root Batch Dateien übergeben den Projekt Root explizit an die PowerShell Wrapper. Dadurch funktionieren die verschobenen Skripte weiterhin aus einem Windows Checkout und aus einer installierten Kopie.
-
-## Dashboard Vorschau
-
-Das GitHub Pages Dashboard liegt unter:
-
-```text
-docs/index.html
-```
-
-![JARVIS Dashboard](docs/assets/dashboard-placeholder.svg)
-
-## Features nach Block Roadmap
-
-| Block | Bereich | Inhalt |
-|---|---|---|
-| B1 | Fundament | Projektstruktur, lokale Konfiguration, Basisschnittstellen, Runtime Grundlagen |
-| B2 | AgentSystem | AgentRegistry mit Status, Rolle und Risiko, ToolRegistry mit RiskLevel, AuditLog |
-| B3 | WorkAgent und Knowledge | SAP, Mail, LNW, FSM, VDE, DGUV, Kosten Module, Knowledge Index mit Chunks und Sources |
-| B4 | DiagCenter 2.0 und Security | Diagnoseoberfläche, Windows Allowlist, Sicherheitsregeln, lokale Prüfmechanismen |
-| B5 | Dashboard und UI | 13 UI Pages, Live Telemetrie, GitHub Pages Bootscreen, Dashboard unter docs/index.html |
-| B6 | Installer und QA | Windows Installer, Maintenance Skripte, Tests, ZIP Builds je lauffähigem Block |
-
-## Systemanforderungen
-
-| Komponente | Empfehlung |
-|---|---|
-| Betriebssystem | Windows 10 oder Windows 11 |
-| Python | 3.11 oder 3.12 |
-| Node.js | Aktuelle LTS Version |
-| PowerShell | Windows PowerShell 5.1 oder PowerShell 7 |
-| Speicher | Mindestens 4 GB RAM, empfohlen 8 GB |
-| Netzwerk | Für Installation und Updates erforderlich, Betrieb lokal möglich |
-| Audio | Optional für Voice Modul und Piper TTS |
-
-## Voraussetzungen für Entwicklung
+## Development Quickstart
 
 ```powershell
-python --version
-node --version
-npm --version
-powershell $PSVersionTable.PSVersion
-```
-
-Python Umgebung vorbereiten:
-
-```powershell
+git clone https://github.com/xpozer/jarvis-windows-standalone.git
+cd jarvis-windows-standalone
 py -3.11 -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -e .[dev]
 ```
 
-Frontend prüfen:
+Backend:
 
 ```powershell
-cd frontend
-npm install
-npm run typecheck
-npm run build
-```
-
-## Installation
-
-Klonen:
-
-```powershell
-git clone https://github.com/xpozer/jarvis-windows-standalone.git
-cd jarvis-windows-standalone
-```
-
-Installer starten:
-
-```bat
-INSTALL_JARVIS.bat
-```
-
-Der Root Wrapper ruft intern auf:
-
-```powershell
-scripts\install\INSTALL_JARVIS.ps1
-```
-
-## Start
-
-JARVIS starten:
-
-```bat
-START_JARVIS.bat
-```
-
-Der Root Wrapper ruft intern auf:
-
-```powershell
-scripts\dev\START_JARVIS.ps1
-```
-
-Frontend im Entwicklungsmodus starten:
-
-```bat
-scripts\dev\START_DEV_FRONTEND.bat
-```
-
-Oder manuell:
-
-```powershell
-cd frontend
-npm run dev
-```
-
-## Diagnose
-
-Schnelle Diagnose per Root Einstiegspunkt:
-
-```bat
-DIAGNOSE.bat
-```
-
-Self Check:
-
-```powershell
-scripts\maintenance\SELF_CHECK.ps1
-```
-
-Installer Readiness Check:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\maintenance\check-installer-readiness.ps1
-```
-
-Backend Health Check im Browser oder per PowerShell:
-
-```powershell
+jarvis version
+jarvis status
+jarvis-api
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-DiagCenter:
+Desktop app:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/diagnostic/center
+pip install -e .[desktop]
+jarvis-app
 ```
 
-## Update
-
-Update per Root Einstiegspunkt:
-
-```bat
-UPDATE_JARVIS.bat
-```
-
-Privates GitHub Release prüfen:
-
-```powershell
-scripts\maintenance\CHECK_GITHUB_UPDATE.ps1
-```
-
-Update anwenden:
-
-```powershell
-scripts\maintenance\CHECK_GITHUB_UPDATE.ps1 -Apply
-```
-
-## Reparatur
-
-```bat
-REPAIR.bat
-```
-
-Der Root Wrapper ruft intern auf:
-
-```powershell
-scripts\install\REPAIR.ps1
-```
-
-## Deinstallation
-
-```bat
-UNINSTALL_JARVIS.bat
-```
-
-Der Root Wrapper ruft intern auf:
-
-```powershell
-scripts\install\PRODUCT_INSTALLER.ps1 -Mode Uninstall -KeepData
-```
-
-Die Deinstallation entfernt Programmdateien. Lokale Daten werden mit `-KeepData` geschützt.
-
-Schützenswerte lokale Daten:
-
-```text
-config/
-logs/
-audit/
-knowledge_index/
-data/
-```
-
-## Konfiguration
-
-JARVIS nutzt lokale Konfigurationen. Ziel ist eine transparente Struktur mit JSON Dateien für Registry, Tools, Agenten, Audit und Knowledge.
-
-Geplante Kernkonfiguration:
-
-```text
-config/
-  app.json
-  agents.json
-  tools.json
-  security.json
-  voice.json
-  knowledge.json
-```
-
-Wichtige Prinzipien:
-
-| Bereich | Regel |
-|---|---|
-| Voice | Mikrofon standardmäßig aus |
-| AuditLog | Lokale Protokollierung |
-| ToolRegistry | Jedes Tool bekommt ein RiskLevel |
-| AgentRegistry | Jeder Agent bekommt Rolle, Status und Risiko |
-| Security | Windows Allowlist für erlaubte lokale Aktionen |
-| Knowledge | Lokaler Index mit Chunks und Sources |
-
-## Voice Modul und Datenschutz
-
-Das Voice Modul nutzt Piper TTS für lokale Sprachausgabe. Das Mikrofon bleibt standardmäßig ausgeschaltet.
-
-| Entscheidung | Zweck |
-|---|---|
-| Mikrofon standardmäßig aus | Datenschutz und Kontrolle |
-| Push to Talk als Standard | Keine dauerhafte Audioaufnahme |
-| Wake Word nur optional | Aktivierung nur nach bewusster Konfiguration |
-| Local first | Keine externe Telemetrie |
-
-## Architektur
-
-```mermaid
-flowchart TD
-    User[Benutzer] --> UI[Dashboard und UI]
-    UI --> API[FastAPI Backend]
-    API --> AgentSystem[AgentSystem]
-    API --> WorkAgent[WorkAgent Module]
-    API --> DiagCenter[DiagCenter]
-    API --> Voice[Voice Modul]
-
-    AgentSystem --> AgentRegistry[AgentRegistry]
-    AgentSystem --> ToolRegistry[ToolRegistry mit RiskLevel]
-    AgentSystem --> AuditLog[AuditLog]
-
-    WorkAgent --> SAP[SAP Modul]
-    WorkAgent --> FSM[FSM Modul]
-    WorkAgent --> Mail[Mail Modul]
-    WorkAgent --> LNW[LNW Modul]
-    WorkAgent --> VDE[VDE Recherche]
-    WorkAgent --> DGUV[DGUV Recherche]
-    WorkAgent --> Kosten[Kosten und Kalkulation]
-
-    API --> Knowledge[Knowledge Index]
-    DiagCenter --> Logs[Lokale Logs]
-    Voice --> Piper[Piper TTS]
-    Voice --> Mic[Mikrofon standardmäßig aus]
-
-    RootBatch[Root Batch Einstiegspunkte] --> ScriptWrappers[scripts PowerShell Wrapper]
-    ScriptWrappers --> Installer[Installer und Startlogik]
-    Installer --> API
-    Installer --> UI
-```
-
-## Roadmap
-
-| Status | Block | Ziel |
-|---|---|---|
-| [ ] | B1 Fundament | Stabile lokale Basis, Konfiguration, Start und Runtime |
-| [ ] | B2 AgentSystem | AgentRegistry, ToolRegistry, AuditLog und RiskLevel |
-| [ ] | B3 WorkAgent und Knowledge | SAP, FSM, Mail, LNW, VDE, DGUV, Kosten und Knowledge Index |
-| [ ] | B4 DiagCenter 2.0 und Security | Diagnose, Security, Windows Allowlist, lokale Prüfung |
-| [ ] | B5 Dashboard und UI | 13 UI Pages, Telemetrie, GitHub Pages Dashboard |
-| [ ] | B6 Installer und QA | Installer, Tests, Release ZIPs und Qualitätssicherung |
-
-## Tests
-
-Backend Tests:
-
-```powershell
-pytest
-```
-
-Frontend Check:
+Frontend:
 
 ```powershell
 cd frontend
 npm install
+npm run dev
 npm run typecheck
 npm run build
 ```
 
-Vor einem Pull Request:
+## Security Model
+
+| Principle | Meaning |
+|---|---|
+| Local first | no external telemetry by default |
+| Mic default off | voice is never silently always-on |
+| Push to talk | speech is intentionally triggered |
+| Read / Draft / Execute | normal-user language for RiskLevels |
+| Approval Gates | JARVIS asks before side effects |
+| AuditLog | important actions are locally traceable |
+| WindowsAllowlist | local file access stays scoped |
+| Memory control | memory can be viewed, deleted and exported |
+
+Report security issues privately. See [`SECURITY.md`](SECURITY.md).
+
+## Architecture
+
+| Document | Purpose |
+|---|---|
+| [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md) | desktop wrapper prototype |
+| [`docs/windows-installer-candidate.md`](docs/windows-installer-candidate.md) | installer candidate and signing preparation |
+| [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture |
+| [`docs/b7-completion.md`](docs/b7-completion.md) | B7 foundation completion summary |
+| [`COMPARISON.md`](COMPARISON.md) | project comparison |
+
+## Tests
+
+Backend:
 
 ```powershell
 ruff check .
 black --check .
 pytest
+```
+
+Frontend:
+
+```powershell
 cd frontend
 npm install
 npm run typecheck
 npm run build
 ```
 
-## Mitwirken
+## Roadmap and Status
 
-Bitte lies zuerst:
+| File | Purpose |
+|---|---|
+| [`ROADMAP.md`](ROADMAP.md) | B1 to B10 roadmap |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | current status, risks and next steps |
+| [`CHANGELOG.md`](CHANGELOG.md) | versioned changes |
+| [`docs/b7-smoke-test.md`](docs/b7-smoke-test.md) | B7 foundation smoke test |
+| [`docs/b7-release-checklist.md`](docs/b7-release-checklist.md) | B7 release hardening checklist |
+| [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md) | desktop wrapper prototype |
+| [`docs/windows-installer-candidate.md`](docs/windows-installer-candidate.md) | installer candidate and signing preparation |
+| [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan |
+| [`COMPARISON.md`](COMPARISON.md) | comparison against alternatives |
+| [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.md) | inspiration sources and clean-room adoption rules |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | contribution guide |
+| [`NOTICE.md`](NOTICE.md) | acknowledgments and compatibility notes |
 
-```text
-CONTRIBUTING.md
-```
+## License
 
-## Sicherheit
-
-Bitte melde Sicherheitslücken nicht öffentlich als Issue.
-
-Details stehen in:
-
-```text
-SECURITY.md
-```
-
-JARVIS ist als lokales Tool geplant. Es sendet keine Telemetrie nach außen.
-
-## Lizenz
-
-Dieses Projekt steht unter der MIT License.
-
-Details stehen in:
-
-```text
-LICENSE
-```
+This project is licensed under the MIT License. See [`LICENSE`](LICENSE).
 
 Copyright Julien Negro.

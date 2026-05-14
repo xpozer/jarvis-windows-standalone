@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS First Run</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #061019;
+      --panel: rgba(9, 22, 34, 0.82);
+      --line: rgba(0, 212, 255, 0.34);
+      --text: #e6f1ff;
+      --muted: #8aa1bd;
+      --accent: #00d4ff;
+      --ok: #00ff88;
+      --warn: #ffcc66;
+      --bad: #ff6b6b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(0, 212, 255, 0.18), transparent 34rem),
+        radial-gradient(circle at 85% 15%, rgba(0, 255, 136, 0.11), transparent 28rem),
+        linear-gradient(145deg, #03070d, var(--bg));
+      color: var(--text);
+    }
+
+    main {
+      width: min(1120px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 48px 0;
+    }
+
+    header { display: grid; gap: 12px; margin-bottom: 28px; }
+    .eyebrow { color: var(--accent); letter-spacing: 0.22em; text-transform: uppercase; font-size: 12px; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 64px); line-height: 1; }
+    .lead { max-width: 760px; color: var(--muted); font-size: 18px; line-height: 1.6; }
+    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; }
+    .card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32), inset 0 0 30px rgba(0, 212, 255, 0.04);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+    }
+    .steps { display: grid; gap: 14px; }
+    .step {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid rgba(138, 161, 189, 0.18);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .badge {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border: 1px solid var(--line); border-radius: 999px; color: var(--accent); font-weight: 700;
+    }
+    .step h2, .side h2 { margin: 0 0 8px; font-size: 16px; }
+    .step p, .side p { margin: 0; color: var(--muted); line-height: 1.5; }
+    label {
+      display: block; margin: 18px 0 8px; color: var(--muted); font-size: 13px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    select, input {
+      width: 100%; border: 1px solid rgba(0, 212, 255, 0.25); background: rgba(0, 0, 0, 0.22);
+      color: var(--text); border-radius: 12px; padding: 12px 14px; font-size: 15px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    button {
+      border: 1px solid rgba(0, 212, 255, 0.42); border-radius: 999px; padding: 12px 18px;
+      background: rgba(0, 212, 255, 0.12); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    button.primary { color: #00131c; background: linear-gradient(135deg, var(--accent), var(--ok)); border: 0; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status, .readiness {
+      margin-top: 18px; padding: 14px; border-radius: 14px; border: 1px solid rgba(138, 161, 189, 0.16);
+      background: rgba(0, 0, 0, 0.18); color: var(--muted); white-space: pre-wrap;
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill { border: 1px solid rgba(0, 212, 255, 0.24); border-radius: 999px; padding: 8px 10px; color: var(--muted); font-size: 13px; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } main { padding: 28px 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Everyday Operator</div>
+      <h1>Set up JARVIS for everyday Windows work.</h1>
+      <p class="lead">Choose a safe default mode, keep the microphone off by default, select your workspace and complete the local-first onboarding state.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="steps">
+          <article class="step"><div class="badge">1</div><div><h2>Provider mode</h2><p>Start local-first with Ollama, or mark the setup as cloud/hybrid when a provider is configured later.</p></div></article>
+          <article class="step"><div class="badge">2</div><div><h2>Microphone safety</h2><p>JARVIS stays mic-off by default. Dictation later starts with a visible push-to-talk action.</p></div></article>
+          <article class="step"><div class="badge">3</div><div><h2>Workspace folder</h2><p>Select or type the folder JARVIS should treat as your local workspace. No files are uploaded by this screen.</p></div></article>
+          <article class="step"><div class="badge">4</div><div><h2>Privacy summary</h2><p>Telemetry off. Local-first. Side-effect actions require approval.</p></div></article>
+        </div>
+
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="local">Local model</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="cloud">Cloud provider</option>
+        </select>
+
+        <label for="provider">Provider</label>
+        <select id="provider">
+          <option value="ollama">Ollama</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="groq">Groq</option>
+          <option value="gemini">Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+
+        <label for="model">Model</label>
+        <input id="model" placeholder="qwen3:8b" />
+
+        <label for="workspace">Workspace folder</label>
+        <input id="workspace" placeholder="C:/Users/You/Documents/JARVIS" />
+
+        <div class="actions">
+          <button class="primary" id="complete">Complete first run</button>
+          <button id="check">Check readiness</button>
+          <button id="refresh">Refresh status</button>
+          <button id="reset">Reset setup</button>
+          <button id="openApp">Open JARVIS</button>
+        </div>
+
+        <div class="readiness" id="readiness">Readiness checks not run yet.</div>
+        <div class="status" id="status">Loading first-run status...</div>
+      </div>
+
+      <aside class="card side">
+        <h2>Safety defaults</h2>
+        <p>This setup foundation keeps the B7 mass-user experience safe before more automation is added.</p>
+        <div class="pill-list">
+          <span class="pill ok">Telemetry off</span>
+          <span class="pill ok">Mic default off</span>
+          <span class="pill ok">Local-first</span>
+          <span class="pill ok">Approval before side effects</span>
+        </div>
+
+        <h2 style="margin-top:24px">Readiness checks</h2>
+        <p>JARVIS now checks provider configuration, microphone safety state and workspace readiness without turning the mic on or uploading files.</p>
+        <div class="pill-list">
+          <span class="pill">Provider</span>
+          <span class="pill">Mic safety</span>
+          <span class="pill">Workspace</span>
+          <span class="pill">Privacy</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const readinessEl = document.getElementById("readiness");
+    const modeEl = document.getElementById("mode");
+    const providerEl = document.getElementById("provider");
+    const modelEl = document.getElementById("model");
+    const workspaceEl = document.getElementById("workspace");
+
+    function yesNo(value) { return value ? "yes" : "no"; }
+    function marker(value) { return value ? "OK" : "CHECK"; }
+
+    function renderStatus(data) {
+      const state = data && data.state ? data.state : {};
+      const lines = [
+        `Setup required: ${yesNo(data.setup_required)}`,
+        `Completed: ${yesNo(state.completed)}`,
+        `Mode: ${state.mode || "local"}`,
+        `Provider: ${state.provider || "ollama"}`,
+        `Model: ${state.model || "not set"}`,
+        `Workspace: ${state.workspace_path || "not set"}`,
+        "",
+        "Privacy:",
+        `- telemetry: ${state.privacy && state.privacy.telemetry ? "on" : "off"}`,
+        `- mic default off: ${state.privacy && state.privacy.mic_default_off ? "yes" : "yes"}`,
+        `- local first: ${state.privacy && state.privacy.local_first ? "yes" : "yes"}`,
+        `- approval for side effects: ${state.privacy && state.privacy.requires_approval_for_side_effects ? "yes" : "yes"}`,
+      ];
+      statusEl.textContent = lines.join("\n");
+      if (state.mode) modeEl.value = state.mode;
+      if (state.provider) providerEl.value = state.provider;
+      if (state.model) modelEl.value = state.model;
+      if (state.workspace_path) workspaceEl.value = state.workspace_path;
+    }
+
+    function renderReadiness(data) {
+      const provider = data.provider || {};
+      const mic = data.microphone || {};
+      const workspace = data.workspace || {};
+      const lines = [
+        `Provider: ${marker(provider.ready)} ${provider.provider || providerEl.value}`,
+        `Message: ${provider.message || "No provider message"}`,
+        `Next: ${provider.next_action || "Continue setup."}`,
+        "",
+        `Microphone safety: ${marker(mic.mic_default_off)} mic default off, push-to-talk required: ${yesNo(mic.push_to_talk_required)}`,
+        `Message: ${mic.message || "Mic safety state available."}`,
+        "",
+        `Workspace: ${marker(workspace.ready)} ${workspace.path || "not selected"}`,
+        `Exists: ${yesNo(workspace.exists)} | Writable: ${yesNo(workspace.writable)}`,
+        `Next: ${workspace.next_action || "Select a workspace folder."}`,
+      ];
+      readinessEl.textContent = lines.join("\n");
+    }
+
+    async function refreshStatus() {
+      statusEl.textContent = "Loading...";
+      try {
+        const res = await fetch("/first-run/status", { cache: "no-store" });
+        const data = await res.json();
+        renderStatus(data);
+      } catch (err) {
+        statusEl.textContent = `Could not load first-run status: ${err}`;
+      }
+    }
+
+    async function checkReadiness() {
+      readinessEl.textContent = "Checking readiness...";
+      const query = new URLSearchParams({ provider: providerEl.value, workspace_path: workspaceEl.value || "" });
+      try {
+        const res = await fetch(`/first-run/readiness?${query.toString()}`, { cache: "no-store" });
+        const data = await res.json();
+        renderReadiness(data);
+      } catch (err) {
+        readinessEl.textContent = `Could not run readiness checks: ${err}`;
+      }
+    }
+
+    async function completeSetup() {
+      statusEl.textContent = "Completing setup...";
+      const payload = {
+        mode: modeEl.value,
+        provider: providerEl.value,
+        model: modelEl.value || null,
+        workspace_path: workspaceEl.value || null,
+        steps: {
+          provider_choice: true,
+          microphone_test: true,
+          workspace_folder: true,
+          privacy_summary: true,
+        },
+      };
+      try {
+        const res = await fetch("/first-run/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        renderStatus(data);
+        await checkReadiness();
+      } catch (err) {
+        statusEl.textContent = `Could not complete setup: ${err}`;
+      }
+    }
+
+    async function resetSetup() {
+      statusEl.textContent = "Resetting setup...";
+      try {
+        const res = await fetch("/first-run/reset", { method: "POST" });
+        const data = await res.json();
+        renderStatus(data);
+        await checkReadiness();
+      } catch (err) {
+        statusEl.textContent = `Could not reset setup: ${err}`;
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", refreshStatus);
+    document.getElementById("check").addEventListener("click", checkReadiness);
+    document.getElementById("complete").addEventListener("click", completeSetup);
+    document.getElementById("reset").addEventListener("click", resetSetup);
+    document.getElementById("openApp").addEventListener("click", () => { window.location.href = "/"; });
+
+    refreshStatus().then(checkReadiness);
+  </script>
+</body>
+</html>

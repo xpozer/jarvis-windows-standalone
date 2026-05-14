@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Browser Research</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 25% 0%,rgba(0,212,255,.18),transparent 34rem),radial-gradient(circle at 90% 18%,rgba(0,255,136,.10),transparent 28rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1180px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:860px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    label { display:block; margin:18px 0 8px; color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+    input, textarea { width:100%; border:1px solid rgba(0,212,255,.25); background:rgba(0,0,0,.22); color:var(--text); border-radius:12px; padding:12px 14px; font-size:15px; outline:none; }
+    textarea { min-height:110px; resize:vertical; line-height:1.5; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    button.warn { border-color:rgba(255,204,102,.42); background:rgba(255,204,102,.12); }
+    .box { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; line-height:1.5; }
+    .answer { color:var(--text); }
+    .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
+    .ok { color:var(--ok); } .warnText { color:var(--warn); }
+    a { color:var(--accent); }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Browser Research</div>
+      <h1>Research with captured sources.</h1>
+      <p class="lead">Ask a research question, capture source snippets, get an answer with source IDs and keep the result in local history.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Ask the web</h2>
+        <label for="query">Research question</label>
+        <textarea id="query" placeholder="Example: What are the main benefits of local first AI assistants?"></textarea>
+        <label for="limit">Source limit</label>
+        <input id="limit" type="number" min="1" max="10" value="6" />
+        <div class="actions">
+          <button class="primary" id="ask">Research</button>
+          <button id="refresh">Refresh history</button>
+          <button class="warn" id="clear">Clear history</button>
+        </div>
+        <div class="box answer" id="answer">Answer will appear here.</div>
+        <div class="box" id="sources">Sources will appear here.</div>
+      </div>
+
+      <div class="card">
+        <h2>Local history</h2>
+        <div class="box" id="status">Loading research status...</div>
+        <div class="box" id="history">No research history yet.</div>
+        <div class="pill-list">
+          <span class="pill ok">Source IDs</span>
+          <span class="pill ok">Local history</span>
+          <span class="pill ok">No invented citations</span>
+          <span class="pill warnText">Uses reachable web search pages</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const queryEl = document.getElementById("query");
+    const limitEl = document.getElementById("limit");
+    const answerEl = document.getElementById("answer");
+    const sourcesEl = document.getElementById("sources");
+    const statusEl = document.getElementById("status");
+    const historyEl = document.getElementById("history");
+
+    function renderSources(sources) {
+      if (!sources || !sources.length) { sourcesEl.textContent = "No sources returned."; return; }
+      sourcesEl.textContent = sources.map(src => `${src.source_id} | ${src.title}\n${src.url}\n${src.snippet || "no snippet"}`).join("\n\n");
+    }
+
+    function renderHistory(items, count) {
+      statusEl.textContent = `Research history: ${count || 0}`;
+      if (!items || !items.length) { historyEl.textContent = "No research history yet."; return; }
+      historyEl.textContent = items.slice(0, 10).map((item, index) => `${index + 1}. ${item.query}\nSources: ${(item.sources || []).length}\n${item.created_at}`).join("\n\n");
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("/research/history", { cache:"no-store" });
+        const data = await res.json();
+        renderHistory(data.history || [], data.count || 0);
+      } catch (err) { statusEl.textContent = `Could not load history: ${err}`; }
+    }
+
+    async function ask() {
+      const query = queryEl.value.trim();
+      if (!query) { answerEl.textContent = "Type a research question first."; return; }
+      answerEl.textContent = "Researching and capturing sources...";
+      sourcesEl.textContent = "Searching web results...";
+      try {
+        const res = await fetch("/research/ask", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({query, limit:Number(limitEl.value || 6)}) });
+        const data = await res.json();
+        if (!res.ok) { answerEl.textContent = JSON.stringify(data, null, 2); return; }
+        const item = data.research || {};
+        answerEl.textContent = item.answer || "No answer returned.";
+        renderSources(item.sources || []);
+        await refresh();
+      } catch (err) { answerEl.textContent = `Research failed: ${err}`; }
+    }
+
+    async function clearHistory() {
+      await fetch("/research/history", { method:"DELETE" });
+      answerEl.textContent = "Answer will appear here.";
+      sourcesEl.textContent = "Sources will appear here.";
+      await refresh();
+    }
+
+    document.getElementById("ask").addEventListener("click", ask);
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("clear").addEventListener("click", clearHistory);
+    refresh();
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+name: Skill Validation
+
+on:
+  pull_request:
+    paths:
+      - "src/skills/community/**"
+      - "schemas/**"
+      - "tools/validate_skills.py"
+      - ".github/workflows/skill-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-community-skills:
+    name: Validate community skill manifests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic pyyaml jsonschema pytest
+
+      - name: Validate agentskills.io-compatible manifests
+        shell: pwsh
+        run: |
+          if (Test-Path "tools/validate_skills.py") {
+            python tools/validate_skills.py --root src/skills/community --schema schemas/agentskills.schema.json
+          } else {
+            Write-Host "tools/validate_skills.py not present yet. Running baseline manifest scan."
+            $files = Get-ChildItem -Recurse -Path "src/skills/community" -Include *.yml,*.yaml -ErrorAction SilentlyContinue
+            foreach ($file in $files) {
+              Write-Host "Found manifest candidate: $($file.FullName)"
+              python - <<'PY'
+import sys, yaml, pathlib
+path = pathlib.Path(sys.argv[1])
+data = yaml.safe_load(path.read_text(encoding='utf-8'))
+required = ['name', 'version', 'description', 'license', 'permissions', 'inputs', 'outputs', 'examples', 'tags']
+missing = [key for key in required if key not in data]
+if missing:
+    raise SystemExit(f'{path}: missing required fields: {missing}')
+valid_risks = {'low', 'medium', 'high'}
+risk = data.get('risk_level') or data.get('x_jarvis_risk_level')
+if risk and risk not in valid_risks:
+    raise SystemExit(f'{path}: invalid risk_level {risk}')
+PY
+            }
+          }
+
+      - name: Check RiskLevel mapping
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Recurse -Path "src/skills/community" -Include *.yml,*.yaml -ErrorAction SilentlyContinue
+          foreach ($file in $files) {
+            $content = Get-Content $file.FullName -Raw
+            if ($content -match "shell" -and $content -notmatch "risk_level:\s*high") {
+              throw "Skill manifest uses shell permission without high RiskLevel: $($file.FullName)"
+            }
+            if ($content -match "network:http_post" -and $content -notmatch "risk_level:\s*high") {
+              throw "Skill manifest uses network:http_post without high RiskLevel: $($file.FullName)"
+            }
+          }
+
+      - name: Sandbox smoke tests
+        shell: pwsh
+        run: |
+          if (Test-Path "tests/test_skill_sandbox.py") {
+            pytest tests/test_skill_sandbox.py
+          } else {
+            Write-Host "No sandbox smoke tests yet. This is acceptable for documentation-only setup PRs."
+          }

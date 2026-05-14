@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-05-09T18:51:06.628Z",
+  "mode": "headless",
+  "workerType": "audit",
+  "model": "haiku",
+  "durationMs": 107,
+  "executionId": "audit_1778352666521_85ipb5",
+  "success": false,
+  "findings": null,
+  "rawOutputPreview": "",
+  "rawOutputLength": 0
+}

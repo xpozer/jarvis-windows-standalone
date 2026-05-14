@@ -61,6 +61,22 @@ def log_action(
     entries = _load()
     entries.append(entry)
     _save(entries)
+    # Realtime fanout (best effort, ignore failures so audit-write stays robust)
+    try:
+        from services import realtime_bus  # local import to avoid cycle
+        realtime_bus.publish_sync("audit", entry)
+        risk = (risk_level or "").lower()
+        if risk in ("high", "critical") or error:
+            realtime_bus.publish_sync(
+                "orb-state",
+                {
+                    "state": "error",
+                    "duration_ms": 2500,
+                    "reason": f"audit:{risk or 'error'}",
+                },
+            )
+    except Exception:
+        pass
     return entry
 
 

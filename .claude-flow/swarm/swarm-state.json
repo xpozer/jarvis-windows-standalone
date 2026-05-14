@@ -1,0 +1,24 @@
+{
+  "swarms": {
+    "swarm-1778338165718-waaeox": {
+      "swarmId": "swarm-1778338165718-waaeox",
+      "topology": "hierarchical-mesh",
+      "maxAgents": 15,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical-mesh",
+        "maxAgents": 15,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-05-09T14:49:25.718Z",
+      "updatedAt": "2026-05-09T14:49:25.718Z",
+      "pid": 9092
+    }
+  },
+  "version": "3.0.0"
+}

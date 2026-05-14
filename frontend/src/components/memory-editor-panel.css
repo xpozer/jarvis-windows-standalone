@@ -1,0 +1,431 @@
+.memory-editor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.memory-editor-header,
+.memory-editor-stats,
+.memory-explain-panel,
+.memory-entity-panel,
+.memory-session-list,
+.memory-session-detail {
+  border: 1px solid rgba(0, 210, 255, 0.22);
+  background: linear-gradient(145deg, rgba(3, 18, 31, 0.94), rgba(2, 8, 18, 0.9));
+  box-shadow: 0 0 32px rgba(0, 150, 255, 0.08);
+}
+
+.memory-editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.memory-editor-header small,
+.memory-session-list em,
+.memory-editor-stats span {
+  color: var(--jv-cyan, #00d9ff);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.memory-editor-header h1 {
+  margin: 4px 0;
+  color: #e8fbff;
+  font-size: 26px;
+}
+
+.memory-editor-header p {
+  margin: 0;
+  color: rgba(220, 244, 255, 0.72);
+}
+
+.memory-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.memory-editor-actions span {
+  color: rgba(220, 244, 255, 0.72);
+  font-size: 12px;
+}
+
+.memory-editor-actions button,
+.memory-title-editor button,
+.memory-editor-footer button,
+.memory-entity-panel button,
+.memory-message header button {
+  min-height: 34px;
+  border: 1px solid rgba(0, 210, 255, 0.32);
+  background: rgba(0, 48, 84, 0.5);
+  color: #c9f7ff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.memory-editor-actions button:hover,
+.memory-title-editor button:hover,
+.memory-editor-footer button:hover,
+.memory-entity-panel button:hover,
+.memory-message header button:hover {
+  border-color: rgba(0, 240, 255, 0.75);
+  box-shadow: 0 0 18px rgba(0, 210, 255, 0.18);
+}
+
+.memory-editor-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.memory-editor-stats div {
+  padding: 12px 14px;
+  background: rgba(0, 20, 36, 0.46);
+}
+
+.memory-editor-stats b {
+  display: block;
+  margin-top: 6px;
+  color: #f1fdff;
+  font-size: 20px;
+}
+
+.memory-explain-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.memory-explain-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+
+.memory-explain-controls input {
+  min-height: 40px;
+  border: 1px solid rgba(0, 210, 255, 0.28);
+  background: rgba(0, 10, 20, 0.72);
+  color: #e9fbff;
+  padding: 0 12px;
+  outline: none;
+}
+
+.memory-explain-controls button,
+.memory-confirm-forget {
+  min-height: 36px;
+  border: 1px solid rgba(0, 210, 255, 0.32);
+  background: rgba(0, 48, 84, 0.5);
+  color: #c9f7ff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.memory-explain-controls button.danger,
+.memory-confirm-forget {
+  border-color: rgba(255, 80, 100, 0.46);
+  color: #ffd5dc;
+  background: rgba(120, 0, 24, 0.28);
+}
+
+.memory-source-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.memory-source-list article {
+  border: 1px solid rgba(0, 210, 255, 0.16);
+  background: rgba(0, 14, 28, 0.58);
+  padding: 10px 12px;
+}
+
+.memory-source-list.confirm article {
+  border-color: rgba(255, 80, 100, 0.28);
+}
+
+.memory-source-list b {
+  display: block;
+  color: #00d9ff;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.memory-source-list p {
+  margin: 0;
+  color: #e8f8ff;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.memory-source-list small {
+  display: block;
+  margin-top: 6px;
+  color: rgba(225, 245, 255, 0.58);
+}
+
+.memory-entity-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.memory-entity-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.memory-entity-panel header small,
+.memory-entity-list span,
+.memory-entity-editor small {
+  color: rgba(220, 244, 255, 0.62);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.memory-entity-panel header b {
+  display: block;
+  margin-top: 4px;
+  color: #e8fbff;
+}
+
+.memory-entity-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.34fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.memory-entity-list {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.memory-entity-list button {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid rgba(0, 210, 255, 0.16);
+  background: rgba(0, 20, 36, 0.44);
+  color: #d8f7ff;
+}
+
+.memory-entity-list button.active {
+  border-color: rgba(0, 245, 255, 0.72);
+  background: rgba(0, 84, 118, 0.28);
+}
+
+.memory-entity-list b,
+.memory-entity-list p {
+  overflow-wrap: anywhere;
+}
+
+.memory-entity-list p {
+  margin: 0;
+  color: rgba(225, 245, 255, 0.68);
+}
+
+.memory-entity-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.memory-entity-editor input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid rgba(0, 210, 255, 0.28);
+  background: rgba(0, 10, 20, 0.72);
+  color: #e9fbff;
+  padding: 0 12px;
+  outline: none;
+}
+
+.memory-entity-editor small {
+  align-self: center;
+}
+
+.memory-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.36fr) minmax(0, 1fr);
+  gap: 16px;
+  min-height: 540px;
+}
+
+.memory-session-list {
+  min-width: 0;
+  padding: 14px;
+}
+
+.memory-session-list input,
+.memory-title-editor input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid rgba(0, 210, 255, 0.28);
+  background: rgba(0, 10, 20, 0.72);
+  color: #e9fbff;
+  padding: 0 12px;
+  outline: none;
+}
+
+.memory-session-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 480px;
+  overflow: auto;
+}
+
+.memory-session-scroll button {
+  display: grid;
+  gap: 5px;
+  min-height: 86px;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid rgba(0, 210, 255, 0.16);
+  background: rgba(0, 20, 36, 0.44);
+  color: #d8f7ff;
+  cursor: pointer;
+}
+
+.memory-session-scroll button.active,
+.memory-session-scroll button:hover {
+  border-color: rgba(0, 245, 255, 0.7);
+  background: rgba(0, 84, 118, 0.28);
+}
+
+.memory-session-scroll b,
+.memory-message p {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.memory-session-scroll span {
+  color: rgba(225, 245, 255, 0.68);
+  font-size: 12px;
+}
+
+.memory-session-scroll p,
+.memory-empty-state span {
+  color: rgba(225, 245, 255, 0.68);
+}
+
+.memory-session-detail {
+  min-width: 0;
+  padding: 16px;
+}
+
+.memory-title-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.memory-title-editor button.danger,
+.memory-message header button {
+  border-color: rgba(255, 80, 100, 0.42);
+  color: #ffd5dc;
+  background: rgba(120, 0, 24, 0.28);
+}
+
+.memory-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 410px;
+  overflow: auto;
+}
+
+.memory-message {
+  border: 1px solid rgba(0, 210, 255, 0.16);
+  background: rgba(0, 14, 28, 0.58);
+  padding: 12px 14px;
+}
+
+.memory-message.jarvis {
+  border-color: rgba(0, 210, 255, 0.28);
+}
+
+.memory-message.operator {
+  border-color: rgba(180, 210, 225, 0.18);
+}
+
+.memory-message header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.memory-message header b {
+  color: #00d9ff;
+}
+
+.memory-message header span {
+  color: rgba(225, 245, 255, 0.58);
+  font-size: 12px;
+}
+
+.memory-message header button {
+  margin-left: auto;
+  min-height: 28px;
+}
+
+.memory-message p {
+  margin: 0;
+  color: #e8f8ff;
+  line-height: 1.52;
+  white-space: pre-wrap;
+}
+
+.memory-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.memory-empty-state {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 300px;
+  text-align: center;
+}
+
+.memory-empty-state b {
+  color: #e8fbff;
+}
+
+@media (max-width: 980px) {
+  .memory-editor-header,
+  .memory-title-editor {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .memory-editor-grid,
+  .memory-entity-grid,
+  .memory-editor-stats,
+  .memory-explain-controls,
+  .memory-entity-editor {
+    grid-template-columns: 1fr;
+  }
+}

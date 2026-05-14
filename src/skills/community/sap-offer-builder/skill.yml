@@ -1,0 +1,57 @@
+schema_version: "1.0"
+name: "sap-offer-builder"
+version: "1.0.0"
+description: "Generates SAP-compatible offer draft text for industrial electrical work packages."
+author:
+  name: "JARVIS Industrial Contributors"
+  url: "https://github.com/xpozer/jarvis-windows-standalone"
+license: "MIT"
+risk_level: "medium"
+permissions:
+  - name: "sap:draft_text"
+    scope: "offer-draft"
+    access: "write-draft"
+    required: true
+    reason: "Create a reviewable SAP offer text draft without writing to SAP."
+  - name: "read:knowledge"
+    scope: "industrial-templates"
+    access: "read"
+    required: false
+    reason: "Use local approved wording templates if available."
+inputs:
+  - name: "scope"
+    type: "string"
+    required: true
+    description: "Work scope to convert into SAP-compatible offer text."
+  - name: "norm_references"
+    type: "array"
+    required: false
+    description: "Optional source references or norm identifiers."
+  - name: "language"
+    type: "string"
+    required: false
+    default: "de"
+    enum: ["de", "en"]
+    description: "Output language."
+outputs:
+  - name: "offer_text"
+    type: "markdown"
+    description: "Draft offer text with assumptions and missing information."
+examples:
+  - title: "Draft offer text for socket verification"
+    input:
+      scope: "Prepare offer text for socket verification after modification in an industrial lab."
+      language: "en"
+    output:
+      offer_text: "Creates a medium-risk draft that must be reviewed before SAP use."
+tags:
+  - "industrial"
+  - "sap"
+  - "offer"
+  - "draft"
+  - "medium-risk"
+runtime:
+  type: "python"
+  entrypoint: "handler.py"
+  timeout_seconds: 30
+  network: false

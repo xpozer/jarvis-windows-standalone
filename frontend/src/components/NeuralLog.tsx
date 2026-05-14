@@ -48,6 +48,16 @@ const LOG_MESSAGES: Record<OrbState, Array<{ text: string; cls: "ok" | "warn" | 
     { text: "Feedback-Loop: keine Anomalien.", cls: "ok" },
     { text: "Buffer-Flush abgeschlossen.", cls: "" },
   ],
+  error: [
+    { text: "KRITISCHER FEHLER. Subsystem antwortet nicht.", cls: "high" },
+    { text: "Fehlercode 0xFF: Interne Ausnahme.", cls: "high" },
+    { text: "Isolation aktiv. Cluster A gesperrt.", cls: "warn" },
+    { text: "Recovery-Probe gestartet.", cls: "warn" },
+    { text: "Pfad B unterbrochen. Alternativer Pfad gesucht.", cls: "high" },
+    { text: "Stack-Trace generiert.", cls: "" },
+    { text: "Wiederherstellungsversuch #1 fehlgeschlagen.", cls: "high" },
+    { text: "Sicherheits-Shutdown eingeleitet.", cls: "warn" },
+  ],
 };
 
 interface NeuralLogProps {
@@ -57,7 +67,7 @@ interface NeuralLogProps {
 export function NeuralLog({ state }: NeuralLogProps) {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const stateRef = useRef(state);
-  const idxRef = useRef<Record<OrbState, number>>({ idle:0, listening:0, thinking:0, speaking:0 });
+  const idxRef = useRef<Record<OrbState, number>>({ idle:0, listening:0, thinking:0, speaking:0, error:0 });
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 

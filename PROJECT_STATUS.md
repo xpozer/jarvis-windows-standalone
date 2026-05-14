@@ -1,242 +1,232 @@
-# JARVIS Projektstatus
+# JARVIS Project Status
 
-Diese Datei zeigt den aktuellen Stand des Projekts auf einen Blick. Sie ergänzt den Changelog.
+This file shows the current project status at a glance. It complements `CHANGELOG.md`.
 
-Der Changelog dokumentiert, was versioniert geändert wurde. Diese Datei zeigt zusätzlich, was noch offen ist und was als Nächstes sinnvoll ist.
+The changelog records versioned changes. This file records what is done, what is open and what should happen next.
 
-## Verbindliche Pflege Regel
+## Maintenance Rule
 
-Bei jedem größeren Schritt im Projekt müssen zwei Dateien geprüft und bei Bedarf aktualisiert werden:
+For every major project step, check and update these files when relevant:
 
 ```text
 CHANGELOG.md
 PROJECT_STATUS.md
+README.md
+ROADMAP.md
 ```
 
-Diese Regel gilt für neue Features, Fixes, UI Änderungen, Installer Änderungen, Dokumentation, Release Vorbereitungen und größere Dependency Updates.
-
-Kurzregel:
+Short rule:
 
 ```text
-Changelog = was wurde versioniert geändert
-PROJECT_STATUS = was ist erledigt, was ist offen, was kommt als Nächstes
+CHANGELOG = what changed in a versioned way
+PROJECT_STATUS = what is done, what is open, what comes next
+README = what new visitors see first
+ROADMAP = strategic direction and priorities
 ```
 
-Kein größerer Projektstand gilt als sauber abgeschlossen, wenn `PROJECT_STATUS.md` nicht geprüft wurde.
+## Current Strategic Direction
 
-## Aktueller Stand
+JARVIS has moved from an industrial-first assistant toward a broader local-first Windows AI operator.
 
-| Bereich | Status | Hinweis |
-|---|---|---|
-| Repository Basis | erledigt | Projektstruktur, README, Changelog, Contribution Regeln und Security Hinweise vorhanden |
-| Root Hygiene | in Review | Root ist auf sechs Batch Einstiegspunkte reduziert, PowerShell Logik liegt unter `scripts/`, echter Windows Test bleibt offen |
-| Launcher | erledigt | Startseite mit Global Overview, ULTRON Grid, LifeOS und DiagCenter Einstieg vorhanden |
-| Global Overview | erledigt | Stabile Weltkarten Ansicht als lokaler HUD Prototyp vorhanden |
-| ULTRON Grid | erledigt | JARVIS und ULTRON Command Grid mit Modus Umschaltung vorhanden |
-| LifeOS Command Center | erledigt | Erste sichtbare LifeOS Oberfläche vorhanden |
-| LifeOS lokale Daten | erledigt | Beispielkonfiguration vorhanden und LifeOS kann lokale JSON Werte laden |
-| LifeOS Daily Briefing | erledigt | LifeOS erzeugt eine erste Tageslage aus Prioritäten, offenen Schleifen, Energie, Fokuszeit und Work Radar |
-| LifeOS private Config | erledigt | `config/lifeos.json` wird bevorzugt geladen und über `.gitignore` aus dem Repository gehalten |
-| LifeOS Roadmap | erledigt | Ausgearbeitete Upgrade Roadmap liegt unter `docs/lifeos-roadmap.md` |
-| LifeOS persönliche Vorlage | erledigt | Skript und Anleitung zum Erzeugen der privaten `config/lifeos.json` vorhanden |
-| JARVIS Sound Layer | erledigt | Lokaler Web Audio Sound Layer vorhanden. Re Unlock nach Reload ist vorbereitet |
-| Installer Readiness Check | erledigt | Nicht destruktiver Vorab Check für Installer Voraussetzungen vorhanden |
-| Backend Health Check | erledigt | Startskript prüft Port 8000 und `/health`, bevor JARVIS als bereit gilt |
-| DiagCenter Backend | erledigt | Zentraler Sammel Endpunkt `/diagnostic/center` bündelt Health, Self Check, Dependencies, Ports, Logs und Runtime Status |
-| DiagCenter Frontend | erledigt | Lokale HUD Seite `frontend/public/jarvis-diagcenter.html` zeigt Checks, Sections und Raw JSON |
-| Installer | in Arbeit | Installer selbst ist robust, zusätzlicher Vorab Check ergänzt. Lokaler echter Endanwender Test bleibt offen |
-| Backend Integration | in Arbeit | Backend Health und DiagCenter sind angebunden, weitere Frontend Diagnose Integration folgt |
-| Tests und CI | vorhanden | CI ist angelegt, muss bei größeren Dependency Updates aufmerksam geprüft werden |
+The current roadmap priority is:
 
-## Erledigte Updates
+```text
+B7 Everyday Operator Foundation
+B7 Product Hardening
+B8 SkillCompat
+B9 IndustrialPlugin
+B10 Platform Expansion
+```
 
-### B6.6.19
+B7 foundation is functionally complete. Product hardening is now focused on turning the local web stack into a normal Windows app experience.
 
-- Root Batch Einstiegspunkte auf sechs sichtbare Dateien reduziert.
-- Sekundäre Batch Wrapper nach `scripts/install`, `scripts/maintenance` und `scripts/dev` verschoben.
-- Operative PowerShell Logik aus dem Root nach `scripts/` migriert.
-- Option A umgesetzt: neue Wrapper geben `-Root` beziehungsweise `-SourceRoot` explizit weiter.
-- `JARVIS_INSTALL_CONFIG.json` nach `scripts/install` verschoben.
-- README auf die neue Skriptstruktur aktualisiert.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+The public-facing product promise is:
 
-### B6.6.18
+> A local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, automate safe actions and keep your data private.
 
-- DiagCenter Frontend Seite `frontend/public/jarvis-diagcenter.html` ergänzt.
-- Launcher um `DIAGCENTER` Einstieg erweitert.
-- DiagCenter Frontend zeigt Checks, Sections und Raw JSON aus `/diagnostic/center`.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+## Repository Status
 
-### B6.6.17
+| Area | Status | Notes |
+|---|---:|---|
+| Default branch | clean | `main` is the active strategic branch |
+| Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
+| README | current | Repositioned around B7 Foundation Complete, Desktop App Wrapper and Installer Candidate |
+| ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
+| Documentation index | current | `docs/README.md` links B7 docs, desktop wrapper and Windows installer candidate |
+| Desktop wrapper | prototype complete | Python launcher, optional pywebview, browser fallback and PyInstaller spec |
+| Installer candidate | in progress | Inno Setup script, build script and signing helper are staged |
+| Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
+| Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
+| Credential / Permission Vault | present | MVP foundation is in `main` |
 
-- DiagCenter Sammel Endpunkt `GET /diagnostic/center` ergänzt.
-- DiagCenter bündelt Backend Health, Self Check, Dependencies, Ports, Logs, System Status, UseJARVIS Runtime und Awareness Runtime.
-- Dokumentation `docs/diagcenter.md` ergänzt.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+## Completed Foundation
 
-### B6.6.16
+| Block | Status | Notes |
+|---|---:|---|
+| B1 Foundation | complete | Local state, data model, AuditLog and AgentRegistry foundation |
+| B2 Agent System | complete | ToolRegistry, RiskLevels, ConfirmationFlow, schema validation and DiagAgent |
+| B3 WorkAgent + Knowledge | complete | SAP, Mail, LNW, FSM, VDE, DGUV, cost logic and knowledge chunks; now treated as specialist capability, not the main public positioning |
+| B4 DiagCenter 2.0 + Security | complete | Log analysis, fix mapping and WindowsAllowlist concept |
+| B5 Dashboard + UI | complete | HUD, UI pages, voice surfaces and mic default off principle |
+| B6 Installer + QA | complete | Windows installer, repair flow, release and QA foundation |
+| B7 Everyday Operator | foundation complete | Mass-user foundation exists; product hardening continues |
 
-- Backend Health Check im Startskript ergänzt.
-- `START_JARVIS.ps1` prüft nach Port 8000 zusätzlich `http://127.0.0.1:8000/health`.
-- Dokumentation `docs/backend-health-check.md` ergänzt.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+## B7 Product Hardening
 
-### B6.6.15
+Status: active
 
-- Installer Readiness Check unter `scripts/maintenance/check-installer-readiness.ps1` ergänzt.
-- Dokumentation `docs/installer-readiness.md` ergänzt.
-- Vorprüfung für PowerShell, wichtige Root Dateien, Python, Node.js, npm, winget, Ollama, Ports und LifeOS Config ergänzt.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+Goal:
 
-### B6.6.14
+```text
+Keep HTML/TypeScript/FastAPI, but make JARVIS feel like a normal Windows application.
+```
 
-- Sound Re Unlock im Frontend ergänzt.
-- Sound Engine setzt bei aktivem Sound und gesperrtem AudioContext automatisch Listener für den nächsten Nutzerklick oder Tastendruck.
-- Listener nutzen eine stabile Referenz und können korrekt entfernt werden.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+Current hardening work:
 
-### B6.6.13
+| Workstream | Status |
+|---|---:|
+| Desktop App Wrapper | prototype complete |
+| `START_JARVIS_APP.bat` entrypoint | complete |
+| `jarvis-app` CLI entrypoint | complete |
+| Optional `pywebview` desktop window | complete |
+| Browser fallback | complete |
+| PyInstaller spec | complete |
+| One-click installer candidate | in progress |
+| Inno Setup script | in progress |
+| Code signing helper | in progress |
+| Tray icon UX | planned |
+| Release artifact workflow | planned |
 
-- Sound Engine prüft jetzt, ob der AudioContext wirklich freigeschaltet ist, bevor Events abgespielt werden.
-- Reload Problem entschärft, bei dem Sound im HUD als aktiviert gespeichert war, der Browser AudioContext aber noch gesperrt blieb.
-- WebKit Fallback für `webkitAudioContext` ergänzt.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+Hardening documents:
 
-### B6.6.12
+```text
+docs/desktop-app-wrapper.md
+docs/windows-installer-candidate.md
+```
 
-- Sound Layer v1 mit lokaler Web Audio Engine ohne externe Audio Dateien ergaenzt.
-- Sound Toggle und Lautstaerke Regler im HUD eingebaut.
-- Chat und Orb Events triggern dezente Sounds fuer Agent Routing, Memory, Provider Kontakt, Antwortstart, Abschluss, Listening und Fehlerpulse.
-- Sound ist standardmaessig aus und wird erst nach bewusster Nutzeraktion aktiviert.
+## B7 Everyday Operator Completion
 
-### B6.6.11
+Status: foundation complete
 
-- Work Radar 2.0 um Kategorien, Risiko Zusammenfassung, Status Zusammenfassung, Fristlage und naechste Work Aktion erweitert.
-- LifeOS Backend normalisiert Arbeitsthemen mit Kategorie, Due State und Prioritaetswert.
-- LifeOS Panel zeigt kompakte Work Kennzahlen und Kategorien im bestehenden HUD Stil.
-- `config/lifeos.example.json` enthaelt explizite Kategorien fuer LNW, FSM und Mail.
+Goal:
 
-### B6.6.6
+```text
+Install JARVIS. Complete first-run setup. Dictate anywhere. Ask local documents. Research with sources. Draft safely. Approve actions. Control memory.
+```
 
-- Setup Skript `scripts/maintenance/setup-lifeos-config.ps1` ergänzt.
-- Dokumentation `docs/lifeos-private-config.md` ergänzt.
-- Skript kopiert `config/lifeos.example.json` nach `config/lifeos.json`.
-- Bestehende private Konfiguration wird nur mit `-Force` überschrieben.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+B7 documentation:
 
-### B6.6.5
+```text
+docs/b7-completion.md
+docs/b7-release-notes.md
+docs/b7-smoke-test.md
+docs/b7-release-checklist.md
+```
 
-- LifeOS Upgrade Roadmap unter `docs/lifeos-roadmap.md` ergänzt.
-- Roadmap enthält Daily Command Center, Work Radar 2.0, Learning Coach, Health und Energy Radar, Finance und Contract Radar, Private Project Manager, Decision Assistant, Memory und Knowledge Layer, Voice und Automation Layer.
-- PROJECT_STATUS verweist auf die Roadmap und führt die wichtigsten offenen Roadmap Punkte als Todos.
+## Active Roadmap
 
-### B6.6.4
+### B8 SkillCompat
 
-- `config/lifeos.json` wird als private lokale LifeOS Datei vorbereitet.
-- `.gitignore` schließt `config/lifeos.json` aus.
-- LifeOS lädt zuerst `config/lifeos.json`, danach `config/lifeos.example.json`, danach interne Fallback Daten.
-- Datenstatus unterscheidet private, Beispiel und Fallback Daten.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+Status: started, next strategic phase after B7 product hardening
 
-### B6.6.3
+Goal:
 
-- LifeOS Daily Briefing Generator ergänzt.
-- LifeOS erzeugt eine verständliche Tageslage aus JSON Daten oder Fallback Daten.
-- Die generierte Tageslage bewertet Prioritäten, offene Schleifen, Energie, Fokuszeit und Work Radar.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+```text
+Load and execute agentskills.io-style skills through JARVIS with manifest validation, sandboxing, RiskLevel mapping, ConfirmationFlow and AuditLog.
+```
 
-### B6.6.2
+Current foundation:
 
-- LifeOS Command Center lädt lokale Werte aus `config/lifeos.example.json`, wenn die Seite über einen lokalen Server läuft.
-- Interner Fallback ergänzt, falls der Browser lokales Datei Laden blockiert.
-- Daily Briefing, Work Radar, Timeline, Life Modules und Next Best Action werden dynamisch gerendert.
-- Changelog und PROJECT_STATUS gemäß Pflege Regel aktualisiert.
+```text
+B8 Manifest Registry slice started: Pydantic manifest models, permission-to-RiskLevel mapping, local installed skill registry, read-only compat API, SkillInstalled AuditLog event and DiagCenter malformed-manifest health checks.
+```
 
-### B6.6.1
+### B9 IndustrialPlugin
 
-- `config/lifeos.example.json` vorbereitet.
-- LifeOS Datenstruktur für Daily Briefing, Work Radar, Life Modules, Timeline und Security ergänzt.
-- Dokumentation um lokale LifeOS Daten erweitert.
-- Hinweis ergänzt, dass echte lokale Daten nicht ins Repository gehören.
-- Verbindliche Pflege Regel für `CHANGELOG.md` und `PROJECT_STATUS.md` ergänzt.
+Status: planned, third priority
 
-### B6.6.0
+Goal:
 
-- LifeOS Command Center Prototyp erstellt.
-- Launcher um LifeOS erweitert.
-- Dokumentation `docs/lifeos-global-upgrade.md` angelegt.
-- Changelog um LifeOS ergänzt.
+```text
+Create jarvis-industrial-de as a specialist industrial skill pack and JARVIS-native plugin.
+```
 
-### B6.5.1
+### B10 Platform Expansion
 
-- GitHub Actions CI ergänzt.
-- Release Workflow ergänzt.
-- Dependabot ergänzt.
-- Issue und Pull Request Templates ergänzt.
-- Changelog und Contribution Dokumentation ergänzt.
+Status: documented, later platform phase
 
-## Offene Updates und Todos
+Goal:
 
-| Priorität | Thema | Status | Nächster Schritt |
-|---|---|---|---|
-| Hoch | Installer Endanwender Test | offen | Readiness Check, INSTALL_JARVIS.bat und START_JARVIS.bat auf frischem Windows lokal ausführen |
-| Hoch | Root Hygiene Windows Test | offen | `INSTALL_JARVIS.bat`, `START_JARVIS.bat`, `REPAIR.bat` und `UPDATE_JARVIS.bat` mit neuer `scripts/` Struktur lokal testen |
-| Mittel | Decision Assistant | offen | Optionen, Aufwand, Risiko, Nutzen und Empfehlung als Schema ergänzen |
-| Mittel | Private Project Manager | offen | private Projekte mit Status, Blocker und nächstem Schritt führen |
-| Mittel | Health und Energy Radar | offen | Energie, Belastung, Pausen und Fokusfenster in die Planung aufnehmen |
-| Mittel | Finance und Contract Radar | offen | Verträge, Rechnungen, Abos, Fristen und Nachweise lokal strukturieren |
-| Mittel | Memory und Knowledge Layer | offen | Regeln, Notizen, Dokumente, Entscheidungen und Quellen lokal verwalten |
-| Niedrig | Voice und Push to Talk | offen | Mikrofon default off, lokale TTS und bewusste Aktivierung planen |
-| Niedrig | Automation Layer | offen | lokale Automationen mit RiskLevel, Freigabe und Audit Log vorbereiten |
-| Niedrig | Release ZIP | offen | GitHub Release Workflow mit echtem Tag testen |
+```text
+Turn JARVIS from a strong Windows assistant into a consumer platform with free model choice, MCP, Computer Use, visible permissions, proactivity, mobile companion, marketplace, installer and launch package.
+```
 
-## Roadmap Dokumente
+Main document:
 
-| Datei | Zweck |
+```text
+docs/b10-platform-expansion.md
+```
+
+## Recently Completed
+
+| Item | Result |
 |---|---|
-| `docs/lifeos-roadmap.md` | Ausgearbeitete LifeOS Upgrade Roadmap mit Modulen, Nutzen, Umsetzung und Akzeptanzkriterien |
-| `docs/lifeos-global-upgrade.md` | Grundkonzept des LifeOS Global Upgrade |
-| `docs/lifeos-private-config.md` | Anleitung für die private lokale LifeOS Konfiguration |
-| `docs/installer-readiness.md` | Anleitung für den nicht destruktiven Installer Vorab Check |
-| `docs/backend-health-check.md` | Anleitung zum Backend Health Check beim Start |
-| `docs/diagcenter.md` | Anleitung zum zentralen DiagCenter Sammel Endpunkt |
-| `docs/tidy-root-migration-notes.md` | Notizen zur Root Hygiene Migration und zur Option A Entscheidung |
-| `CHANGELOG.md` | Versionierte Änderungen |
-| `PROJECT_STATUS.md` | Projektstand, offene Todos, Risiken und nächster sinnvoller Schritt |
+| PR #102 First Run Backend Foundation | merged into `main` |
+| PR #103 First Run Wizard UI Shell | merged into `main` |
+| PR #104 First Run Readiness | merged into `main` |
+| PR #105 Dictate Anywhere Foundation | merged into `main` |
+| PR #106 Whisper Capture | merged into `main` |
+| PR #107 Browser Recording, Hotkey Plan and Insert Plans | merged into `main` |
+| PR #108 Local Document Chat Foundation | merged into `main` |
+| PR #109 Browser Research Source Capture | merged into `main` |
+| PR #110 Approval Center Foundation | merged into `main` |
+| PR #111 B10 Platform Expansion roadmap | merged into `main` |
+| PR #112 Memory Control Center Foundation | merged into `main` |
+| PR #113 Friendly DiagCenter Messages | merged into `main` |
+| PR #114 Global Dictation Hotkey Prototype | merged into `main` |
+| PR #115 Dictation Insert Plan Approvals | merged into `main` |
+| PR #116 B7 Completion Bundle | merged into `main` |
+| PR #117 B7 Hardening Documentation | merged into `main` |
+| PR #118 Desktop App Wrapper Prototype | merged into `main` |
+| One-click Windows Installer Candidate | in progress in bundled PR |
 
-## Risiken
+## Risks
 
-| Risiko | Einschätzung | Empfehlung |
+| Risk | Assessment | Mitigation |
 |---|---|---|
-| Root Skript Migration bricht Windows Start | mittel | PR bleibt Draft bis `INSTALL_JARVIS.bat`, `START_JARVIS.bat`, `REPAIR.bat` und `UPDATE_JARVIS.bat` lokal getestet wurden |
-| Installer Fehler bei Endanwendern | reduziert | Readiness Check und Health Check vorhanden, echter Test auf frischem Windows bleibt nötig |
-| Browser Autoplay blockiert Sound nach Reload | reduziert | Re Unlock ist vorbereitet, muss lokal im Browser getestet werden |
-| Dependabot Major Updates | hoch | React, TypeScript, Vite und Actions Major Updates nicht blind mergen |
-| Private Daten im Repo | reduziert | `config/lifeos.json` ist ignoriert, trotzdem vor Commits prüfen |
-| Roadmap wird zu groß ohne Umsetzung | mittel | pro PR nur ein klarer Roadmap Punkt umsetzen |
+| Product still feels too technical | low | Desktop wrapper and installer candidate remove most direct browser/localhost friction |
+| Setup friction blocks adoption | medium | Inno Setup candidate exists; clean-machine test still required |
+| Code signing not actually available | medium | Signing helper exists, but a real certificate is required before claiming signed release |
+| Installer icon missing | low | `installer/assets/README.md` documents required `jarvis.ico` before public release |
+| Desktop packaging gets brittle | medium | Keep browser fallback and document PyInstaller separately |
+| Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
+| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; real OS hook is still a skeleton |
+| User trust in automation | medium | Approval Center is connected to dictation insert plans; clipboard executor requires approved status |
+| Memory feels creepy | low | Memory Control Center exposes overview, manual add, delete and export foundation |
+| Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 
-## Nächster sinnvoller Schritt
+## Next Best Step
 
-Vor dem nächsten Feature Schritt sollte Ticket 1 lokal auf Windows getestet werden. Danach ist der nächste sinnvolle Projekt Schritt der Decision Assistant.
-
-Empfohlene Reihenfolge:
+After the One-click Windows Installer Candidate:
 
 ```text
-1. Root Hygiene PR lokal auf Windows testen
-2. Root Hygiene PR reviewen und mergen
-3. Decision Assistant ergänzen
-4. Private Project Manager ergänzen
-5. Release ZIP Workflow testen
+release: add GitHub Actions installer artifact workflow
 ```
 
-## Pflege Ablauf
-
-Vor jedem Commit oder Pull Request prüfen:
+Then:
 
 ```text
-1. Wurde etwas Nutzer sichtbares geändert?
-2. Wurde ein technischer Meilenstein erreicht?
-3. Hat sich ein offener Punkt erledigt?
-4. Ist ein neues Risiko oder Todo entstanden?
-5. Müssen CHANGELOG.md und PROJECT_STATUS.md angepasst werden?
+feat: start B8 SkillCompat manifest registry
+```
+
+## Quality Gate for Future Work
+
+Before any future PR or direct commit, check:
+
+```text
+1. Does this support a documented roadmap block?
+2. Does it preserve RiskLevels, ConfirmationFlow, AuditLog and WindowsAllowlist?
+3. Does it make the product easier for normal Windows users or expand the ecosystem safely?
+4. Are docs updated if user-visible behavior changed?
+5. Are tests or smoke checks defined for the new behavior?
 ```

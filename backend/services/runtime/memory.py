@@ -10,7 +10,15 @@ from services.runtime.audit import audit
 from services.runtime.db import connect, init_runtime, now_iso, row_to_dict
 
 
-def add_fact(fact_text: str, source_type: str = "manual", source_ref: str | None = None, confidence: float = 0.8, importance: int = 3, tags: list[str] | None = None) -> dict[str, Any]:
+def add_fact(
+    fact_text: str,
+    source_type: str = "manual",
+    source_ref: str | None = None,
+    confidence: float = 0.8,
+    importance: int = 3,
+    tags: list[str] | None = None,
+    workspace_id: str | None = None,
+) -> dict[str, Any]:
     init_runtime()
     text = fact_text.strip()
     if not text:
@@ -21,6 +29,7 @@ def add_fact(fact_text: str, source_type: str = "manual", source_ref: str | None
         "fact_text": text,
         "source_type": source_type,
         "source_ref": source_ref,
+        "workspace_id": (workspace_id or "default").strip() or "default",
         "confidence": max(0.0, min(1.0, float(confidence))),
         "importance": max(1, min(5, int(importance))),
         "tags_json": json.dumps(tags or [], ensure_ascii=False),
@@ -30,23 +39,41 @@ def add_fact(fact_text: str, source_type: str = "manual", source_ref: str | None
     with connect() as db:
         db.execute(
             """
-            INSERT INTO memory_facts(id, fact_text, source_type, source_ref, confidence, importance, tags_json, created_at, updated_at)
-            VALUES (:id, :fact_text, :source_type, :source_ref, :confidence, :importance, :tags_json, :created_at, :updated_at)
+            INSERT INTO memory_facts(id, fact_text, source_type, source_ref, workspace_id, confidence, importance, tags_json, created_at, updated_at)
+            VALUES (:id, :fact_text, :source_type, :source_ref, :workspace_id, :confidence, :importance, :tags_json, :created_at, :updated_at)
             """,
             item,
         )
-    audit("memory", "memory.fact.created", text[:180], "low", {"fact_id": item["id"], "source_type": source_type})
+    audit(
+        "memory",
+        "memory.fact.created",
+        text[:180],
+        "low",
+        {"fact_id": item["id"], "source_type": source_type, "workspace_id": item["workspace_id"]},
+    )
     return {**item, "tags": tags or []}
 
 
-def search_facts(q: str = "", limit: int = 10) -> list[dict[str, Any]]:
+def search_facts(q: str = "", limit: int = 10, workspace_id: str | None = None) -> list[dict[str, Any]]:
     init_runtime()
     limit = max(1, min(50, int(limit or 10)))
     query = (q or "").strip().lower()
+    ws = (workspace_id or "").strip()
     with connect() as db:
         if query:
             terms = [t for t in re.split(r"\s+", query) if len(t) >= 2][:8]
-            rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT 250").fetchall()
+            if ws:
+                rows = db.execute(
+                    """
+                    SELECT * FROM memory_facts
+                    WHERE workspace_id = ?
+                    ORDER BY importance DESC, updated_at DESC
+                    LIMIT 250
+                    """,
+                    (ws,),
+                ).fetchall()
+            else:
+                rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT 250").fetchall()
             scored: list[tuple[int, sqlite3.Row]] = []
             for row in rows:
                 text = str(row["fact_text"]).lower()
@@ -57,11 +84,17 @@ def search_facts(q: str = "", limit: int = 10) -> list[dict[str, Any]]:
                     scored.append((score + int(row["importance"]), row))
             scored.sort(key=lambda item: item[0], reverse=True)
             return [row_to_dict(row) for _, row in scored[:limit]]
-        rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT ?", (limit,)).fetchall()
+        if ws:
+            rows = db.execute(
+                "SELECT * FROM memory_facts WHERE workspace_id = ? ORDER BY importance DESC, updated_at DESC LIMIT ?",
+                (ws, limit),
+            ).fetchall()
+        else:
+            rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT ?", (limit,)).fetchall()
         return [row_to_dict(row) for row in rows]
 
 
-def extract_facts_from_text(text: str, source_ref: str = "chat") -> list[dict[str, Any]]:
+def extract_facts_from_text(text: str, source_ref: str = "chat", workspace_id: str | None = None) -> list[dict[str, Any]]:
     clean = (text or "").strip()
     if not clean or len(clean) < 12:
         return []
@@ -77,18 +110,28 @@ def extract_facts_from_text(text: str, source_ref: str = "chat") -> list[dict[st
     facts: list[dict[str, Any]] = []
     for sentence in candidates[:5]:
         try:
-            facts.append(add_fact(sentence, source_type="chat_extraction", source_ref=source_ref, confidence=0.62, importance=3, tags=["auto", "chat"]))
+            facts.append(
+                add_fact(
+                    sentence,
+                    source_type="chat_extraction",
+                    source_ref=source_ref,
+                    confidence=0.62,
+                    importance=3,
+                    tags=["auto", "chat"],
+                    workspace_id=workspace_id,
+                )
+            )
         except Exception:
             continue
     return facts
 
 
-def memory_context(query: str, limit: int = 5) -> list[str]:
-    return [item["fact_text"] for item in search_facts(query, limit=limit)]
+def memory_context(query: str, limit: int = 5, workspace_id: str | None = None) -> list[str]:
+    return [item["fact_text"] for item in search_facts(query, limit=limit, workspace_id=workspace_id)]
 
 
-def list_facts(limit: int = 25) -> list[dict[str, Any]]:
-    return search_facts("", limit=limit)
+def list_facts(limit: int = 25, workspace_id: str | None = None) -> list[dict[str, Any]]:
+    return search_facts("", limit=limit, workspace_id=workspace_id)
 
 
 def delete_fact(fact_id: str) -> dict[str, Any]:
@@ -100,3 +143,26 @@ def delete_fact(fact_id: str) -> dict[str, Any]:
         db.execute("DELETE FROM memory_facts WHERE id=?", (fact_id,))
     audit("memory", "memory.fact.deleted", fact_id, "medium", {"fact_id": fact_id})
     return {"ok": True, "deleted": fact_id}
+
+
+def explain_facts(q: str, limit: int = 8, workspace_id: str | None = None) -> list[dict[str, Any]]:
+    items = search_facts(q, limit=limit, workspace_id=workspace_id)
+    query = (q or "").strip()
+    return [
+        {
+            "kind": "memory_fact",
+            "id": item["id"],
+            "text": item["fact_text"],
+            "fact_text": item["fact_text"],
+            "workspace_id": item.get("workspace_id") or "default",
+            "source_type": item.get("source_type"),
+            "source_ref": item.get("source_ref"),
+            "confidence": item.get("confidence"),
+            "importance": item.get("importance"),
+            "tags": item.get("tags", []),
+            "created_at": item.get("created_at"),
+            "updated_at": item.get("updated_at"),
+            "reason": f"Lokaler Fakt passt zur Anfrage '{query}'.",
+        }
+        for item in items
+    ]
