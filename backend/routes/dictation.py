@@ -37,11 +37,14 @@ async def api_dictation_stop(req: Request):
 @router.post("/hotkey")
 async def api_dictation_hotkey(req: Request):
     body = await read_body(req)
-    dictation.update_hotkey(body)
-    return dictation_hotkey.configure(
+    hotkey_result = dictation.update_hotkey(body)
+    runner = dictation_hotkey.configure(
         combo=str(body.get("combo") or "").strip() or None,
         enabled=bool(body.get("enabled")) if "enabled" in body else None,
     )
+    runner["hotkey"] = hotkey_result.get("hotkey")
+    runner["dictation_state"] = hotkey_result.get("state")
+    return runner
 
 
 @router.get("/hotkey-runner/status")
