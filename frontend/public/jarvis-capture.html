@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS Capture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d0d1aee; color: #e0e0e0; font-family: system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+    h1 { font-size: 13px; letter-spacing: 3px; color: #00ff88; font-weight: 700; }
+    #input { width: 580px; max-width: 95vw; background: #12122a; border: 1px solid #00ff8844; border-radius: 8px; color: #e0e0e0; font-size: 18px; padding: 16px 20px; outline: none; resize: none; }
+    #input:focus { border-color: #00ff88; }
+    #hint { font-size: 12px; color: #444; }
+    #result { font-size: 13px; color: #00ff88; min-height: 20px; }
+    #recent { width: 580px; max-width: 95vw; }
+    .entry { background: #12122a; border: 1px solid #1e1e3a; border-radius: 5px; padding: 8px 12px; margin-bottom: 6px; font-size: 12px; display: flex; gap: 10px; }
+    .cat { color: #00ff88; font-weight: 600; min-width: 60px; }
+    .text { color: #aaa; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h1>QUICK CAPTURE</h1>
+  <textarea id="input" rows="2" placeholder="Was möchtest du festhalten? Enter zum Speichern." autofocus></textarea>
+  <div id="hint">Enter = speichern · Shift+Enter = neue Zeile · Esc = schließen</div>
+  <div id="result"></div>
+  <div id="recent"></div>
+
+  <script>
+    const input = document.getElementById('input');
+    const resultEl = document.getElementById('result');
+    const recentEl = document.getElementById('recent');
+
+    async function loadRecent() {
+      try {
+        const r = await fetch('/capture/recent?limit=5');
+        const data = await r.json();
+        recentEl.innerHTML = (data.entries || []).map(e =>
+          `<div class="entry"><span class="cat">${e.category}</span><span class="text">${escHtml(e.text)}</span></div>`
+        ).join('');
+      } catch {}
+    }
+
+    async function submit() {
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        const r = await fetch('/capture/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await r.json();
+        if (data.ok) {
+          resultEl.textContent = `✓ Als ${data.category} gespeichert`;
+          input.value = '';
+          setTimeout(() => { resultEl.textContent = ''; }, 2000);
+          loadRecent();
+        }
+      } catch (e) {
+        resultEl.textContent = 'Fehler beim Speichern';
+      }
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+      if (e.key === 'Escape') window.close();
+    });
+
+    function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    loadRecent();
+  </script>
+</body>
+</html>
