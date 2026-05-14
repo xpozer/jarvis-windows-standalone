@@ -8,9 +8,9 @@ Assumption: the project context describes v17 FINAL / B6.5.1 as the current stra
 
 JARVIS must move from a niche industrial assistant toward a mass-usable local Windows operator.
 
-The new priority order is:
+The current priority order is:
 
-1. **B7 Everyday Operator**: mass adoption layer for normal Windows users.
+1. **B7 Everyday Operator Foundation**: foundation complete, product hardening remains.
 2. **B8 SkillCompat**: ecosystem compatibility and community skill growth.
 3. **B9 IndustrialPlugin**: specialized industrial credibility and domain depth.
 4. **B10 Platform Expansion**: consumer platform layer with multi-provider brain, MCP, Computer Use, mobile companion, installer and launch package.
@@ -74,13 +74,47 @@ Windows installer, repair flow, QA suite and code-signing-ready release path.
 
 # B7 Everyday Operator: Mass Adoption Layer
 
+**Status:** Foundation complete
+
+Full completion summary:
+
+```text
+docs/b7-completion.md
+```
+
 ## Goal and Strategic Lever
 
 B7 turns JARVIS into a local-first everyday Windows operator for non-developers.
 
 Strategic lever: broad user value before ecosystem expansion. A normal Windows user should install JARVIS, speak to it, dictate into any app, drag in a document, ask questions, research with sources and approve safe actions without understanding Python, Node, Ollama, ports or developer tooling.
 
-B7 is the new top priority because most users do not need an industrial plugin first. They need a private assistant that helps with daily PC work.
+B7 is the mass-user foundation because most users do not need an industrial plugin first. They need a private assistant that helps with daily PC work.
+
+## Completed B7 Capabilities
+
+| Capability | Status |
+|---|---:|
+| First-run setup foundation | complete |
+| First-run wizard shell | complete |
+| Provider readiness foundation | complete |
+| Microphone safety readiness | complete |
+| Workspace readiness | complete |
+| Dictation state | complete |
+| Whisper capture | complete |
+| Browser recording | complete |
+| Hotkey plan | complete |
+| Hotkey runner prototype | complete |
+| Windows hotkey runner skeleton | complete |
+| Dictation drafts | complete |
+| Insert plans | complete |
+| Insert plan approvals | complete |
+| Approved clipboard executor | complete |
+| Local document ingestion | complete |
+| Source-linked document chat | complete |
+| Browser research source capture | complete |
+| Approval Center | complete |
+| Memory Control Center | complete |
+| Friendly DiagCenter messages | complete |
 
 ## Target Users
 
@@ -100,47 +134,51 @@ Secondary users:
 
 ## Core User Jobs
 
-B7 must solve these jobs before anything else:
+B7 now provides foundation support for these jobs:
 
-1. **Dictate anywhere**: press a hotkey, speak, insert text into any active app.
-2. **Understand documents locally**: drop PDFs, Word, Excel, images or folders and ask questions.
-3. **Research with sources**: run browser research, summarize findings and cite sources.
-4. **Find and explain files**: search local files, summarize them and show where answers came from.
-5. **Draft everyday text**: emails, messages, notes, summaries and checklists.
-6. **Plan small tasks**: reminders, checklists, follow-up lists and daily plans.
-7. **Execute safe actions**: read-only by default, draft before write, approval before side effects.
-8. **Remember with control**: user-visible memory with edit, delete and forget controls.
+1. **Dictate anywhere**: hotkey signal bridge, browser recording, Whisper draft flow and approved clipboard executor.
+2. **Understand documents locally**: upload local documents and ask source-linked questions.
+3. **Research with sources**: run browser research, capture sources and keep local history.
+4. **Draft everyday text**: dictation drafts and safe insert plans.
+5. **Execute safe actions**: approval before side effects, clipboard executor only after approval.
+6. **Remember with control**: visible memory with add, delete and export controls.
+7. **Understand issues**: friendly diagnostics with next steps and repair hints.
 
-## Scope
+## Scope Delivered
 
-In scope:
+Delivered in B7 foundation:
 
-- one-click Windows onboarding
-- first-run setup wizard
-- model/provider selection with plain language explanations
-- microphone test and push-to-talk setup
-- global dictation hotkey
-- insert dictated text into active application
-- local document ingestion for PDF, DOCX, TXT, Markdown, CSV and XLSX
-- OCR-ready image ingestion as optional extension
-- local workspace chat with source references
-- browser research workflow with citations
-- personal memory viewer/editor/delete
-- safe action center for pending approvals
-- clear everyday dashboard cards
-- beginner-friendly diagnostics and repair
-- telemetry-off default
+- first-run setup wizard shell
+- provider readiness state
+- microphone safety state
+- workspace readiness state
+- push-to-talk dictation state
+- browser recording path
+- Whisper transcription path when dependency is installed
+- hotkey configuration and safe signal bridge
+- Windows hotkey runner skeleton script
+- dictation drafts
+- insert plan creation
+- Approval Center link for insert plans
+- approved clipboard executor
+- local document ingestion foundation
+- source-linked document chat foundation
+- browser research source capture
+- local research history
+- Approval Center foundation
+- Memory Control Center foundation
+- Friendly DiagCenter foundation
+- B7 completion smoke test
 
-Out of scope for B7:
+Out of B7 foundation scope and moved to hardening:
 
-- SAP workflows
-- VDE/DGUV industrial specialization
-- agentskills.io catalog compatibility
-- OpenJarvis plugin distribution
-- direct write actions without review
-- always-on microphone
-- cloud-only setup
-- enterprise device management
+- signed one-click installer
+- real OS-level keyboard hook implementation
+- tray icon UX
+- persistent system notification
+- stronger retrieval and vector search
+- full webpage extraction for research
+- release build QA on a clean Windows machine
 
 ## Dependencies to B1 to B6
 
@@ -157,87 +195,41 @@ Out of scope for B7:
 | B5 | UI | Everyday dashboard replaces industrial-first positioning |
 | B6 | Installer + QA | One-click onboarding and smoke-tested release packaging |
 
-## Risks with Mitigation
+## Remaining Risks with Mitigation
 
 | Risk | Impact | Mitigation |
 |---|---:|---|
-| Setup remains too technical | High | First-run wizard, plain language provider setup, no CLI required |
-| Dictation unreliable | High | push-to-talk baseline, audio device test, fallback engine, clear error messages |
-| Users fear automation | High | read/draft/execute model, visible approvals, no hidden actions |
-| Local document ingestion leaks data | High | local-only default, source visibility, no external upload unless explicitly enabled |
-| Browser research gives weak sources | Medium | source-first output, browser citations, confidence warnings |
-| Memory feels creepy | High | opt-in save, memory viewer, edit/delete/forget controls |
-| Performance is poor on normal PCs | High | small-model mode, queued indexing, file size limits, progress UI |
-| UI still feels like a developer tool | Medium | everyday language, task cards, fewer internal terms in main views |
+| Setup remains too technical | High | Product hardening should prioritize signed installer and release ZIP validation |
+| Real hotkey still skeleton-only | Medium | Implement native tray runner after foundation if B7 hardening is prioritized |
+| Users fear automation | Medium | Direct insert remains disabled; approved clipboard executor is review-first |
+| Local document retrieval is basic | Medium | Add vector search and richer citations in product hardening |
+| Browser research gives weak sources | Medium | Add full-page extraction and source scoring later |
+| Memory feels creepy | Low | Memory Control Center exposes overview, add, delete and export |
+| UI still feels like a developer tool | Medium | B10 installer and onboarding track should polish consumer UX |
 
-## Acceptance Criteria
+## Acceptance Criteria Status
 
-B7 is done when a normal Windows user can:
+B7 foundation acceptance status:
 
-- install JARVIS through a single visible setup path
-- complete first-run setup without opening a terminal
-- test microphone and push-to-talk
-- dictate text into at least three common apps through a global hotkey
-- add a local folder or document collection
-- ask questions about documents and see source references
-- run a browser research task and receive cited results
-- create an email/message draft without sending it
-- see pending approvals in one place
-- approve or reject a medium-risk action
-- view, edit and delete saved memory items
-- run diagnostics and understand the next step in plain language
-- use JARVIS with telemetry off by default
+- [x] complete first-run setup without opening a terminal, foundation shell available
+- [x] test microphone and push-to-talk state, foundation available
+- [x] create dictation drafts from browser recording or upload
+- [x] create insert plan from dictated text
+- [x] link insert plan to Approval Center
+- [x] execute approved clipboard path without direct app typing
+- [x] add local document collection through upload foundation
+- [x] ask questions about documents and see source references
+- [x] run browser research task and receive captured sources
+- [x] see pending approvals in one place
+- [x] approve or reject a medium-risk action
+- [x] view, add, delete and export memory items
+- [x] run diagnostics and understand next steps in plain language
 
-## Milestones
+Remaining product hardening:
 
-### M1: First-Run and Everyday Positioning
-
-Estimated effort: 10 person-days
-
-- [ ] Replace industrial-first product copy with everyday operator copy.
-- [ ] Add first-run wizard screen.
-- [ ] Add setup path: local model, cloud model or hybrid.
-- [ ] Add plain language provider descriptions.
-- [ ] Add microphone test panel.
-- [ ] Add workspace folder picker.
-- [ ] Add privacy summary page.
-- [ ] Add everyday dashboard cards: Dictate, Documents, Research, Draft, Tasks, Approvals.
-- [ ] Add beginner-friendly DiagCenter messages.
-- [ ] Add smoke test for first-run state.
-
-### M2: Dictation Anywhere and Local Documents
-
-Estimated effort: 16 person-days
-
-- [ ] Add global push-to-talk hotkey.
-- [ ] Add dictation pipeline with visible recording state.
-- [ ] Add active-app text insertion tool with medium-risk policy if needed.
-- [ ] Add clipboard fallback for text insertion.
-- [ ] Add dictation correction prompt.
-- [ ] Add PDF ingestion.
-- [ ] Add DOCX ingestion.
-- [ ] Add TXT and Markdown ingestion.
-- [ ] Add CSV and XLSX ingestion.
-- [ ] Add source-linked local document chat.
-- [ ] Add file size and indexing progress UI.
-- [ ] Add document forget/delete controls.
-
-### M3: Research, Safe Actions and Memory Control
-
-Estimated effort: 18 person-days
-
-- [ ] Add browser research workflow with citations.
-- [ ] Add research result confidence markers.
-- [ ] Add draft writer for email, messages and notes.
-- [ ] Add approval center page for pending actions.
-- [ ] Add read/draft/execute language to UI.
-- [ ] Add personal memory viewer.
-- [ ] Add memory edit/delete/forget controls.
-- [ ] Add daily task planner.
-- [ ] Add exportable activity summary.
-- [ ] Add AuditLog user-facing explanation.
-- [ ] Add B7 onboarding documentation.
-- [ ] Add release smoke test for everyday user flow.
+- [ ] signed one-click installer
+- [ ] real OS-level global hotkey
+- [ ] full clean-machine release QA
 
 ## KPIs after Release
 

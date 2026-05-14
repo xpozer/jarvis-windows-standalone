@@ -165,6 +165,14 @@ async def api_dictation_request_insert_plan_approval(plan_id: str, req: Request)
     return result
 
 
+@router.post("/insert-plans/{plan_id}/execute-clipboard")
+def api_dictation_execute_clipboard_plan(plan_id: str):
+    result = dictation.execute_approved_clipboard_plan(plan_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=409, detail=result)
+    return result
+
+
 @router.get("/insert-plans")
 def api_dictation_insert_plans(limit: int = 20):
     return {"ok": True, "plans": dictation.list_insert_plans(limit)}
