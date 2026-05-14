@@ -11,7 +11,7 @@ type BriefingData = {
   focus_today: Record<string, unknown>;
 };
 
-const PANEL_STYLE: React.CSSProperties = {
+const PANEL_STYLE = {
   background: "#0a1628",
   color: "#e6f1ff",
   fontFamily: "'Share Tech Mono', 'Courier New', monospace",
@@ -22,7 +22,7 @@ const PANEL_STYLE: React.CSSProperties = {
   gap: 16,
 };
 
-const LABEL_STYLE: React.CSSProperties = {
+const LABEL_STYLE = {
   color: "#00d4ff",
   fontSize: 10,
   letterSpacing: "0.15em",
@@ -30,7 +30,7 @@ const LABEL_STYLE: React.CSSProperties = {
   marginBottom: 4,
 };
 
-const SECTION_STYLE: React.CSSProperties = {
+const SECTION_STYLE = {
   borderLeft: "2px solid #00d4ff22",
   paddingLeft: 12,
 };
