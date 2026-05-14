@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "example-filesystem": {
+      "url": "http://127.0.0.1:3100",
+      "description": "Beispiel: lokaler MCP Filesystem-Server (nicht aktiv)"
+    }
+  }
+}

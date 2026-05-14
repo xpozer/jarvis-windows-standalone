@@ -62,13 +62,27 @@ Remaining:
 
 ## B10.3 — MCP as Standard Tool Layer
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- MCP client in ToolRegistry
-- MCP server config UI
-- Auto-discovery via .mcp.json
-- RiskLevel mapping for MCP tools
+Delivered:
+- `backend/services/mcp_client.py` — JSON-RPC 2.0 HTTP client (initialize, tools/list, tools/call, ping)
+- `backend/services/mcp_registry.py` — Server registry, .mcp.json auto-discovery, RiskLevel inference
+- `GET /api/mcp/servers` — list registered MCP servers
+- `POST /api/mcp/servers` — add server by name + URL
+- `DELETE /api/mcp/servers/{id}` — remove server
+- `POST /api/mcp/servers/{id}/refresh` — re-fetch tool list with RiskLevel mapping
+- `GET /api/mcp/servers/{id}/ping` — connectivity check
+- `GET /api/mcp/tools` — all tools from all online servers
+- `POST /api/mcp/tools/call` — call a tool (server_id + tool_name + arguments)
+- `POST /api/mcp/sync` — sync from .mcp.json
+- `.mcp.json` example config at project root
+- `McpServerCard.tsx` frontend component
+
+Remaining:
+- [ ] MCP server config UI page
+- [ ] Stdio transport (for local MCP servers)
+- [ ] Tool results shown in chat
+- [ ] MCP tools integrated into ToolRegistry auto-discovery on startup
 
 ## B10.4 — Computer Use
 
