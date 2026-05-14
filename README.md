@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml"><img src="https://github.com/xpozer/jarvis-windows-standalone/actions/workflows/ci.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/roadmap-B7%20Foundation%20Complete-00ff88.svg" alt="B7 Foundation Complete">
+  <img src="https://img.shields.io/badge/desktop-wrapper-prototype-00d4ff.svg" alt="Desktop Wrapper Prototype">
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-00ff88.svg" alt="Python">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-e6f1ff.svg" alt="Platform">
   <img src="https://img.shields.io/badge/license-MIT-8aa1bd.svg" alt="License">
@@ -18,6 +19,7 @@
 <p align="center">
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
   <a href="#quick-install"><b>Quick Install</b></a> ·
+  <a href="#desktop-app-wrapper"><b>Desktop App</b></a> ·
   <a href="#b7-everyday-operator-foundation"><b>B7 Complete</b></a> ·
   <a href="#everyday-entrypoints"><b>Everyday Entrypoints</b></a> ·
   <a href="#roadmap-priority"><b>Roadmap</b></a> ·
@@ -42,6 +44,36 @@ The differentiator is industrial-grade safety for everyday use:
 - WindowsAllowlist for local filesystem boundaries
 - microphone default off
 - visible memory controls
+
+## Desktop App Wrapper
+
+JARVIS now has a desktop wrapper prototype. The HTML, TypeScript and FastAPI stack stays in place, but users can start JARVIS through a Windows app style entrypoint.
+
+```bat
+START_JARVIS_APP.bat
+```
+
+Or after installing the package:
+
+```powershell
+jarvis-app
+```
+
+Optional desktop dependencies:
+
+```powershell
+pip install -e .[desktop]
+```
+
+With `pywebview` installed, JARVIS opens in its own desktop window. Without it, the wrapper falls back to the default browser. The backend is started automatically if it is not already running.
+
+Build prototype EXE:
+
+```powershell
+pyinstaller scripts/build/JARVIS_DESKTOP_APP.spec --clean --noconfirm
+```
+
+Wrapper documentation: [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md)
 
 ## B7 Everyday Operator Foundation
 
@@ -134,9 +166,10 @@ Reference document: [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.m
 | Priority | Block | Status | Purpose |
 |---:|---|---:|---|
 | 1 | B7 Everyday Operator Foundation | Complete | mass-user foundation for normal Windows users |
-| 2 | B8 SkillCompat | Planned | agentskills.io-compatible skill ecosystem bridge |
-| 3 | B9 IndustrialPlugin | Planned | specialist industrial skill pack and domain credibility |
-| 4 | B10 Platform Expansion | Documented | multi-provider, MCP, Computer Use, mobile, marketplace and launch layer |
+| 2 | B7 Product Hardening | Active | desktop wrapper, installer, release polish |
+| 3 | B8 SkillCompat | Planned | agentskills.io-compatible skill ecosystem bridge |
+| 4 | B9 IndustrialPlugin | Planned | specialist industrial skill pack and domain credibility |
+| 5 | B10 Platform Expansion | Documented | multi-provider, MCP, Computer Use, mobile, marketplace and launch layer |
 
 Existing foundation:
 
@@ -173,10 +206,17 @@ See [`COMPARISON.md`](COMPARISON.md) for the full comparison.
 INSTALL_JARVIS.bat
 ```
 
+Desktop app wrapper:
+
+```bat
+START_JARVIS_APP.bat
+```
+
 Visible end-user entrypoints stay limited to:
 
 ```text
 INSTALL_JARVIS.bat
+START_JARVIS_APP.bat
 START_JARVIS.bat
 UPDATE_JARVIS.bat
 UNINSTALL_JARVIS.bat
@@ -202,6 +242,13 @@ jarvis version
 jarvis status
 jarvis-api
 Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Desktop app:
+
+```powershell
+pip install -e .[desktop]
+jarvis-app
 ```
 
 Frontend:
@@ -243,6 +290,7 @@ Report security issues privately. See [`SECURITY.md`](SECURITY.md).
 
 | Document | Purpose |
 |---|---|
+| [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md) | desktop wrapper prototype |
 | [`docs/architecture/B7_EVERYDAY_OPERATOR.md`](docs/architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture |
 | [`docs/b7-completion.md`](docs/b7-completion.md) | B7 foundation completion summary |
 | [`docs/architecture/B7_SKILLCOMPAT.md`](docs/architecture/B7_SKILLCOMPAT.md) | legacy B7 name, now B8 SkillCompat details |
@@ -277,6 +325,7 @@ npm run build
 | [`CHANGELOG.md`](CHANGELOG.md) | versioned changes |
 | [`docs/b7-smoke-test.md`](docs/b7-smoke-test.md) | B7 foundation smoke test |
 | [`docs/b7-release-checklist.md`](docs/b7-release-checklist.md) | B7 release hardening checklist |
+| [`docs/desktop-app-wrapper.md`](docs/desktop-app-wrapper.md) | desktop wrapper prototype |
 | [`LAUNCH.md`](LAUNCH.md) | 90-day launch plan |
 | [`COMPARISON.md`](COMPARISON.md) | comparison against alternatives |
 | [`docs/ECOSYSTEM_REFERENCES.md`](docs/ECOSYSTEM_REFERENCES.md) | inspiration sources and clean-room adoption rules |
