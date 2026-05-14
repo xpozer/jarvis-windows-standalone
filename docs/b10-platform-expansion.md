@@ -212,3 +212,29 @@ Remaining:
 - [ ] Community channels (Discord / Reddit)
 - [ ] Show HN post draft
 - [ ] og:image / social preview card
+
+---
+
+## B12 — All-Day Assistant Hardening
+
+### B12 M1 — Persistent User Profile (User Scope Memory)
+
+**Status:** Foundation complete
+
+Delivered:
+- `backend/services/user_profile.py` — SQLite-backed key-value user profile (table `user_profile`), `get_all()`, `get()`, `set()`, `set_many()`, `delete()`, `reset()`, `as_context_string()`
+- `backend/routes/user_profile.py` — REST API at `/api/profile`
+- `GET /api/profile` — read full profile
+- `PATCH /api/profile` — update one or more fields (name, language, timezone, work_start, work_end, any custom key)
+- `DELETE /api/profile/{key}` — delete one key
+- `DELETE /api/profile` — reset entire profile
+- `GET /api/profile/context` — preview the context string that gets injected into every chat
+- `context_assembly.py` — user profile is now injected as first system_hint in every chat context bundle
+
+Well-known profile keys: `name`, `display_name`, `language`, `timezone`, `work_start`, `work_end`
+
+Remaining:
+- [ ] Profile setup step in First-Run Wizard UI
+- [ ] Profile editor component in Settings page
+- [ ] Vector embeddings for semantic fact search (upgrade from keyword search)
+- [ ] Memory decay / TTL for low-importance facts
