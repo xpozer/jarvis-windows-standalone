@@ -1,4 +1,4 @@
-; JARVIS Windows Standalone — Inno Setup 6 Installer
+; JARVIS Windows Standalone - Inno Setup 6 Installer
 ; Build: iscc installer\JARVIS.iss   (from project root)
 ; Requires: Inno Setup 6+ from https://jrsoftware.org/isinfo.php
 ;
@@ -77,7 +77,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; \
 ; Create venv + pip install (runs as the user, no admin needed)
 Filename: "{cmd}"; \
   Parameters: "/c ""{code:GetPythonPath}"" -m venv ""{app}\.venv"" && ""{app}\.venv\Scripts\python.exe"" -m pip install --upgrade pip --quiet && ""{app}\.venv\Scripts\python.exe"" -m pip install -r ""{app}\resources\requirements.txt"" --quiet""; \
-  WorkingDir: "{app}"; StatusMsg: "Python-Abhängigkeiten werden installiert…"; \
+  WorkingDir: "{app}"; StatusMsg: "Python-Abhängigkeiten werden installiert..."; \
   Flags: runhidden waituntilterminated
 
 ; Launch after install
@@ -142,7 +142,7 @@ begin
       'Python 3.10 oder neuer wurde nicht gefunden.' + #13#10 + #13#10 +
       'JARVIS benötigt Python 3.10+ um zu funktionieren.' + #13#10 + #13#10 +
       'Klicke Ja um die Python-Download-Seite zu öffnen,' + #13#10 +
-      'installiere Python (✓ "Add to PATH" anhaken!),' + #13#10 +
+      'installiere Python ("Add to PATH" anhaken!),' + #13#10 +
       'und starte diesen Installer danach erneut.',
       mbConfirmation, MB_YESNO);
     if Ans = IDYES then
