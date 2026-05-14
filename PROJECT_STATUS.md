@@ -41,7 +41,7 @@ The active implementation goal remains B7:
 
 > Make JARVIS useful for a normal Windows user within the first 10 minutes.
 
-B10 is now documented as the later consumer platform expansion after B7/B8/B9.
+B10 is documented as the later consumer platform expansion after B7/B8/B9.
 
 The public-facing product promise is:
 
@@ -102,7 +102,7 @@ Core workstreams:
 | Research history | medium | implemented foundation |
 | Approval Center | high | implemented foundation |
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
-| Memory control center | high | planned |
+| Memory control center | high | implemented foundation |
 | Friendly DiagCenter messages | high | planned |
 
 ### B8 SkillCompat
@@ -135,21 +135,6 @@ Goal:
 Turn JARVIS from a strong Windows assistant into a consumer platform with free model choice, MCP, Computer Use, visible permissions, proactivity, mobile companion, marketplace, installer and launch package.
 ```
 
-Subtracks:
-
-| Track | Purpose |
-|---|---|
-| B10.1 Multi-Provider Brain | Cloud and local provider adapters plus ModelRouter |
-| B10.2 Local Models as Default | Ollama auto-detection, hardware check, Privacy Mode |
-| B10.3 MCP Standard Tool Layer | MCP client, server config UI and tool RiskLevel mapping |
-| B10.4 Computer Use | screenshot, click, type, scroll and hotkey tools with permission prompts |
-| B10.5 Visible Permission Model | prompt component, RiskBadge, permission profiles and emergency stop |
-| B10.6 Proactivity | ProactiveAgent, triggers, briefings and nudges |
-| B10.7 Mobile Companion | token-auth API, PWA, bridge, offline queue and push notifications |
-| B10.8 Onboarding and Installer | single `.exe`, wizard, auto-update and Doctor Tool |
-| B10.9 Skill Marketplace | skill format, registry, browser UI and sandbox |
-| B10.10 Marketing Foundation | landing page, demo video, comparison table and launch posting plan |
-
 Main document:
 
 ```text
@@ -178,6 +163,7 @@ docs/b10-platform-expansion.md
 | `docs/b7-local-document-chat-foundation.md` | local document chat foundation |
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
 | `docs/b7-approval-center-foundation.md` | approval center foundation |
+| `docs/b7-memory-control-center-foundation.md` | memory control center foundation |
 | `docs/b10-platform-expansion.md` | B10 consumer platform expansion |
 | `docs/architecture/B7_SKILLCOMPAT.md` | SkillCompat architecture |
 | `docs/architecture/B8_INDUSTRIAL_PLUGIN.md` | IndustrialPlugin architecture |
@@ -196,17 +182,19 @@ docs/b10-platform-expansion.md
 | PR #108 Local Document Chat Foundation | merged into `main` |
 | PR #109 Browser Research Source Capture | merged into `main` |
 | PR #110 Approval Center Foundation | merged into `main` |
-| B10 Platform Expansion roadmap | in progress in documentation PR |
+| PR #111 B10 Platform Expansion roadmap | merged into `main` |
+| Memory Control Center Foundation | in progress in bundled B7 PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | medium | First-run, dictation, document chat, research and approvals pages now provide user-facing flows |
+| Product still feels too technical | medium | First-run, dictation, document chat, research, approvals and memory pages now provide user-facing flows |
 | Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities; B10 installer deepens this |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
 | User trust in automation | medium | Approval Center foundation now exists; execution integration still pending |
+| Memory feels creepy | medium | Memory Control Center now exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
 | Platform scope gets too large | high | Keep B10 behind B7/B8/B9 and implement in strict subtracks |
@@ -216,25 +204,25 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-Current implementation should continue with:
+After Memory Control Center foundation is merged, the next implementation step should be:
 
 ```text
-feat: add Memory Control Center foundation
+feat: add Friendly DiagCenter messages
 ```
 
 Expected scope:
 
-- memory overview endpoint
-- local memory items model
-- enable / disable / delete controls
-- export endpoint
-- standalone `/memory.html` page
-- AuditLog events for memory changes
+- user-facing diagnostic summary endpoint
+- severity labels in plain language
+- suggested next steps
+- repair hints with RiskLevel
+- standalone `/diagnostics.html` or improved `/diagnose.html` page
+- tests and documentation
 
 After that:
 
 ```text
-feat: add Friendly DiagCenter messages
+feat: add global dictation hotkey prototype
 ```
 
 ## Quality Gate for Future Work
