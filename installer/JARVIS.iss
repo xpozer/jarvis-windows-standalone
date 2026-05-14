@@ -95,9 +95,9 @@ Type: filesandordirs; Name: "{app}\logs"
 var
   PythonExePath: String;
 
-// ── Python detection ──────────────────────────────────────────────────────────
+// Python detection
 
-function TryFindPython(out PyPath: String): Boolean;
+function TryFindPython(var PyPath: String): Boolean;
 var
   LocalAppData, Path313, Path312, Path311, Path310: String;
 begin
@@ -128,7 +128,7 @@ begin
   Result := PythonExePath;
 end;
 
-// ── Installer init ────────────────────────────────────────────────────────────
+// Installer init
 
 function InitializeSetup(): Boolean;
 var
@@ -154,11 +154,11 @@ begin
   Result := True;
 end;
 
-// ── Post-install check ────────────────────────────────────────────────────────
+// Post-install check
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssDone then begin
-    // Nothing extra — pip install runs via [Run] section
+    // Nothing extra - pip install runs via [Run] section
   end;
 end;
