@@ -344,7 +344,7 @@ Estimated effort: 8 person-days
 - [x] Add local skill registry storage.
 - [x] Add read-only API for installed skills.
 - [x] Add AuditLog event `SkillInstalled`.
-- [ ] Add DiagCenter malformed-manifest check.
+- [x] Add DiagCenter malformed-manifest check.
 - [x] Add tests for valid and invalid manifests.
 - [x] Add contributor documentation for manifests.
 

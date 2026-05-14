@@ -181,6 +181,91 @@ def _load_registry() -> list[dict[str, Any]]:
     return data if isinstance(data, list) else []
 
 
+def _read_registry_for_health() -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+    if not SKILL_COMPAT_REGISTRY_FILE.exists():
+        return [], None
+    try:
+        data = json.loads(SKILL_COMPAT_REGISTRY_FILE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [], {
+            "code": "invalid_registry",
+            "message": "SkillCompat registry could not be read as JSON.",
+            "details": str(exc),
+        }
+    if not isinstance(data, list):
+        return [], {
+            "code": "invalid_registry",
+            "message": "SkillCompat registry must contain a list of installed skills.",
+        }
+    return [item for item in data if isinstance(item, dict)], None
+
+
+def registry_health_check() -> dict[str, Any]:
+    skills, registry_error = _read_registry_for_health()
+    if registry_error:
+        return {
+            "ok": False,
+            "status": "attention",
+            "installed_count": 0,
+            "malformed_count": 1,
+            "error": "SkillCompat registry is malformed",
+            "issues": [registry_error],
+            "next_steps": [
+                "Reinstall or revoke the affected SkillCompat entry.",
+                "Run diagnostics again after the registry has been repaired.",
+            ],
+        }
+
+    issues: list[dict[str, Any]] = []
+    for index, skill in enumerate(skills):
+        skill_id = str(skill.get("id") or f"registry[{index}]")
+        manifest = skill.get("manifest")
+        if not isinstance(manifest, dict):
+            issues.append(
+                {
+                    "id": skill_id,
+                    "code": "missing_manifest",
+                    "message": "Installed skill entry has no manifest object.",
+                    "issues": [{"field": "manifest", "message": "field required"}],
+                }
+            )
+            continue
+        result = validate_manifest_result(manifest)
+        if result.get("ok") is False:
+            error = result.get("error") if isinstance(result.get("error"), dict) else {}
+            issues.append(
+                {
+                    "id": skill_id,
+                    "code": str(error.get("code") or "invalid_manifest"),
+                    "message": str(error.get("message") or "Skill manifest validation failed."),
+                    "issues": error.get("issues") or [],
+                }
+            )
+
+    malformed_count = len(issues)
+    error = (
+        f"{malformed_count} malformed installed skill manifest"
+        if malformed_count == 1
+        else f"{malformed_count} malformed installed skill manifests"
+    )
+    return {
+        "ok": malformed_count == 0,
+        "status": "ok" if malformed_count == 0 else "attention",
+        "installed_count": len(skills),
+        "malformed_count": malformed_count,
+        "error": "" if malformed_count == 0 else error,
+        "issues": issues,
+        "next_steps": (
+            []
+            if malformed_count == 0
+            else [
+                "Reinstall or revoke the affected SkillCompat entry.",
+                "Run diagnostics again after the registry has been repaired.",
+            ]
+        ),
+    }
+
+
 def _save_registry(skills: list[dict[str, Any]]) -> None:
     SKILL_COMPAT_REGISTRY_FILE.parent.mkdir(parents=True, exist_ok=True)
     SKILL_COMPAT_REGISTRY_FILE.write_text(

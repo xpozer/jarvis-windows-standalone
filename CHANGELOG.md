@@ -11,6 +11,7 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - B8 SkillCompat Manifest Registry foundation: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local installed skill registry and compat endpoints under `/skills/compat/*`.
 - `SkillInstalled` AuditLog event for validated compatible skill installs.
 - B8 manifest registry documentation and tests for valid manifests, invalid manifests and risk escalation.
+- DiagCenter SkillCompat health check for malformed installed manifests and broken registry data.
 
 ## [B6.10.0] - 2026-05-09
 

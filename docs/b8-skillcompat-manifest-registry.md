@@ -15,6 +15,7 @@ Delivered in this slice:
 - read-only installed skill API
 - inline manifest install API for local and test use
 - `SkillInstalled` AuditLog event
+- DiagCenter health check for malformed installed manifests
 
 ## API
 
@@ -23,6 +24,7 @@ GET  /skills/compat/status
 GET  /skills/compat/schema
 GET  /skills/compat/installed
 POST /skills/compat/install
+GET  /diagnostic/center
 ```
 
 `POST /skills/compat/install` accepts:
@@ -69,6 +71,10 @@ POST /skills/compat/install
 | `network` / `http` | any internet or external scope | high |
 
 The installed skill risk is the highest permission risk or the manifest-declared `risk_level`, whichever is higher.
+
+## DiagCenter Health
+
+The technical DiagCenter includes `SkillCompat Manifests`. The check reloads installed registry entries and validates each stored manifest without executing skill code. Invalid registry JSON, non-list registry data, missing manifest objects and schema-invalid manifests report `ok: false` with stable issue codes such as `invalid_registry`, `missing_manifest` and `invalid_manifest`.
 
 ## Current Boundaries
 
