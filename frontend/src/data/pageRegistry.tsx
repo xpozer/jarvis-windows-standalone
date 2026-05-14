@@ -7,6 +7,7 @@ import { SAPPage } from "../components/SAPPage";
 import { VDEPage } from "../components/VDEPage";
 import { KnowledgePage } from "../components/KnowledgePage";
 import { WorkAgentPage } from "../components/WorkAgentPage";
+import { TodayPanel } from "../components/TodayPanel";
 
 export interface PageEntry {
   id: string;
@@ -54,6 +55,11 @@ export const PAGE_REGISTRY: Record<string, PageEntry> = {
     id: "Aufgaben & Automationen",
     title: "Work-Agent",
     render: () => <WorkAgentPage />,
+  },
+  heute: {
+    id: "heute",
+    title: "Heutiges Briefing",
+    render: () => <TodayPanel />,
   },
 };
 

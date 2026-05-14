@@ -73,6 +73,12 @@ export function IronManShell({
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const [briefingSummary, setBriefingSummary] = useState<{
+    taskCount: number;
+    overdueCount: number;
+    emailCount: number;
+  } | null>(null);
+
   const modals = useModalStack();
   const workspaces = useWorkspaces();
   const [feedback, setFeedback] = useState<OperatorFeedbackItem[]>([]);
@@ -201,6 +207,19 @@ export function IronManShell({
       // Fehler bleibt serverseitig im Status/Trace sichtbar.
     }
   }
+
+  useEffect(() => {
+    fetch("/api/briefing/today")
+      .then((res) => res.json())
+      .then((data) => {
+        setBriefingSummary({
+          taskCount: Array.isArray(data?.tasks?.due_today) ? data.tasks.due_today.length : 0,
+          overdueCount: Array.isArray(data?.tasks?.overdue) ? data.tasks.overdue.length : 0,
+          emailCount: typeof data?.email?.count === "number" ? data.email.count : 0,
+        });
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let cancelled = false;
@@ -485,6 +504,37 @@ export function IronManShell({
 
       <CornerTopLeft />
       <CornerTopRight />
+      {briefingSummary && (
+        <div
+          style={{
+            position: "fixed",
+            top: 52,
+            right: 12,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-end",
+            gap: 2,
+            fontFamily: "'Share Tech Mono', 'Courier New', monospace",
+            fontSize: 10,
+            lineHeight: 1.4,
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        >
+          <span style={{ color: "#8aa1bd" }}>
+            <span style={{ color: briefingSummary.taskCount > 0 ? "#00d4ff" : "#8aa1bd" }}>
+              {briefingSummary.taskCount}
+            </span>
+            {" Aufgaben heute"}
+            {briefingSummary.overdueCount > 0 && (
+              <span style={{ color: "#ffb800" }}> · {briefingSummary.overdueCount} ueberfaellig</span>
+            )}
+          </span>
+          <span style={{ color: briefingSummary.emailCount > 0 ? "#ffb800" : "#8aa1bd" }}>
+            {briefingSummary.emailCount} E-Mails
+          </span>
+        </div>
+      )}
       <CornerBottomLeft />
       <CornerBottomRight />
 
