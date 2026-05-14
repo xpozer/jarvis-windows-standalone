@@ -38,7 +38,7 @@
     <header>
       <div class="eyebrow">B7 Dictate Anywhere</div>
       <h1>Record, transcribe, review, then insert safely.</h1>
-      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft and create an insert plan. The hotkey runner prototype stores and signals hotkey intent safely.</p>
+      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft, create an insert plan and send it to Approval Center before anything can touch another app.</p>
     </header>
 
     <section class="grid">
@@ -77,6 +77,7 @@
           <button id="stop">Stop session</button>
           <button id="draft">Create draft</button>
           <button id="plan">Create insert plan</button>
+          <button id="approval">Request approval</button>
           <button id="copy">Copy transcript</button>
           <button id="refresh">Refresh</button>
           <button id="clear">Clear drafts</button>
@@ -88,18 +89,18 @@
 
       <aside class="card">
         <h2>Safety model</h2>
-        <p style="color:var(--muted);line-height:1.5">This layer records audio only after you press the button. Whisper output is a draft first. Hotkey runner events start a session, but direct app typing remains disabled here.</p>
+        <p style="color:var(--muted);line-height:1.5">Whisper output is a draft first. Insert plans can now create Approval Center requests. Direct app typing remains disabled until an approved executor exists.</p>
         <div class="pill-list">
           <span class="pill ok">Mic default off</span>
           <span class="pill ok">Browser recording button</span>
           <span class="pill ok">Whisper draft capture</span>
           <span class="pill ok">Hotkey signal only</span>
-          <span class="pill ok">Insert plan only</span>
+          <span class="pill ok">Approval Center linked</span>
           <span class="pill warnText">Native OS hook not enabled</span>
           <span class="pill warnText">Direct insert disabled</span>
         </div>
-        <h2 style="margin-top:24px">What this unlocks</h2>
-        <p style="color:var(--muted);line-height:1.5">The backend can now track hotkey runner state and handle a press signal. The next native Windows layer can bind a real tray hotkey to this same safe event bridge.</p>
+        <h2 style="margin-top:24px">Approval flow</h2>
+        <p style="color:var(--muted);line-height:1.5">Create an insert plan, then request approval. You can review the pending request in `/approvals.html` before a future executor is allowed to act.</p>
       </aside>
     </section>
   </main>
@@ -116,6 +117,7 @@
     const recordStartEl = document.getElementById("recordStart");
     const recordStopEl = document.getElementById("recordStop");
     let latestDraftId = null;
+    let latestPlanId = null;
     let mediaRecorder = null;
     let recordedChunks = [];
 
@@ -130,12 +132,14 @@
         `Session: ${state.current_session_id || "none"}`,
         `Mic default off: ${safety.mic_default_off ? "yes" : "yes"}`,
         `Direct insert enabled: ${safety.direct_insert_enabled ? "yes" : "no"}`,
+        `Approval required for direct insert: ${safety.approval_required_for_direct_insert ? "yes" : "yes"}`,
         `Default insert policy: ${safety.default_insert_policy || "clipboard_review"}`,
         `Hotkey: ${hotkey.combo || runner.combo || "Ctrl+Alt+Space"} | enabled: ${hotkey.enabled || runner.enabled ? "yes" : "no"} | registered: ${hotkey.registered || runner.registered ? "yes" : "no"}`,
         `Runner active: ${runner.runner_active ? "yes" : "no"}`,
         `Runner mode: ${runner.mode || "prototype_signal_only"}`,
         `Last hotkey event: ${runner.last_event ? JSON.stringify(runner.last_event) : "none"}`,
         `Insert plans: ${data.insert_plan_count || 0}`,
+        `Approval linked plans: ${data.approval_linked_plan_count || 0}`,
       ].join("\n");
       if (state.last_transcript && !transcriptEl.value) transcriptEl.value = state.last_transcript;
       if (hotkey.combo || runner.combo) hotkeyEl.value = hotkey.combo || runner.combo;
@@ -156,6 +160,9 @@
         const draftsRes = await fetch("/dictation/drafts", { cache: "no-store" });
         const drafts = await draftsRes.json();
         renderDrafts(drafts.drafts || []);
+        const plansRes = await fetch("/dictation/insert-plans", { cache: "no-store" });
+        const plans = await plansRes.json();
+        if ((plans.plans || []).length) latestPlanId = plans.plans[0].id;
       } catch (err) { statusEl.textContent = `Could not load dictation state: ${err}`; }
     }
 
@@ -222,7 +229,17 @@
     async function createInsertPlan() {
       if (!latestDraftId) await draft();
       if (!latestDraftId) return;
-      await fetch(`/dictation/drafts/${latestDraftId}/insert-plan`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({target_app: targetAppEl.value || "active_app", method:"planned_direct_insert"}) });
+      const res = await fetch(`/dictation/drafts/${latestDraftId}/insert-plan`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({target_app: targetAppEl.value || "active_app", method:"planned_direct_insert"}) });
+      const data = await res.json();
+      if (data.plan) latestPlanId = data.plan.id;
+      await refresh();
+    }
+    async function requestApproval() {
+      if (!latestPlanId) await createInsertPlan();
+      if (!latestPlanId) return;
+      const res = await fetch(`/dictation/insert-plans/${latestPlanId}/approval`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({reason:"requested from dictate page"}) });
+      const data = await res.json();
+      statusEl.textContent = res.ok ? `Approval requested: ${data.approval && data.approval.id ? data.approval.id : "existing"}\nOpen /approvals.html to review.` : JSON.stringify(data, null, 2);
       await refresh();
     }
     async function copyTranscript() {
@@ -232,7 +249,7 @@
       if (latestDraftId) await fetch(`/dictation/drafts/${latestDraftId}/inserted`, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({method:"clipboard_review"}) });
       await refresh();
     }
-    async function clearDrafts() { await fetch("/dictation/drafts", { method:"DELETE" }); latestDraftId = null; await refresh(); }
+    async function clearDrafts() { await fetch("/dictation/drafts", { method:"DELETE" }); latestDraftId = null; latestPlanId = null; await refresh(); }
 
     document.getElementById("recordStart").addEventListener("click", startRecording);
     document.getElementById("recordStop").addEventListener("click", stopRecording);
@@ -245,6 +262,7 @@
     document.getElementById("stop").addEventListener("click", stop);
     document.getElementById("draft").addEventListener("click", draft);
     document.getElementById("plan").addEventListener("click", createInsertPlan);
+    document.getElementById("approval").addEventListener("click", requestApproval);
     document.getElementById("copy").addEventListener("click", copyTranscript);
     document.getElementById("refresh").addEventListener("click", refresh);
     document.getElementById("clear").addEventListener("click", clearDrafts);
