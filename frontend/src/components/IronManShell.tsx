@@ -22,6 +22,7 @@ import { useReplyTts } from "../hooks/useReplyTts";
 import { SettingsModalBody } from "./SettingsModal";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { WizardModal } from "./WizardModal";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -70,7 +71,14 @@ export function IronManShell({
   conversation = [],
 }: IronManShellProps) {
   const [input, setInput] = useState("");
+  const [hotkeyRunnerState, setHotkeyRunnerState] = useState<"running" | "stopped" | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const [briefingSummary, setBriefingSummary] = useState<{
+    taskCount: number;
+    overdueCount: number;
+    emailCount: number;
+  } | null>(null);
 
   const modals = useModalStack();
   const workspaces = useWorkspaces();
@@ -203,6 +211,25 @@ export function IronManShell({
 
   useEffect(() => {
     let cancelled = false;
+    fetch("/api/briefing/today")
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setBriefingSummary({
+          taskCount: Array.isArray(data?.tasks?.due_today) ? data.tasks.due_today.length : 0,
+          overdueCount: Array.isArray(data?.tasks?.overdue) ? data.tasks.overdue.length : 0,
+          emailCount: typeof data?.email?.count === "number" ? data.email.count : 0,
+        });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     const load = () => {
       fetch(`/operator/feedback/latest?workspace_id=${encodeURIComponent(workspaces.active)}&limit=5`)
         .then((response) => response.json())
@@ -220,6 +247,59 @@ export function IronManShell({
       window.clearInterval(timer);
     };
   }, [workspaces.active, thinking, conversation.length]);
+
+  async function fetchHotkeyRunnerStatus() {
+    try {
+      const res = await fetch("/dictation/hotkey-runner/status");
+      if (!res.ok) return;
+      const data = await res.json() as { state?: string };
+      setHotkeyRunnerState(data.state === "running" ? "running" : "stopped");
+    } catch {
+      // silent: don't show button
+    }
+  }
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/dictation/hotkey-runner/status");
+        if (!res.ok) return;
+        const data = await res.json() as { state?: string };
+        setHotkeyRunnerState(data.state === "running" ? "running" : "stopped");
+      } catch {
+        // silent — button stays hidden
+      }
+    })();
+  }, []);
+
+  async function toggleHotkeyRunner() {
+    if (hotkeyRunnerState === null) return;
+    const endpoint = hotkeyRunnerState === "running"
+      ? "/dictation/hotkey-runner/stop"
+      : "/dictation/hotkey-runner/start";
+    try {
+      await fetch(endpoint, { method: "POST" });
+      await fetchHotkeyRunnerStatus();
+    } catch {
+      // silent
+    }
+  }
+
+  // First-run wizard: show on startup if setup is not complete
+  useEffect(() => {
+    fetch("/first-run/status")
+      .then(r => r.json())
+      .then((data: { setup_required: boolean; next_steps?: string[] }) => {
+        if (data.setup_required) {
+          modals.open({
+            id: "first-run-wizard",
+            title: "JARVIS Einrichtung",
+            body: <WizardModal initialStep={data.next_steps?.[0]} onComplete={() => modals.close("first-run-wizard")} />,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function openSlashTarget(cmd: SlashCommand) {
     // Special case: /settings opens the in-shell SettingsModal
@@ -455,6 +535,18 @@ export function IronManShell({
         </div>
       )}
 
+      {hotkeyRunnerState !== null && (
+        <button
+          type="button"
+          className={`iron-man-hotkey-toggle ${hotkeyRunnerState === "running" ? "active" : "off"}`}
+          onClick={() => void toggleHotkeyRunner()}
+          aria-pressed={hotkeyRunnerState === "running"}
+          title={hotkeyRunnerState === "running" ? "Diktat-Hotkey aktiv — klicken zum Stoppen" : "Diktat-Hotkey aus — klicken zum Starten"}
+        >
+          {hotkeyRunnerState === "running" ? "HOTKEY ON" : "HOTKEY OFF"}
+        </button>
+      )}
+
       {ambient.enabled && (
         <button
           type="button"
@@ -468,6 +560,37 @@ export function IronManShell({
 
       <CornerTopLeft />
       <CornerTopRight />
+      {briefingSummary && (
+        <div
+          style={{
+            position: "fixed",
+            top: 52,
+            right: 12,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-end",
+            gap: 2,
+            fontFamily: "'Share Tech Mono', 'Courier New', monospace",
+            fontSize: 10,
+            lineHeight: 1.4,
+            pointerEvents: "none",
+            zIndex: 10,
+          }}
+        >
+          <span style={{ color: "#8aa1bd" }}>
+            <span style={{ color: briefingSummary.taskCount > 0 ? "#00d4ff" : "#8aa1bd" }}>
+              {briefingSummary.taskCount}
+            </span>
+            {" Aufgaben heute"}
+            {briefingSummary.overdueCount > 0 && (
+              <span style={{ color: "#ffb800" }}> · {briefingSummary.overdueCount} ueberfaellig</span>
+            )}
+          </span>
+          <span style={{ color: briefingSummary.emailCount > 0 ? "#ffb800" : "#8aa1bd" }}>
+            {briefingSummary.emailCount} E-Mails
+          </span>
+        </div>
+      )}
       <CornerBottomLeft />
       <CornerBottomRight />
 

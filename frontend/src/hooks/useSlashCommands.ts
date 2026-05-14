@@ -149,6 +149,13 @@ export const SLASH_COMMANDS: SlashCommand[] = [
     action: "navigate",
     target: "Aufgaben & Automationen",
   },
+  {
+    trigger: "/heute",
+    label: "/heute",
+    description: "Heutiges Briefing anzeigen",
+    action: "navigate",
+    target: "heute",
+  },
 ];
 
 export function getMatchingCommands(input: string): SlashCommand[] {
