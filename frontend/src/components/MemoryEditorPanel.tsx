@@ -277,6 +277,18 @@ export function MemoryEditorPanel({ onSend }: Props) {
     }
   }
 
+  async function deleteFact(factId: string) {
+    setStatus("Fakt wird geloescht...");
+    try {
+      const response = await fetch(`/memory/facts/${encodeURIComponent(factId)}`, { method: "DELETE" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.detail || "Fakt konnte nicht geloescht werden");
+      await loadEditor(selected?.id || "");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : String(error));
+    }
+  }
+
   async function rebuildEntities() {
     setStatus("Entity Graph wird neu aufgebaut...");
     try {
@@ -348,6 +360,55 @@ export function MemoryEditorPanel({ onSend }: Props) {
         <div><span>Entitaeten</span><b>{entities.length}</b></div>
         <div><span>Workspace</span><b>{workspaceId}</b></div>
       </div>
+
+      {facts.length > 0 && (
+        <div className="memory-fact-list">
+          {facts.map((fact) => {
+            const confidence = fact.confidence ?? 0;
+            const importance = fact.importance ?? 0;
+            const hue = Math.round(confidence * 120);
+            return (
+              <div key={fact.id} className="memory-fact-card">
+                <div className="memory-fact-card-header">
+                  <span className="memory-fact-text">{fact.fact_text}</span>
+                  {fact.workspace_id && (
+                    <span className="memory-fact-scope-badge">{fact.workspace_id}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="memory-fact-delete"
+                    onClick={() => void deleteFact(fact.id)}
+                    title="Fakt loeschen"
+                  >×</button>
+                </div>
+                {(fact.source_type || fact.source_ref) && (
+                  <div className="memory-fact-source">
+                    {fact.source_type}{fact.source_ref ? ` · ${fact.source_ref}` : ""}
+                  </div>
+                )}
+                <div className="memory-fact-meta">
+                  <div className="memory-fact-confidence-bar">
+                    <div
+                      className="memory-fact-confidence-fill"
+                      style={{ width: `${Math.round(confidence * 100)}%`, background: `hsl(${hue}, 80%, 45%)` }}
+                    />
+                  </div>
+                  <span className="memory-fact-confidence-label">{Math.round(confidence * 100)}%</span>
+                  <span className="memory-fact-importance">
+                    {"●".repeat(importance)}{"○".repeat(Math.max(0, 5 - importance))}
+                  </span>
+                  {(fact.tags || []).map((tag) => (
+                    <span key={tag} className="memory-fact-tag">{tag}</span>
+                  ))}
+                  {fact.created_at && (
+                    <span className="memory-fact-date">{formatTime(fact.created_at)}</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="memory-explain-panel">
         <div className="memory-explain-controls">
