@@ -253,7 +253,6 @@ function parseSseBlock(block: string): ChatStreamEvent | null {
 }
 
 export function App() {
-  const workspaces = useWorkspaces();
   const [activeNav, setActiveNav] = useState("Dialog");
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
