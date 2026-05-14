@@ -118,13 +118,27 @@ Scope:
 
 ## B10.8 — Onboarding and Installer
 
-**Status:** Not started
+**Status:** Foundation complete
 
-Scope:
-- Single `.exe` installer
-- First-run wizard
-- Auto-update
-- Doctor Tool (replaces script sprawl)
+Delivered:
+- `backend/services/doctor.py` — 8 health checks (Python, Node, frontend dist, data/log dirs, .env, Ollama, Ollama model)
+- `GET /api/doctor/check` — full system check with fix suggestions
+- `POST /api/doctor/repair/dirs` — auto-create missing directories
+- `POST /api/doctor/repair/env` — copy .env.example → .env
+- `POST /api/doctor/repair/all` — run all auto-repairs + re-check
+- `backend/services/first_run.py` — wizard state (5 steps: welcome, provider, check, privacy, done)
+- `GET /api/wizard/status` — current wizard state
+- `GET /api/wizard/onboarding` — combined wizard + system-check status
+- `POST /api/wizard/advance` — advance to next step
+- `POST /api/wizard/reset` — restart wizard
+- `installer/JARVIS.iss` — Inno Setup 6 spec for single .exe build
+- `DoctorPanel.tsx` — frontend health check UI with auto-repair button
+
+Remaining:
+- [ ] Real Inno Setup .exe build in CI (requires Inno Setup on Windows runner)
+- [ ] First-run wizard UI page (multi-step frontend flow)
+- [ ] Auto-update trigger from UI (update_center.py already handles GitHub releases)
+- [ ] Tray icon integration
 
 ## B10.9 — Skill Marketplace
 
