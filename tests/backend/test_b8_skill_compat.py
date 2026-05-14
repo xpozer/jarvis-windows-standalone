@@ -122,3 +122,44 @@ def test_b8_skill_compat_api_status_schema_install_and_list(client, monkeypatch,
     listed = client.get("/skills/compat/installed")
     assert listed.status_code == 200
     assert listed.json()["count"] == 1
+
+
+def test_b8_skill_compat_health_check_reports_malformed_installed_manifest(monkeypatch, tmp_path):
+    from services import skill_compat
+
+    registry_file = tmp_path / "skill_compat.json"
+    registry_file.write_text(
+        '[{"id": "bad-skill@0.1.0", "status": "installed", "manifest": {"name": "Bad Name"}}]',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", registry_file)
+
+    result = skill_compat.registry_health_check()
+
+    assert result["ok"] is False
+    assert result["status"] == "attention"
+    assert result["installed_count"] == 1
+    assert result["malformed_count"] == 1
+    assert result["issues"][0]["id"] == "bad-skill@0.1.0"
+    assert result["issues"][0]["code"] == "invalid_manifest"
+
+
+def test_b8_diagcenter_includes_skillcompat_manifest_health(client, monkeypatch, tmp_path):
+    from services import skill_compat
+
+    registry_file = tmp_path / "skill_compat.json"
+    registry_file.write_text(
+        '[{"id": "bad-skill@0.1.0", "status": "installed", "manifest": {"name": "Bad Name"}}]',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(skill_compat, "SKILL_COMPAT_REGISTRY_FILE", registry_file)
+
+    response = client.get("/diagnostic/center")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ok"] is False
+    skill_check = next(item for item in data["checks"] if item["name"] == "SkillCompat Manifests")
+    assert skill_check["ok"] is False
+    assert skill_check["error"] == "1 malformed installed skill manifest"
+    assert data["sections"]["skill_compat"]["issues"][0]["code"] == "invalid_manifest"

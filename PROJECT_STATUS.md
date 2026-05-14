@@ -138,7 +138,7 @@ Load and execute agentskills.io-style skills through JARVIS with manifest valida
 Current foundation:
 
 ```text
-B8 Manifest Registry slice started: Pydantic manifest models, permission-to-RiskLevel mapping, local installed skill registry, read-only compat API and SkillInstalled AuditLog event.
+B8 Manifest Registry slice started: Pydantic manifest models, permission-to-RiskLevel mapping, local installed skill registry, read-only compat API, SkillInstalled AuditLog event and DiagCenter malformed-manifest health checks.
 ```
 
 ### B9 IndustrialPlugin
