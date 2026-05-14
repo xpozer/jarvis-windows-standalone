@@ -50,10 +50,11 @@ The public-facing product promise is:
 |---|---:|---|
 | Default branch | clean | `main` is the active strategic branch |
 | Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
-| README | current | Repositioned around B7 Foundation Complete and user-facing pages |
+| README | current | Repositioned around B7 Foundation Complete, Desktop App Wrapper and Installer Candidate |
 | ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
-| Documentation index | current | `docs/README.md` links B7 completion, release notes, smoke test, release checklist and desktop wrapper docs |
-| Desktop wrapper | prototype in progress | Python launcher, optional pywebview, browser fallback and PyInstaller spec |
+| Documentation index | current | `docs/README.md` links B7 docs, desktop wrapper and Windows installer candidate |
+| Desktop wrapper | prototype complete | Python launcher, optional pywebview, browser fallback and PyInstaller spec |
+| Installer candidate | in progress | Inno Setup script, build script and signing helper are staged |
 | Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
 | Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
 | Credential / Permission Vault | present | MVP foundation is in `main` |
@@ -84,20 +85,23 @@ Current hardening work:
 
 | Workstream | Status |
 |---|---:|
-| Desktop App Wrapper | prototype in progress |
-| `START_JARVIS_APP.bat` entrypoint | in progress |
-| `jarvis-app` CLI entrypoint | in progress |
-| Optional `pywebview` desktop window | in progress |
-| Browser fallback | in progress |
-| PyInstaller spec | in progress |
-| Signed installer candidate | planned |
+| Desktop App Wrapper | prototype complete |
+| `START_JARVIS_APP.bat` entrypoint | complete |
+| `jarvis-app` CLI entrypoint | complete |
+| Optional `pywebview` desktop window | complete |
+| Browser fallback | complete |
+| PyInstaller spec | complete |
+| One-click installer candidate | in progress |
+| Inno Setup script | in progress |
+| Code signing helper | in progress |
 | Tray icon UX | planned |
 | Release artifact workflow | planned |
 
-Desktop wrapper document:
+Hardening documents:
 
 ```text
 docs/desktop-app-wrapper.md
+docs/windows-installer-candidate.md
 ```
 
 ## B7 Everyday Operator Completion
@@ -177,30 +181,30 @@ docs/b10-platform-expansion.md
 | PR #115 Dictation Insert Plan Approvals | merged into `main` |
 | PR #116 B7 Completion Bundle | merged into `main` |
 | PR #117 B7 Hardening Documentation | merged into `main` |
-| Desktop App Wrapper Prototype | in progress in bundled PR |
+| PR #118 Desktop App Wrapper Prototype | merged into `main` |
+| One-click Windows Installer Candidate | in progress in bundled PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | medium | Desktop wrapper removes direct browser/localhost dependency for normal use |
-| Setup friction blocks adoption | high | Signed one-click installer remains the next hardening block |
+| Product still feels too technical | low | Desktop wrapper and installer candidate remove most direct browser/localhost friction |
+| Setup friction blocks adoption | medium | Inno Setup candidate exists; clean-machine test still required |
+| Code signing not actually available | medium | Signing helper exists, but a real certificate is required before claiming signed release |
+| Installer icon missing | low | `installer/assets/README.md` documents required `jarvis.ico` before public release |
 | Desktop packaging gets brittle | medium | Keep browser fallback and document PyInstaller separately |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; real OS hook is still a skeleton |
 | User trust in automation | medium | Approval Center is connected to dictation insert plans; clipboard executor requires approved status |
 | Memory feels creepy | low | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
-| Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
-| Platform scope gets too large | medium | B7 is foundation complete; hardening is handled as separate product track |
-| Documentation drift | low | README, ROADMAP, PROJECT_STATUS and docs index are aligned for B7 foundation complete |
 
 ## Next Best Step
 
-After the Desktop App Wrapper Prototype:
+After the One-click Windows Installer Candidate:
 
 ```text
-release: build signed one-click Windows installer candidate
+release: add GitHub Actions installer artifact workflow
 ```
 
 Then:
