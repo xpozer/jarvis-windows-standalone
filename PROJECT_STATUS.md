@@ -31,17 +31,15 @@ JARVIS has moved from an industrial-first assistant toward a broader local-first
 The current roadmap priority is:
 
 ```text
-B7 Everyday Operator
+B7 Everyday Operator Foundation
 B8 SkillCompat
 B9 IndustrialPlugin
 B10 Platform Expansion
 ```
 
-The active implementation goal remains B7:
+B7 foundation is now functionally complete.
 
-> Make JARVIS useful for a normal Windows user within the first 10 minutes.
-
-B10 is documented as the later consumer platform expansion after B7/B8/B9.
+The next strategic implementation phase is B8 SkillCompat, unless B7 product hardening is intentionally prioritized first.
 
 The public-facing product promise is:
 
@@ -52,10 +50,10 @@ The public-facing product promise is:
 | Area | Status | Notes |
 |---|---:|---|
 | Default branch | clean | `main` is the active strategic branch |
-| Open pull requests | clean | Open PR count should stay low; large related B7 steps are bundled |
+| Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
 | README | current | Repositioned around Everyday Operator and mass-user value |
 | ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
-| Documentation index | current | `docs/README.md` links the main docs including B10 |
+| Documentation index | current | `docs/README.md` links the main docs including B7 completion and B10 |
 | Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
 | Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
 | Credential / Permission Vault | present | MVP foundation is in `main` |
@@ -70,12 +68,11 @@ The public-facing product promise is:
 | B4 DiagCenter 2.0 + Security | complete | Log analysis, fix mapping and WindowsAllowlist concept |
 | B5 Dashboard + UI | complete | HUD, UI pages, voice surfaces and mic default off principle |
 | B6 Installer + QA | complete | Windows installer, repair flow, release and QA foundation |
+| B7 Everyday Operator | foundation complete | Mass-user foundation exists; packaging and product hardening remain |
 
-## Active Roadmap
+## B7 Everyday Operator Completion
 
-### B7 Everyday Operator
-
-Status: active implementation
+Status: foundation complete
 
 Goal:
 
@@ -96,8 +93,10 @@ Core workstreams:
 | Browser microphone recording | high | implemented foundation |
 | Hotkey plan | high | implemented as planned state |
 | Hotkey runner prototype | high | implemented foundation |
+| Windows hotkey runner skeleton | high | implemented foundation |
 | Insert plan | high | implemented as plan, direct insertion disabled |
 | Dictation insert plan approvals | high | implemented foundation |
+| Approved clipboard executor | high | implemented foundation |
 | Local document ingestion | high | implemented foundation |
 | Source-linked document chat | high | implemented foundation |
 | Browser research with citations | high | implemented foundation |
@@ -106,11 +105,18 @@ Core workstreams:
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | implemented foundation |
 | Friendly DiagCenter messages | high | implemented foundation |
-| Native Windows tray hotkey runner | high | planned |
+
+B7 completion document:
+
+```text
+docs/b7-completion.md
+```
+
+## Active Roadmap
 
 ### B8 SkillCompat
 
-Status: planned, second priority
+Status: planned, next strategic phase
 
 Goal:
 
@@ -161,6 +167,7 @@ docs/b10-platform-expansion.md
 | `docs/README.md` | documentation index |
 | `docs/ECOSYSTEM_REFERENCES.md` | external project inspiration and clean-room adoption rules |
 | `docs/architecture/B7_EVERYDAY_OPERATOR.md` | mass adoption architecture |
+| `docs/b7-completion.md` | B7 completion summary and smoke test |
 | `docs/b7-first-run-foundation.md` | first-run setup foundation |
 | `docs/b7-dictate-anywhere-foundation.md` | dictation foundation |
 | `docs/b7-global-dictation-hotkey-prototype.md` | global dictation hotkey prototype |
@@ -192,46 +199,40 @@ docs/b10-platform-expansion.md
 | PR #112 Memory Control Center Foundation | merged into `main` |
 | PR #113 Friendly DiagCenter Messages | merged into `main` |
 | PR #114 Global Dictation Hotkey Prototype | merged into `main` |
-| Dictation Insert Plan Approvals | in progress in bundled B7 PR |
+| PR #115 Dictation Insert Plan Approvals | merged into `main` |
+| B7 Completion Bundle | in progress in bundled PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | low | First-run, dictation, document chat, research, approvals, memory and diagnostics pages now provide user-facing flows |
-| Setup friction blocks adoption | high | One-click setup is still a priority; Friendly DiagCenter reduces troubleshooting friction |
+| Product still feels too technical | medium | B7 has user-facing flows; final release packaging still needs polish |
+| Setup friction blocks adoption | high | One-click release installer remains product hardening outside B7 foundation |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
-| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; native OS hook still pending |
-| User trust in automation | medium | Approval Center is connected to dictation insert plans; approved executor still pending |
-| Memory feels creepy | medium | Memory Control Center exposes overview, manual add, delete and export foundation |
+| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; real OS hook is still a skeleton |
+| User trust in automation | medium | Approval Center is connected to dictation insert plans; clipboard executor requires approved status |
+| Memory feels creepy | low | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
-| Platform scope gets too large | high | Keep B10 behind B7/B8/B9 and implement in strict subtracks |
+| Platform scope gets too large | medium | B7 is now foundation complete; B8/B9/B10 should be handled as separate phases |
 | Documentation drift | medium | Keep README, ROADMAP, PROJECT_STATUS and docs index synchronized |
 | License risk from ecosystem inspiration | medium | Use clean-room implementation and explicit license review before code reuse |
 | Protected standard text risk | high | No VDE/DIN/Beuth protected text in repository or fixtures |
 
 ## Next Best Step
 
-After Dictation Insert Plan Approvals is merged, the next implementation step should be:
+B7 foundation is complete.
+
+Recommended next phase:
 
 ```text
-feat: add native Windows tray hotkey runner
+feat: start B8 SkillCompat manifest registry
 ```
 
-Expected scope:
-
-- lightweight tray runner script or sidecar
-- OS-level hotkey registration
-- event bridge to `/dictation/hotkey-runner/signal`
-- visible runner status
-- no direct insert without approval
-- tests and documentation
-
-After that:
+Alternative product-hardening path before B8:
 
 ```text
-feat: add approved clipboard insert executor
+release: build signed one-click Windows installer candidate
 ```
 
 ## Quality Gate for Future Work
@@ -239,9 +240,9 @@ feat: add approved clipboard insert executor
 Before any future PR or direct commit, check:
 
 ```text
-1. Does this support B7 Everyday Operator or a clearly documented later block?
+1. Does this support a documented roadmap block?
 2. Does it preserve RiskLevels, ConfirmationFlow, AuditLog and WindowsAllowlist?
-3. Does it make the product easier for normal Windows users?
+3. Does it make the product easier for normal Windows users or expand the ecosystem safely?
 4. Are docs updated if user-visible behavior changed?
 5. Are tests or smoke checks defined for the new behavior?
 ```
