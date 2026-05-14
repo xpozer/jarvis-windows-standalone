@@ -8,7 +8,9 @@ import { OrbStatesDemo } from "./components/OrbStatesDemo";
 import { DashboardModules } from "./components/DashboardModules";
 import { DayStartCard } from "./components/DayStartCard";
 import { TodayScheduleCard } from "./components/TodayScheduleCard";
+import { WorkspaceSwitcher } from "./components/WorkspaceSwitcher";
 import { jarvisSound } from "./sound-engine";
+import { useWorkspaces } from "./hooks/useWorkspaces";
 import "./jarvis-dashboard.css";
 import "./orb-legacy.css";
 import "./chat-window.css";
@@ -259,6 +261,7 @@ function parseSseBlock(block: string): ChatStreamEvent | null {
 }
 
 export function App() {
+  const workspaces = useWorkspaces();
   const [activeNav, setActiveNav] = useState("Dialog");
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
@@ -860,6 +863,14 @@ export function App() {
       </header>
 
       <aside className="jarvis-sidebar">
+        <section className="jarvis-sidebar-workspace" aria-label="Workspace">
+          <h3>Workspace</h3>
+          <WorkspaceSwitcher
+            workspaces={workspaces.workspaces}
+            active={workspaces.active}
+            onChange={workspaces.setActive}
+          />
+        </section>
         {navGroups.map((group) => (
           <section key={group.title}>
             <h3>{group.title}</h3>

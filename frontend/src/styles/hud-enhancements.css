@@ -151,6 +151,34 @@ html[data-jarvis-mic="active"] .jarvis-topbar-right::before {
   background: linear-gradient(180deg, var(--j-bg-1), var(--j-bg-0)) !important;
 }
 
+.jarvis-sidebar-workspace {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--j-line);
+}
+
+.jarvis-sidebar-workspace .iron-man-workspace-switcher {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: 22;
+  width: 100%;
+}
+
+.jarvis-sidebar-workspace .iron-man-workspace-trigger {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  border-color: var(--j-line);
+  background: var(--j-bg-2);
+  font-family: var(--j-font-mono);
+}
+
+.jarvis-sidebar-workspace .iron-man-workspace-menu {
+  min-width: 100%;
+  width: 100%;
+}
+
 .jarvis-nav-item {
   position: relative;
   font-family: var(--j-font-mono) !important;

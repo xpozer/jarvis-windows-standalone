@@ -155,7 +155,7 @@ Status: Started. See `ROADMAP.md` for full milestone breakdown.
 
 This is the next strategic block. It turns foundation APIs into a product a normal user can rely on every day.
 
-Current slice: B12 M2 now has per-workspace Document Chat filtering for ingest/search. Workspace selector, workspace tool permissions and first-run default workspace remain open.
+Current slice: B12 M2 now has a reusable workspace selector in the classic sidebar/Iron-Man shell and per-workspace Document Chat filtering for ingest/search. Per-workspace memory scope, workspace tool permissions and first-run default workspace remain open.
 
 ## Recently Completed
 
