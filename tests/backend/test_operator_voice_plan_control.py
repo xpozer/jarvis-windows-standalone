@@ -11,7 +11,9 @@ def test_voice_command_starts_matching_runbook(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body["tool"]})
-    runbook = runbooks.save_runbook("Morgencheck", "System pruefen", SAMPLE_STEPS, workspace_id="code")
+    runbook = runbooks.save_runbook(
+        "Morgencheck", "System pruefen", SAMPLE_STEPS, workspace_id="code"
+    )
 
     res = client.post(
         "/voice/runbook/command",
@@ -34,7 +36,9 @@ def test_voice_command_reports_latest_run_status(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
     monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body["tool"]})
-    runbook = runbooks.save_runbook("Diagnose", "Diagnose pruefen", SAMPLE_STEPS, workspace_id="code")
+    runbook = runbooks.save_runbook(
+        "Diagnose", "Diagnose pruefen", SAMPLE_STEPS, workspace_id="code"
+    )
     client.post(f"/runbooks/{runbook['id']}/run?workspace_id=code")
 
     res = client.post(
@@ -60,7 +64,9 @@ def test_voice_command_can_abort_latest_blocked_run(client, monkeypatch, tmp_pat
         "run",
         lambda body: {"ok": True, "tool_id": body["tool"], "requires_approval": True, "action": {}},
     )
-    runbook = runbooks.save_runbook("Freigabecheck", "Freigabe pruefen", SAMPLE_STEPS, workspace_id="code")
+    runbook = runbooks.save_runbook(
+        "Freigabecheck", "Freigabe pruefen", SAMPLE_STEPS, workspace_id="code"
+    )
     run = client.post(f"/runbooks/{runbook['id']}/run?workspace_id=code").json()["run"]
     assert run["status"] == "blocked"
 

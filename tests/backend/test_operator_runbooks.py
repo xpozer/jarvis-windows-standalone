@@ -1,4 +1,5 @@
 """W2 Runbook Runner — API Tests."""
+
 from __future__ import annotations
 
 SAMPLE_STEPS = [
@@ -11,7 +12,9 @@ def test_create_runbook(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
 
-    res = client.post("/runbooks", json={"title": "Test Runbook", "goal": "Alles prüfen", "steps": SAMPLE_STEPS})
+    res = client.post(
+        "/runbooks", json={"title": "Test Runbook", "goal": "Alles prüfen", "steps": SAMPLE_STEPS}
+    )
     assert res.status_code == 200
     data = res.json()
     assert data["ok"] is True
@@ -37,7 +40,9 @@ def test_get_runbook(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
 
-    create_res = client.post("/runbooks", json={"title": "Get Runbook", "goal": "Abrufen testen", "steps": []})
+    create_res = client.post(
+        "/runbooks", json={"title": "Get Runbook", "goal": "Abrufen testen", "steps": []}
+    )
     rb_id = create_res.json()["runbook"]["id"]
 
     res = client.get(f"/runbooks/{rb_id}")
@@ -52,7 +57,9 @@ def test_delete_runbook(client, monkeypatch, tmp_path):
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
 
-    create_res = client.post("/runbooks", json={"title": "Delete Runbook", "goal": "Loeschen testen", "steps": []})
+    create_res = client.post(
+        "/runbooks", json={"title": "Delete Runbook", "goal": "Loeschen testen", "steps": []}
+    )
     rb_id = create_res.json()["runbook"]["id"]
 
     del_res = client.delete(f"/runbooks/{rb_id}")
@@ -68,9 +75,13 @@ def test_start_run(client, monkeypatch, tmp_path):
     from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
-    monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
+    monkeypatch.setattr(
+        tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")}
+    )
 
-    create_res = client.post("/runbooks", json={"title": "Run Runbook", "goal": "Run starten", "steps": SAMPLE_STEPS})
+    create_res = client.post(
+        "/runbooks", json={"title": "Run Runbook", "goal": "Run starten", "steps": SAMPLE_STEPS}
+    )
     rb_id = create_res.json()["runbook"]["id"]
 
     res = client.post(f"/runbooks/{rb_id}/run")
@@ -86,9 +97,13 @@ def test_list_runs(client, monkeypatch, tmp_path):
     from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
-    monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
+    monkeypatch.setattr(
+        tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")}
+    )
 
-    create_res = client.post("/runbooks", json={"title": "Runs Runbook", "goal": "Runs auflisten", "steps": SAMPLE_STEPS})
+    create_res = client.post(
+        "/runbooks", json={"title": "Runs Runbook", "goal": "Runs auflisten", "steps": SAMPLE_STEPS}
+    )
     rb_id = create_res.json()["runbook"]["id"]
     client.post(f"/runbooks/{rb_id}/run")
 
@@ -105,9 +120,13 @@ def test_get_run(client, monkeypatch, tmp_path):
     from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
-    monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
+    monkeypatch.setattr(
+        tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")}
+    )
 
-    create_res = client.post("/runbooks", json={"title": "GetRun Runbook", "goal": "Run abrufen", "steps": SAMPLE_STEPS})
+    create_res = client.post(
+        "/runbooks", json={"title": "GetRun Runbook", "goal": "Run abrufen", "steps": SAMPLE_STEPS}
+    )
     rb_id = create_res.json()["runbook"]["id"]
     run_res = client.post(f"/runbooks/{rb_id}/run")
     run_id = run_res.json()["run"]["id"]
@@ -128,10 +147,18 @@ def test_abort_run(client, monkeypatch, tmp_path):
     monkeypatch.setattr(
         tool_engine,
         "run",
-        lambda body: {"ok": True, "tool_id": body.get("tool", ""), "requires_approval": True, "action": {}},
+        lambda body: {
+            "ok": True,
+            "tool_id": body.get("tool", ""),
+            "requires_approval": True,
+            "action": {},
+        },
     )
 
-    create_res = client.post("/runbooks", json={"title": "Abort Runbook", "goal": "Abbrechen testen", "steps": SAMPLE_STEPS})
+    create_res = client.post(
+        "/runbooks",
+        json={"title": "Abort Runbook", "goal": "Abbrechen testen", "steps": SAMPLE_STEPS},
+    )
     rb_id = create_res.json()["runbook"]["id"]
     run_res = client.post(f"/runbooks/{rb_id}/run")
     run_id = run_res.json()["run"]["id"]
@@ -148,9 +175,14 @@ def test_export_report(client, monkeypatch, tmp_path):
     from services.runtime import runbooks
 
     monkeypatch.setattr(runbooks, "DB_PATH", tmp_path / "jarvis_runtime.db")
-    monkeypatch.setattr(tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")})
+    monkeypatch.setattr(
+        tool_engine, "run", lambda body: {"ok": True, "tool_id": body.get("tool", "")}
+    )
 
-    create_res = client.post("/runbooks", json={"title": "Report Runbook", "goal": "Bericht exportieren", "steps": SAMPLE_STEPS})
+    create_res = client.post(
+        "/runbooks",
+        json={"title": "Report Runbook", "goal": "Bericht exportieren", "steps": SAMPLE_STEPS},
+    )
     rb_id = create_res.json()["runbook"]["id"]
     run_res = client.post(f"/runbooks/{rb_id}/run")
     run_id = run_res.json()["run"]["id"]

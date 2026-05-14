@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.request
 import webbrowser
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,7 +69,16 @@ def start_backend(config: DesktopAppConfig) -> subprocess.Popen[str] | None:
 
     env = os.environ.copy()
     env.setdefault("PYTHONUNBUFFERED", "1")
-    cmd = [sys.executable, "-m", "uvicorn", "backend.main:app", "--host", config.host, "--port", str(config.port)]
+    cmd = [
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "backend.main:app",
+        "--host",
+        config.host,
+        "--port",
+        str(config.port),
+    ]
     creationflags = 0
     if os.name == "nt":
         creationflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
@@ -137,10 +147,8 @@ def stop_backend(process: subprocess.Popen[str] | None) -> None:
             process.terminate()
         process.wait(timeout=8)
     except Exception:
-        try:
+        with suppress(Exception):
             process.kill()
-        except Exception:
-            pass
 
 
 def parse_args(argv: list[str] | None = None) -> DesktopAppConfig:
@@ -149,9 +157,15 @@ def parse_args(argv: list[str] | None = None) -> DesktopAppConfig:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--page", default=DEFAULT_PAGE)
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
-    parser.add_argument("--no-backend", action="store_true", help="Do not start backend automatically.")
-    parser.add_argument("--browser", action="store_true", help="Force browser fallback instead of pywebview.")
-    parser.add_argument("--dev", action="store_true", help="Show backend logs and enable webview debug mode.")
+    parser.add_argument(
+        "--no-backend", action="store_true", help="Do not start backend automatically."
+    )
+    parser.add_argument(
+        "--browser", action="store_true", help="Force browser fallback instead of pywebview."
+    )
+    parser.add_argument(
+        "--dev", action="store_true", help="Show backend logs and enable webview debug mode."
+    )
     ns = parser.parse_args(argv)
     return DesktopAppConfig(
         host=ns.host,

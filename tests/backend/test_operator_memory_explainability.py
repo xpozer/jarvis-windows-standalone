@@ -100,5 +100,7 @@ def test_memory_forget_preview_and_confirm_delete_matching_items(client, monkeyp
     assert data["deleted"]["facts"] == 1
     assert data["deleted"]["messages"] == 1
     assert memory.search_facts("Orion", workspace_id="code") == []
-    remaining_texts = [m["text"] for m in client.get(f"/memory/session/{session_id}").json()["messages"]]
+    remaining_texts = [
+        m["text"] for m in client.get(f"/memory/session/{session_id}").json()["messages"]
+    ]
     assert "Projekt Orion ist geheim." not in remaining_texts

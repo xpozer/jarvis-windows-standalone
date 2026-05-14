@@ -1,4 +1,5 @@
 """W8 Desktop Control - kontrollierte Click/Type Aktionen."""
+
 from __future__ import annotations
 
 
@@ -90,7 +91,9 @@ def test_w8_desktop_control_rejects_invalid_payload_before_approval(client, monk
 
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "jarvis_runtime.db")
 
-    bad_click = client.post("/tools/run", json={"tool": "desktop.click", "args": {"x": -1, "y": 10}})
+    bad_click = client.post(
+        "/tools/run", json={"tool": "desktop.click", "args": {"x": -1, "y": 10}}
+    )
     bad_type = client.post("/tools/run", json={"tool": "desktop.type_text", "args": {"text": ""}})
 
     assert bad_click.status_code == 400

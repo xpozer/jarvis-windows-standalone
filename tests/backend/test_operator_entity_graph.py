@@ -53,7 +53,9 @@ def test_w12_rebuild_links_open_loops_and_conversations(monkeypatch, tmp_path):
     from services import open_loops
     from services.runtime import conversations
 
-    sid = conversations.ensure_session("chat_orion", "Projekt Orion braucht Angebot", workspace_id="code")
+    sid = conversations.ensure_session(
+        "chat_orion", "Projekt Orion braucht Angebot", workspace_id="code"
+    )
     conversations.append_message(sid, "operator", "Projekt Orion braucht ein neues Angebot.")
     open_loops.create_open_loop({"title": "Projekt Orion Angebot klaeren", "workspace_id": "code"})
 
@@ -76,7 +78,15 @@ def test_w12_forget_preview_lists_affected_sources(monkeypatch, tmp_path):
     from services import open_loops
     from services.runtime import conversations, memory
 
-    client.post("/entities", json={"entity_type": "project", "name": "Projekt Orion", "aliases": ["Orion"], "workspace_id": "code"})
+    client.post(
+        "/entities",
+        json={
+            "entity_type": "project",
+            "name": "Projekt Orion",
+            "aliases": ["Orion"],
+            "workspace_id": "code",
+        },
+    )
     memory.add_fact("Projekt Orion nutzt lokale Freigaben.", workspace_id="code")
     sid = conversations.ensure_session("chat_orion", "Orion Verlauf", workspace_id="code")
     conversations.append_message(sid, "operator", "Orion muss im Bericht stehen.")
@@ -94,8 +104,7 @@ def test_w12_forget_preview_lists_affected_sources(monkeypatch, tmp_path):
 def test_w12_context_bundle_includes_entities(monkeypatch, tmp_path):
     _client_with_temp_store(monkeypatch, tmp_path)
 
-    from services import context_assembly
-    from services import entities
+    from services import context_assembly, entities
 
     entities.upsert_entity(
         entity_type="project",

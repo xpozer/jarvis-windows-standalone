@@ -23,14 +23,18 @@ def test_w13_feedback_includes_last_context_entity(monkeypatch, tmp_path):
 
     from services import context_assembly, entities
 
-    entities.upsert_entity(entity_type="project", name="Projekt Orion", aliases=["Orion"], workspace_id="code")
+    entities.upsert_entity(
+        entity_type="project", name="Projekt Orion", aliases=["Orion"], workspace_id="code"
+    )
     context_assembly.build_bundle("Was ist bei Orion offen?", workspace_id="code")
 
     res = client.get("/operator/feedback?workspace_id=code")
     assert res.status_code == 200
     data = res.json()
     assert data["ok"] is True
-    assert any(item["kind"] == "entity" and "Projekt Orion" in item["title"] for item in data["items"])
+    assert any(
+        item["kind"] == "entity" and "Projekt Orion" in item["title"] for item in data["items"]
+    )
 
 
 def test_w13_feedback_shows_pending_actions(monkeypatch, tmp_path):
@@ -48,7 +52,12 @@ def test_w13_feedback_shows_pending_actions(monkeypatch, tmp_path):
     res = client.get("/operator/feedback/latest?workspace_id=code")
     assert res.status_code == 200
     items = res.json()["items"]
-    assert any(item["kind"] == "approval" and item["status"] == "pending" and item["source"] == f"action:{action['id']}" for item in items)
+    assert any(
+        item["kind"] == "approval"
+        and item["status"] == "pending"
+        and item["source"] == f"action:{action['id']}"
+        for item in items
+    )
 
 
 def test_w13_feedback_filters_open_loops_by_workspace(monkeypatch, tmp_path):
@@ -56,7 +65,9 @@ def test_w13_feedback_filters_open_loops_by_workspace(monkeypatch, tmp_path):
 
     from services import open_loops
 
-    open_loops.create_open_loop({"title": "Orion Bericht pruefen", "workspace_id": "code", "priority": "high"})
+    open_loops.create_open_loop(
+        {"title": "Orion Bericht pruefen", "workspace_id": "code", "priority": "high"}
+    )
     open_loops.create_open_loop({"title": "Private Rechnung pruefen", "workspace_id": "privat"})
 
     res = client.get("/operator/feedback?workspace_id=code")
@@ -70,11 +81,22 @@ def test_w13_feedback_maps_audit_errors(monkeypatch, tmp_path):
 
     from services.runtime.audit import audit
 
-    audit("tools", "tool.run.error", "Tool fehlgeschlagen", "high", {"workspace_id": "code", "tool": "filesystem.write"})
+    audit(
+        "tools",
+        "tool.run.error",
+        "Tool fehlgeschlagen",
+        "high",
+        {"workspace_id": "code", "tool": "filesystem.write"},
+    )
 
     res = client.get("/operator/feedback?workspace_id=code")
     items = res.json()["items"]
-    assert any(item["kind"] == "error" and item["status"] == "error" and item["title"] == "Tool fehlgeschlagen" for item in items)
+    assert any(
+        item["kind"] == "error"
+        and item["status"] == "error"
+        and item["title"] == "Tool fehlgeschlagen"
+        for item in items
+    )
 
 
 def test_w13_feedback_empty_sources_are_stable(monkeypatch, tmp_path):

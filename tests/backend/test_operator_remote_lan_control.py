@@ -47,7 +47,9 @@ def test_remote_ping_requires_valid_token(client, monkeypatch, tmp_path):
     token = client.post("/remote/enable", json={"label": "Tablet"}).json()["token"]
 
     assert client.get("/remote/ping").status_code == 401
-    assert client.get("/remote/ping", headers={"X-JARVIS-REMOTE-TOKEN": "falsch"}).status_code == 403
+    assert (
+        client.get("/remote/ping", headers={"X-JARVIS-REMOTE-TOKEN": "falsch"}).status_code == 403
+    )
 
     ok = client.get("/remote/ping", headers={"X-JARVIS-REMOTE-TOKEN": token})
     assert ok.status_code == 200
@@ -66,4 +68,6 @@ def test_remote_disable_revokes_token(client, monkeypatch, tmp_path):
 
     assert disabled.status_code == 200
     assert disabled.json()["enabled"] is False
-    assert client.get("/remote/ping", headers={"Authorization": f"Bearer {token}"}).status_code == 403
+    assert (
+        client.get("/remote/ping", headers={"Authorization": f"Bearer {token}"}).status_code == 403
+    )

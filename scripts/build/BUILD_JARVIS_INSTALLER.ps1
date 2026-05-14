@@ -1,85 +1,103 @@
 param(
-    [string]$Configuration = "Release",
-    [switch]$SkipExeBuild,
-    [switch]$SkipInstallerBuild,
-    [switch]$Sign,
-    [string]$CertificateThumbprint = $env:JARVIS_SIGN_CERT_THUMBPRINT,
-    [string]$TimestampServer = "http://timestamp.digicert.com"
+  [string]$Configuration = "Release",
+  [switch]$SkipExeBuild,
+  [switch]$SkipInstallerBuild,
+  [switch]$SkipFrontendBuild,
+  [switch]$Sign,
+  [string]$CertificateThumbprint = $env:JARVIS_SIGN_CERT_THUMBPRINT,
+  [string]$TimestampServer = "http://timestamp.digicert.com",
+  [string]$ReleaseDir = "release"
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
-$DistDir = Join-Path $Root "dist"
-$ReleaseDir = Join-Path $Root "release"
-$SpecFile = Join-Path $Root "scripts\build\JARVIS_DESKTOP_APP.spec"
-$InnoScript = Join-Path $Root "installer\inno\JARVIS.iss"
-$InnoCompiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-if (-not (Test-Path $InnoCompiler)) {
-    $InnoCompiler = "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
-}
+$DistPath = Join-Path $Root "dist"
+$ReleasePath = Join-Path $Root $ReleaseDir
+$InstallerScript = Join-Path $Root "installer\inno\JARVIS.iss"
+$ExePath = Join-Path $DistPath "JARVIS.exe"
 
 function Write-Step {
-    param([string]$Message)
-    Write-Host ""
-    Write-Host "==> $Message" -ForegroundColor Cyan
+  param([string]$Message)
+  Write-Host ""
+  Write-Host "==> $Message" -ForegroundColor Cyan
 }
 
-function Assert-Command {
-    param([string]$CommandName, [string]$Hint)
-    if (-not (Get-Command $CommandName -ErrorAction SilentlyContinue)) {
-        throw "$CommandName was not found. $Hint"
-    }
+function Invoke-FrontendBuild {
+  if($SkipFrontendBuild){ return }
+  $frontend = Join-Path $Root "frontend"
+  if(-not (Test-Path (Join-Path $frontend "package.json"))){ return }
+
+  Push-Location $frontend
+  try {
+    if(Test-Path "package-lock.json"){ npm ci } else { npm install }
+    npm run build
+  } finally {
+    Pop-Location
+  }
 }
 
-New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
-New-Item -ItemType Directory -Force -Path $ReleaseDir | Out-Null
+function Get-InnoCompiler {
+  $command = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+  if($command){ return $command.Source }
 
-Write-Step "Checking Python environment"
-Assert-Command "python" "Install Python 3.11 or 3.12 and activate the project virtual environment."
-python --version
+  $candidates = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+  )
+  foreach($candidate in $candidates){
+    if($candidate -and (Test-Path $candidate -PathType Leaf)){ return $candidate }
+  }
 
-if (-not $SkipExeBuild) {
-    Write-Step "Installing desktop build dependencies"
-    python -m pip install --upgrade pip
-    python -m pip install -e ".[desktop]"
-
-    Write-Step "Building JARVIS.exe with PyInstaller"
-    python -m PyInstaller $SpecFile --clean --noconfirm
-
-    $Exe = Join-Path $DistDir "JARVIS.exe"
-    if (-not (Test-Path $Exe)) {
-        throw "Expected executable was not created: $Exe"
-    }
-
-    Write-Host "Built executable: $Exe" -ForegroundColor Green
-
-    if ($Sign) {
-        Write-Step "Signing JARVIS.exe"
-        & (Join-Path $Root "scripts\build\SIGN_JARVIS_ARTIFACT.ps1") -Path $Exe -CertificateThumbprint $CertificateThumbprint -TimestampServer $TimestampServer
-    }
+  throw "ISCC.exe not found. Install Inno Setup 6 or add it to PATH."
 }
 
-if (-not $SkipInstallerBuild) {
-    Write-Step "Checking Inno Setup"
-    if (-not (Test-Path $InnoCompiler)) {
-        throw "Inno Setup compiler not found. Install Inno Setup 6: https://jrsoftware.org/isinfo.php"
-    }
+Write-Host "JARVIS Installer Build" -ForegroundColor Cyan
+Write-Host "Root: $Root" -ForegroundColor DarkGray
+Write-Host "Configuration: $Configuration" -ForegroundColor DarkGray
 
-    Write-Step "Building installer"
-    & $InnoCompiler $InnoScript "/DSourceDir=$DistDir" "/DOutputDir=$ReleaseDir"
+New-Item -ItemType Directory -Force -Path $DistPath, $ReleasePath | Out-Null
 
-    $Installer = Get-ChildItem $ReleaseDir -Filter "JARVIS-Setup-*.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-    if (-not $Installer) {
-        throw "Installer was not created in $ReleaseDir"
-    }
+Invoke-FrontendBuild
 
-    Write-Host "Built installer: $($Installer.FullName)" -ForegroundColor Green
+if(-not $SkipExeBuild){
+  Write-Step "Installing desktop build dependencies"
+  python -m pip install --upgrade pip
+  pip install -e ".[desktop]"
 
-    if ($Sign) {
-        Write-Step "Signing installer"
-        & (Join-Path $Root "scripts\build\SIGN_JARVIS_ARTIFACT.ps1") -Path $Installer.FullName -CertificateThumbprint $CertificateThumbprint -TimestampServer $TimestampServer
-    }
+  Write-Step "Building JARVIS.exe with PyInstaller"
+  python -m PyInstaller scripts\build\JARVIS_DESKTOP_APP.spec --clean --noconfirm
 }
 
-Write-Step "Build complete"
-Write-Host "Output directory: $ReleaseDir" -ForegroundColor Green
+if(-not (Test-Path $ExePath -PathType Leaf)){
+  throw "Desktop executable missing: $ExePath"
+}
+
+if($Sign){
+  Write-Step "Signing JARVIS.exe"
+  & (Join-Path $PSScriptRoot "SIGN_JARVIS_ARTIFACT.ps1") -Path $ExePath -CertificateThumbprint $CertificateThumbprint -TimestampServer $TimestampServer
+}
+
+if(-not $SkipInstallerBuild){
+  Write-Step "Building installer with Inno Setup"
+  $iscc = Get-InnoCompiler
+  & $iscc "/DSourceDir=$DistPath" "/DOutputDir=$ReleasePath" $InstallerScript
+
+  $installer = Get-ChildItem -Path $ReleasePath -Filter "JARVIS-Setup-*.exe" |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1
+
+  if(-not $installer){
+    throw "Installer build finished without creating JARVIS-Setup-*.exe"
+  }
+
+  if($Sign){
+    Write-Step "Signing installer"
+    & (Join-Path $PSScriptRoot "SIGN_JARVIS_ARTIFACT.ps1") -Path $installer.FullName -CertificateThumbprint $CertificateThumbprint -TimestampServer $TimestampServer
+  }
+
+  Write-Host "Installer:   $($installer.FullName)" -ForegroundColor Green
+}
+
+Write-Host "Desktop EXE: $ExePath" -ForegroundColor Green

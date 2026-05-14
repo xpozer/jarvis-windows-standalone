@@ -55,7 +55,9 @@ def test_b7_approval_requires_title(client, monkeypatch, tmp_path):
 
 def test_b7_approval_approve(client, monkeypatch, tmp_path):
     patch_approval_file(monkeypatch, tmp_path)
-    approval = client.post("/approvals", json={"title": "Approve me", "risk_level": "low"}).json()["approval"]
+    approval = client.post("/approvals", json={"title": "Approve me", "risk_level": "low"}).json()[
+        "approval"
+    ]
 
     response = client.post(f"/approvals/{approval['id']}/approve", json={"reason": "looks safe"})
 
@@ -68,7 +70,9 @@ def test_b7_approval_approve(client, monkeypatch, tmp_path):
 
 def test_b7_approval_deny(client, monkeypatch, tmp_path):
     patch_approval_file(monkeypatch, tmp_path)
-    approval = client.post("/approvals", json={"title": "Deny me", "risk_level": "high"}).json()["approval"]
+    approval = client.post("/approvals", json={"title": "Deny me", "risk_level": "high"}).json()[
+        "approval"
+    ]
 
     response = client.post(f"/approvals/{approval['id']}/deny", json={"reason": "too risky"})
 

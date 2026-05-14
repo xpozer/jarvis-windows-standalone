@@ -31,7 +31,13 @@ def test_b7_document_chat_ingests_text_file(client, monkeypatch, tmp_path):
 
     response = client.post(
         "/document-chat/documents",
-        files={"file": ("example.txt", b"This document explains JARVIS local document chat.", "text/plain")},
+        files={
+            "file": (
+                "example.txt",
+                b"This document explains JARVIS local document chat.",
+                "text/plain",
+            )
+        },
     )
 
     assert response.status_code == 200
@@ -68,10 +74,18 @@ def test_b7_document_chat_ask_uses_sources(client, monkeypatch, tmp_path):
 
     client.post(
         "/document-chat/documents",
-        files={"file": ("manual.txt", b"JARVIS can answer local document questions with source IDs.", "text/plain")},
+        files={
+            "file": (
+                "manual.txt",
+                b"JARVIS can answer local document questions with source IDs.",
+                "text/plain",
+            )
+        },
     )
 
-    response = client.post("/document-chat/ask", json={"question": "What can JARVIS answer?", "limit": 4})
+    response = client.post(
+        "/document-chat/ask", json={"question": "What can JARVIS answer?", "limit": 4}
+    )
 
     assert response.status_code == 200
     data = response.json()

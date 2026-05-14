@@ -27,7 +27,9 @@ def test_w16_template_can_be_created_and_listed(monkeypatch, tmp_path):
             "name": "Systemdiagnose",
             "description": "Kurzer lokaler Check",
             "workspace_id": "code",
-            "steps": [{"tool": "diagnostics.run_check", "title": "Diagnose", "args": {"scope": "basic"}}],
+            "steps": [
+                {"tool": "diagnostics.run_check", "title": "Diagnose", "args": {"scope": "basic"}}
+            ],
         },
     )
 
@@ -43,7 +45,10 @@ def test_w16_template_can_be_created_and_listed(monkeypatch, tmp_path):
 
 def test_w16_patch_increments_template_version(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
-    template_id = client.post("/operator/templates", json={"name": "Diag", "workspace_id": "code", "steps": [{"tool": "diagnostics.run_check"}]}).json()["template"]["id"]
+    template_id = client.post(
+        "/operator/templates",
+        json={"name": "Diag", "workspace_id": "code", "steps": [{"tool": "diagnostics.run_check"}]},
+    ).json()["template"]["id"]
 
     patched = client.patch(f"/operator/templates/{template_id}", json={"description": "Neu"})
 
@@ -56,7 +61,12 @@ def test_w16_disabled_template_cannot_run(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
     template_id = client.post(
         "/operator/templates",
-        json={"name": "Diag", "workspace_id": "code", "enabled": False, "steps": [{"tool": "diagnostics.run_check"}]},
+        json={
+            "name": "Diag",
+            "workspace_id": "code",
+            "enabled": False,
+            "steps": [{"tool": "diagnostics.run_check"}],
+        },
     ).json()["template"]["id"]
 
     res = client.post(f"/operator/templates/{template_id}/run")
@@ -68,7 +78,11 @@ def test_w16_template_run_creates_plan_and_timeline(monkeypatch, tmp_path):
     client = _client_with_temp_store(monkeypatch, tmp_path)
     template_id = client.post(
         "/operator/templates",
-        json={"name": "Diag", "workspace_id": "code", "steps": [{"tool": "diagnostics.run_check", "title": "Diagnose"}]},
+        json={
+            "name": "Diag",
+            "workspace_id": "code",
+            "steps": [{"tool": "diagnostics.run_check", "title": "Diagnose"}],
+        },
     ).json()["template"]["id"]
 
     run = client.post(f"/operator/templates/{template_id}/run").json()
@@ -87,7 +101,13 @@ def test_w16_high_risk_template_blocks_for_approval(monkeypatch, tmp_path):
         json={
             "name": "Datei schreiben",
             "workspace_id": "code",
-            "steps": [{"tool": "filesystem.write_text", "title": "Schreiben", "args": {"path": "x.txt", "content": "hi"}}],
+            "steps": [
+                {
+                    "tool": "filesystem.write_text",
+                    "title": "Schreiben",
+                    "args": {"path": "x.txt", "content": "hi"},
+                }
+            ],
         },
     ).json()["template"]["id"]
 
