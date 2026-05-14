@@ -234,6 +234,8 @@ def root():
         "approvals_page": "/approvals.html",
         "memory_control": "/memory/control",
         "memory_page": "/memory.html",
+        "friendly_diagnostics": "/diagnostics/friendly",
+        "diagnostics_page": "/diagnostics.html",
         "hint": "Frontend Build fehlt. Bitte FIRST_SETUP.bat ausfuehren.",
     }
 
@@ -286,6 +288,14 @@ def frontend_memory_control():
     return {"status": "jarvis-memory.html fehlt"}
 
 
+@app.get("/diagnostics.html", include_in_schema=False)
+def frontend_friendly_diagnostics():
+    candidate = FRONTEND_PUBLIC / "jarvis-diagnostics.html"
+    if candidate.exists():
+        return FileResponse(candidate)
+    return {"status": "jarvis-diagnostics.html fehlt"}
+
+
 @app.get("/diagnose.html", include_in_schema=False)
 def frontend_diagnose():
     if FRONTEND_DIST.joinpath("diagnose.html").exists():
@@ -311,7 +321,7 @@ def spa_fallback(full_path: str):
         "workspaces", "desktop/", "remote/", "open-loops/", "vault/", "entities/", "operator/",
         "credential-vault/", "first-run/", "first-run.html", "dictation/", "dictate.html",
         "document-chat/", "documents.html", "research/", "research.html", "approvals/", "approvals.html",
-        "memory/", "memory.html",
+        "memory/", "memory.html", "diagnostics.html",
     )):
         raise HTTPException(404, "Not Found")
     candidate = FRONTEND_DIST / full_path

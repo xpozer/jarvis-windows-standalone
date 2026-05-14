@@ -103,7 +103,8 @@ Core workstreams:
 | Approval Center | high | implemented foundation |
 | Read / Draft / Execute UX language | high | partially implemented in B7 surfaces |
 | Memory control center | high | implemented foundation |
-| Friendly DiagCenter messages | high | planned |
+| Friendly DiagCenter messages | high | implemented foundation |
+| Global dictation hotkey prototype | high | planned |
 
 ### B8 SkillCompat
 
@@ -164,6 +165,7 @@ docs/b10-platform-expansion.md
 | `docs/b7-browser-research-source-capture.md` | browser research source capture foundation |
 | `docs/b7-approval-center-foundation.md` | approval center foundation |
 | `docs/b7-memory-control-center-foundation.md` | memory control center foundation |
+| `docs/b7-friendly-diagcenter-messages.md` | friendly DiagCenter messages foundation |
 | `docs/b10-platform-expansion.md` | B10 consumer platform expansion |
 | `docs/architecture/B7_SKILLCOMPAT.md` | SkillCompat architecture |
 | `docs/architecture/B8_INDUSTRIAL_PLUGIN.md` | IndustrialPlugin architecture |
@@ -183,18 +185,19 @@ docs/b10-platform-expansion.md
 | PR #109 Browser Research Source Capture | merged into `main` |
 | PR #110 Approval Center Foundation | merged into `main` |
 | PR #111 B10 Platform Expansion roadmap | merged into `main` |
-| Memory Control Center Foundation | in progress in bundled B7 PR |
+| PR #112 Memory Control Center Foundation | merged into `main` |
+| Friendly DiagCenter Messages | in progress in bundled B7 PR |
 
 ## Risks
 
 | Risk | Assessment | Mitigation |
 |---|---|---|
-| Product still feels too technical | medium | First-run, dictation, document chat, research, approvals and memory pages now provide user-facing flows |
-| Setup friction blocks adoption | high | One-click setup and friendly DiagCenter are still B7 priorities; B10 installer deepens this |
+| Product still feels too technical | low | First-run, dictation, document chat, research, approvals, memory and diagnostics pages now provide user-facing flows |
+| Setup friction blocks adoption | high | One-click setup is still a priority; Friendly DiagCenter now reduces troubleshooting friction |
 | Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
 | Voice and dictation reliability | medium | Push-to-talk baseline, browser recording and Whisper draft review are implemented; native hotkey still pending |
-| User trust in automation | medium | Approval Center foundation now exists; execution integration still pending |
-| Memory feels creepy | medium | Memory Control Center now exposes overview, manual add, delete and export foundation |
+| User trust in automation | medium | Approval Center foundation exists; execution integration still pending |
+| Memory feels creepy | medium | Memory Control Center exposes overview, manual add, delete and export foundation |
 | Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
 | Research result quality | medium | Current search is lightweight; full-page fetch and source scoring are future layers |
 | Platform scope gets too large | high | Keep B10 behind B7/B8/B9 and implement in strict subtracks |
@@ -204,25 +207,25 @@ docs/b10-platform-expansion.md
 
 ## Next Best Step
 
-After Memory Control Center foundation is merged, the next implementation step should be:
+After Friendly DiagCenter Messages is merged, the next implementation step should be:
 
 ```text
-feat: add Friendly DiagCenter messages
+feat: add global dictation hotkey prototype
 ```
 
 Expected scope:
 
-- user-facing diagnostic summary endpoint
-- severity labels in plain language
-- suggested next steps
-- repair hints with RiskLevel
-- standalone `/diagnostics.html` or improved `/diagnose.html` page
-- tests and documentation
+- native Windows hotkey runner prototype
+- configurable hotkey from existing dictation hotkey state
+- push-to-talk event bridge
+- status endpoint
+- safe fallback to clipboard review
+- no direct app insertion without Approval Center path
 
 After that:
 
 ```text
-feat: add global dictation hotkey prototype
+feat: connect dictation insert plans to Approval Center
 ```
 
 ## Quality Gate for Future Work

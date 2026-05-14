@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS Friendly Diagnostics</title>
+  <style>
+    :root { color-scheme: dark; --bg:#061019; --panel:rgba(9,22,34,.84); --line:rgba(0,212,255,.32); --text:#e6f1ff; --muted:#8aa1bd; --accent:#00d4ff; --ok:#00ff88; --warn:#ffcc66; --bad:#ff6b6b; --action:#ff9f43; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at 20% 0%,rgba(0,212,255,.18),transparent 34rem),radial-gradient(circle at 90% 18%,rgba(255,204,102,.12),transparent 28rem),linear-gradient(145deg,#03070d,var(--bg)); color:var(--text); }
+    main { width:min(1180px,calc(100vw - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:grid; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); letter-spacing:.22em; text-transform:uppercase; font-size:12px; }
+    h1 { margin:0; font-size:clamp(32px,5vw,64px); line-height:1; }
+    .lead { max-width:860px; color:var(--muted); font-size:18px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:22px; }
+    .card { border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 80px rgba(0,0,0,.32), inset 0 0 30px rgba(0,212,255,.04); border-radius:22px; padding:24px; backdrop-filter:blur(18px); }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+    button { border:1px solid rgba(0,212,255,.42); border-radius:999px; padding:12px 18px; background:rgba(0,212,255,.12); color:var(--text); font-weight:700; cursor:pointer; }
+    button.primary { color:#00131c; background:linear-gradient(135deg,var(--accent),var(--ok)); border:0; }
+    .box { margin-top:18px; padding:14px; border-radius:14px; border:1px solid rgba(138,161,189,.16); background:rgba(0,0,0,.18); color:var(--muted); white-space:pre-wrap; line-height:1.5; }
+    .item { padding:14px; border:1px solid rgba(138,161,189,.18); border-radius:16px; margin-top:12px; background:rgba(255,255,255,.03); }
+    .item h3 { margin:0 0 8px; color:var(--text); }
+    .meta { color:var(--muted); font-size:13px; }
+    .ok { color:var(--ok); } .warning { color:var(--warn); } .action_needed { color:var(--action); } .critical { color:var(--bad); }
+    .pill-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .pill { border:1px solid rgba(0,212,255,.24); border-radius:999px; padding:8px 10px; color:var(--muted); font-size:13px; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} main{padding:28px 0;} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">B7 Friendly DiagCenter</div>
+      <h1>Understand what is wrong and what to do next.</h1>
+      <p class="lead">Technical diagnostics are translated into normal language with severity, next steps and repair hints.</p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Overview</h2>
+        <div class="actions">
+          <button class="primary" id="refresh">Run friendly diagnostics</button>
+          <button id="technical">Open technical diagnostics</button>
+        </div>
+        <div class="box" id="summary">Loading diagnostics...</div>
+        <div class="box" id="focus">Focus items will appear here.</div>
+        <div class="pill-list">
+          <span class="pill ok">Plain language</span>
+          <span class="pill warning">Next steps</span>
+          <span class="pill action_needed">Repair hints</span>
+          <span class="pill critical">RiskLevel visible</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Checks</h2>
+        <div id="items" class="box">No checks loaded yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const summaryEl = document.getElementById("summary");
+    const focusEl = document.getElementById("focus");
+    const itemsEl = document.getElementById("items");
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]));
+    }
+
+    function renderItems(items) {
+      if (!items || !items.length) { itemsEl.innerHTML = "No diagnostic checks returned."; return; }
+      itemsEl.innerHTML = items.map(item => `
+        <div class="item">
+          <h3><span class="${escapeHtml(item.severity)}">${escapeHtml(item.severity)}</span> · ${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.explanation)}</p>
+          <div class="meta">Next steps:</div>
+          <ol>${(item.next_steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+          <div class="meta">Repair: ${escapeHtml(item.repair_hint && item.repair_hint.label)} | RiskLevel: ${escapeHtml(item.repair_hint && item.repair_hint.risk_level)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderFocus(items) {
+      if (!items || !items.length) { focusEl.textContent = "No urgent focus item. JARVIS looks healthy."; return; }
+      focusEl.textContent = items.map((item, index) => `${index + 1}. ${item.title}\n${item.explanation}\nRiskLevel: ${item.repair_hint && item.repair_hint.risk_level}`).join("\n\n");
+    }
+
+    async function refresh() {
+      summaryEl.textContent = "Running diagnostics...";
+      try {
+        const res = await fetch("/diagnostics/friendly", { cache:"no-store" });
+        const data = await res.json();
+        summaryEl.textContent = `${data.headline}\n\nStatus: ${data.status}\nTotal: ${data.counts.total}\nOK: ${data.counts.ok}\nWarnings: ${data.counts.warning}\nAction needed: ${data.counts.action_needed}\nCritical: ${data.counts.critical}`;
+        renderFocus(data.recommended_focus || []);
+        renderItems(data.items || []);
+      } catch (err) {
+        summaryEl.textContent = `Could not run diagnostics: ${err}`;
+      }
+    }
+
+    document.getElementById("refresh").addEventListener("click", refresh);
+    document.getElementById("technical").addEventListener("click", () => { window.location.href = "/diagnose.html"; });
+    refresh();
+  </script>
+</body>
+</html>
