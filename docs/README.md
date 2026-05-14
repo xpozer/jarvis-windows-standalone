@@ -9,7 +9,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | Document | Purpose |
 |---|---|
 | [`../README.md`](../README.md) | project front page and Everyday Operator positioning |
-| [`../ROADMAP.md`](../ROADMAP.md) | B1 to B10 roadmap with B7 as current implementation priority |
+| [`../ROADMAP.md`](../ROADMAP.md) | B1 to B10 roadmap with B7 foundation complete |
 | [`../PROJECT_STATUS.md`](../PROJECT_STATUS.md) | current project status and open risks |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | versioned changes |
 | [`../LAUNCH.md`](../LAUNCH.md) | 90-day launch plan |
@@ -21,6 +21,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | Document | Purpose |
 |---|---|
 | [`architecture/B7_EVERYDAY_OPERATOR.md`](architecture/B7_EVERYDAY_OPERATOR.md) | mass adoption architecture for everyday Windows users |
+| [`b7-completion.md`](b7-completion.md) | B7 Everyday Operator foundation completion summary and smoke test |
 | [`b7-first-run-foundation.md`](b7-first-run-foundation.md) | B7 first-run setup state, endpoints and audit events |
 | [`b7-dictate-anywhere-foundation.md`](b7-dictate-anywhere-foundation.md) | B7 dictation state, draft and review-first insert foundation |
 | [`b7-global-dictation-hotkey-prototype.md`](b7-global-dictation-hotkey-prototype.md) | B7 global dictation hotkey prototype with safe signal bridge |
