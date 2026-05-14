@@ -30,7 +30,6 @@ export interface IronManShellProps {
   orbSignal: OrbEventSignal | null;
   typingActivity: number;
   thinking: boolean;
-  onSwitchToClassic: () => void;
   onSubmit?: (command: BusCommand) => void | Promise<void>;
   conversation?: StreamMessage[];
 }
