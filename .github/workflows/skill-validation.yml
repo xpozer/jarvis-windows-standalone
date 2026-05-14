@@ -40,19 +40,20 @@ jobs:
             $files = Get-ChildItem -Recurse -Path "src/skills/community" -Include *.yml,*.yaml -ErrorAction SilentlyContinue
             foreach ($file in $files) {
               Write-Host "Found manifest candidate: $($file.FullName)"
-              python - <<'PY'
-import sys, yaml, pathlib
-path = pathlib.Path(sys.argv[1])
-data = yaml.safe_load(path.read_text(encoding='utf-8'))
-required = ['name', 'version', 'description', 'license', 'permissions', 'inputs', 'outputs', 'examples', 'tags']
-missing = [key for key in required if key not in data]
-if missing:
-    raise SystemExit(f'{path}: missing required fields: {missing}')
-valid_risks = {'low', 'medium', 'high'}
-risk = data.get('risk_level') or data.get('x_jarvis_risk_level')
-if risk and risk not in valid_risks:
-    raise SystemExit(f'{path}: invalid risk_level {risk}')
-PY
+              $script = @(
+                "import sys, yaml, pathlib",
+                "path = pathlib.Path(sys.argv[1])",
+                "data = yaml.safe_load(path.read_text(encoding='utf-8'))",
+                "required = ['name', 'version', 'description', 'license', 'permissions', 'inputs', 'outputs', 'examples', 'tags']",
+                "missing = [key for key in required if key not in data]",
+                "if missing:",
+                "    raise SystemExit(f'{path}: missing required fields: {missing}')",
+                "valid_risks = {'low', 'medium', 'high'}",
+                "risk = data.get('risk_level') or data.get('x_jarvis_risk_level')",
+                "if risk and risk not in valid_risks:",
+                "    raise SystemExit(f'{path}: invalid risk_level {risk}')"
+              ) -join "`n"
+              $script | python - $file.FullName
             }
           }
 
