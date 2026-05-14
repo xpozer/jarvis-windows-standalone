@@ -337,16 +337,16 @@ Out of scope:
 
 Estimated effort: 8 person-days
 
-- [ ] Add Pydantic models for skill manifests.
-- [ ] Add schema version compatibility check.
-- [ ] Add source metadata: catalog, URL, checksum, installed_at.
-- [ ] Add permission-to-RiskLevel mapper.
-- [ ] Add local skill registry storage.
-- [ ] Add read-only API for installed skills.
-- [ ] Add AuditLog event `SkillInstalled`.
+- [x] Add Pydantic models for skill manifests.
+- [x] Add schema version compatibility check.
+- [x] Add source metadata: catalog, URL, checksum, installed_at.
+- [x] Add permission-to-RiskLevel mapper.
+- [x] Add local skill registry storage.
+- [x] Add read-only API for installed skills.
+- [x] Add AuditLog event `SkillInstalled`.
 - [ ] Add DiagCenter malformed-manifest check.
-- [ ] Add tests for valid and invalid manifests.
-- [ ] Add contributor documentation for manifests.
+- [x] Add tests for valid and invalid manifests.
+- [x] Add contributor documentation for manifests.
 
 ### M2: Sandbox Execution and ConfirmationFlow
 

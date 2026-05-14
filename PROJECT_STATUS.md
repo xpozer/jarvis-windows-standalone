@@ -127,12 +127,18 @@ docs/b7-release-checklist.md
 
 ### B8 SkillCompat
 
-Status: planned, next strategic phase after B7 product hardening
+Status: started, next strategic phase after B7 product hardening
 
 Goal:
 
 ```text
 Load and execute agentskills.io-style skills through JARVIS with manifest validation, sandboxing, RiskLevel mapping, ConfirmationFlow and AuditLog.
+```
+
+Current foundation:
+
+```text
+B8 Manifest Registry slice started: Pydantic manifest models, permission-to-RiskLevel mapping, local installed skill registry, read-only compat API and SkillInstalled AuditLog event.
 ```
 
 ### B9 IndustrialPlugin

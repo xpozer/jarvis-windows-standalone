@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 
 Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstand B1 bis B6 und den Build Versionen von JARVIS.
 
+## [Unreleased]
+
+### Added
+
+- B8 SkillCompat Manifest Registry foundation: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local installed skill registry and compat endpoints under `/skills/compat/*`.
+- `SkillInstalled` AuditLog event for validated compatible skill installs.
+- B8 manifest registry documentation and tests for valid manifests, invalid manifests and risk escalation.
+
 ## [B6.10.0] - 2026-05-09
 
 ### Added

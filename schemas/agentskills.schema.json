@@ -3,7 +3,7 @@
   "$id": "https://jarvis.local/schemas/agentskills.schema.json",
   "title": "JARVIS agentskills.io-compatible skill manifest",
   "type": "object",
-  "required": ["schema_version", "name", "version", "description", "author", "license", "risk_level", "permissions", "inputs", "outputs", "examples", "tags"],
+  "required": ["schema_version", "name", "version", "description", "author", "license", "permissions", "inputs", "outputs", "examples", "tags"],
   "additionalProperties": true,
   "properties": {
     "schema_version": {"type": "string"},

@@ -36,6 +36,7 @@ The root `README.md` explains the product direction. This index helps contributo
 | [`b7-approval-center-foundation.md`](b7-approval-center-foundation.md) | B7 pending action review, RiskLevel display and approval decisions |
 | [`b7-memory-control-center-foundation.md`](b7-memory-control-center-foundation.md) | B7 visible memory, fact creation, deletion and export controls |
 | [`b7-friendly-diagcenter-messages.md`](b7-friendly-diagcenter-messages.md) | B7 plain-language DiagCenter summaries, next steps and repair hints |
+| [`b8-skillcompat-manifest-registry.md`](b8-skillcompat-manifest-registry.md) | B8 SkillCompat manifest registry foundation |
 | [`b10-platform-expansion.md`](b10-platform-expansion.md) | B10 consumer platform expansion after B7/B8/B9 |
 | [`architecture/B7_SKILLCOMPAT.md`](architecture/B7_SKILLCOMPAT.md) | agentskills.io-compatible skill runtime architecture, now strategically B8 |
 | [`architecture/B8_INDUSTRIAL_PLUGIN.md`](architecture/B8_INDUSTRIAL_PLUGIN.md) | industrial plugin architecture, now strategically B9 |
