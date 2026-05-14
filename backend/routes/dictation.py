@@ -153,6 +153,18 @@ async def api_dictation_create_insert_plan(draft_id: str, req: Request):
     return result
 
 
+@router.post("/insert-plans/{plan_id}/approval")
+async def api_dictation_request_insert_plan_approval(plan_id: str, req: Request):
+    body = await read_body(req)
+    result = dictation.request_insert_plan_approval(
+        plan_id=plan_id,
+        reason=str(body.get("reason") or ""),
+    )
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("error") or "insert plan not found")
+    return result
+
+
 @router.get("/insert-plans")
 def api_dictation_insert_plans(limit: int = 20):
     return {"ok": True, "plans": dictation.list_insert_plans(limit)}
