@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,6 +13,7 @@ import audit_log as audit
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from config import DATA_DIR
+from services import approval_center
 
 SCHEMA_VERSION = "1.0"
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "agentskills.schema.json"
@@ -333,3 +337,228 @@ def status() -> dict[str, Any]:
         "installed_count": installed["count"],
         "registry_file": str(SKILL_COMPAT_REGISTRY_FILE),
     }
+
+
+def execute_skill(
+    skill_id: str,
+    payload: dict[str, Any] | None = None,
+    *,
+    approval_id: str | None = None,
+) -> dict[str, Any]:
+    skill = _find_installed(skill_id)
+    if not skill:
+        return _blocked("not_found", f"Skill '{skill_id}' is not installed.")
+    if skill.get("status") != "installed":
+        return _blocked("not_installed", f"Skill '{skill_id}' is not executable.")
+
+    risk_level = str(skill.get("risk_level") or "low")
+    if _risk_rank(risk_level) >= _risk_rank("medium"):
+        approval = _ensure_execution_approval(skill, payload or {}, approval_id)
+        if approval.get("status") != "approved":
+            return approval
+
+    runtime = skill.get("manifest", {}).get("runtime") or {}
+    if str(runtime.get("type") or "python").lower() != "python":
+        return _blocked("unsupported_runtime", "Only python SkillCompat runtimes are supported.")
+
+    root = Path(str(skill.get("installed_path") or "")).expanduser().resolve()
+    if not root.exists() or not root.is_dir():
+        return _blocked("missing_path", "Installed skill path does not exist.")
+
+    entrypoint = str(runtime.get("entrypoint") or "handler.py")
+    entry = (root / entrypoint).resolve()
+    path_error = _validate_entrypoint(root, entry, runtime)
+    if path_error:
+        return path_error
+
+    timeout_seconds = int(runtime.get("timeout_seconds") or 30)
+    stdout_limit = int(runtime.get("max_stdout_kb") or 256) * 1024
+    stdin = json.dumps(payload or {}, ensure_ascii=False)
+    sandbox = {
+        "cwd": str(root),
+        "entrypoint": str(entry.relative_to(root)),
+        "timeout_seconds": timeout_seconds,
+        "stdout_limit_bytes": stdout_limit,
+        "network": bool(runtime.get("network", False)),
+    }
+
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(entry)],
+            input=stdin,
+            text=True,
+            cwd=str(root),
+            capture_output=True,
+            timeout=timeout_seconds,
+            env=_sanitized_env(),
+            shell=False,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        result = {
+            "ok": False,
+            "status": "failed",
+            "error": {"code": "timeout", "message": f"Skill timed out after {timeout_seconds}s."},
+            "stdout": _limit_text(exc.stdout or "", stdout_limit),
+            "stderr": _limit_text(exc.stderr or "", stdout_limit),
+            "sandbox": sandbox,
+        }
+        _audit_execution("SkillFailed", skill, result, risk_level)
+        return result
+    except Exception as exc:
+        result = _failed("execution_error", str(exc), sandbox=sandbox)
+        _audit_execution("SkillFailed", skill, result, risk_level)
+        return result
+
+    stdout = _limit_text(completed.stdout or "", stdout_limit)
+    stderr = _limit_text(completed.stderr or "", stdout_limit)
+    stdout_json = _parse_stdout_json(stdout)
+    ok = completed.returncode == 0
+    result = {
+        "ok": ok,
+        "status": "executed" if ok else "failed",
+        "returncode": completed.returncode,
+        "stdout": stdout,
+        "stderr": stderr,
+        "stdout_truncated": len(completed.stdout or "") > stdout_limit,
+        "stderr_truncated": len(completed.stderr or "") > stdout_limit,
+        "stdout_json": stdout_json,
+        "sandbox": sandbox,
+    }
+    _audit_execution("SkillExecuted" if ok else "SkillFailed", skill, result, risk_level)
+    return result
+
+
+def _find_installed(skill_id: str) -> dict[str, Any] | None:
+    return next((skill for skill in _load_registry() if skill.get("id") == skill_id), None)
+
+
+def _ensure_execution_approval(
+    skill: dict[str, Any],
+    payload: dict[str, Any],
+    approval_id: str | None,
+) -> dict[str, Any]:
+    risk_level = str(skill.get("risk_level") or "medium")
+    skill_id = str(skill.get("id") or "skill")
+    if approval_id:
+        approval_result = approval_center.get_approval(approval_id)
+        approval = approval_result.get("approval") if approval_result.get("ok") else None
+        if approval and approval.get("status") == "approved":
+            return {"ok": True, "status": "approved", "approval": approval}
+        return {
+            "ok": False,
+            "status": "blocked",
+            "approval_required": True,
+            "error": {
+                "code": "approval_not_approved",
+                "message": "Skill execution approval is not approved.",
+            },
+            "approval": approval,
+        }
+
+    approval_result = approval_center.request_approval(
+        title=f"Execute SkillCompat skill {skill_id}",
+        description="Medium and high-risk compatible skills require explicit approval before execution.",
+        risk_level=risk_level,
+        action_type="skill_compat.execute",
+        payload={"skill_id": skill_id, "input": payload},
+        source="skill_compat",
+    )
+    return {
+        "ok": True,
+        "status": "pending_approval",
+        "approval_required": True,
+        "approval": approval_result.get("approval"),
+    }
+
+
+def _validate_entrypoint(
+    root: Path,
+    entry: Path,
+    runtime: dict[str, Any],
+) -> dict[str, Any] | None:
+    try:
+        entry.relative_to(root)
+    except ValueError:
+        return _blocked("denied_path", "Skill entrypoint must stay inside installed_path.")
+    if not entry.exists() or not entry.is_file():
+        return _blocked("missing_entrypoint", "Skill entrypoint does not exist.")
+
+    allowed_paths = [
+        Path(path).expanduser().resolve() for path in runtime.get("allowed_paths") or []
+    ]
+    if not allowed_paths:
+        allowed_paths = [root]
+    if not any(
+        _is_relative_to(entry, allowed) and _is_relative_to(root, allowed)
+        for allowed in allowed_paths
+    ):
+        return _blocked("denied_path", "Skill path is outside the runtime filesystem allowlist.")
+    return None
+
+
+def _is_relative_to(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _sanitized_env() -> dict[str, str]:
+    env = {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONUTF8": "1",
+        "NO_COLOR": "1",
+    }
+    if os.name == "nt":
+        for key in ("SystemRoot", "WINDIR", "TEMP", "TMP"):
+            if os.environ.get(key):
+                env[key] = os.environ[key]
+    return env
+
+
+def _limit_text(value: str, limit: int) -> str:
+    if len(value) <= limit:
+        return value
+    return value[:limit]
+
+
+def _parse_stdout_json(stdout: str) -> Any | None:
+    text = stdout.strip()
+    if not text:
+        return None
+    with suppress(Exception):
+        return json.loads(text.splitlines()[-1])
+    return None
+
+
+def _blocked(code: str, message: str) -> dict[str, Any]:
+    return {"ok": False, "status": "blocked", "error": {"code": code, "message": message}}
+
+
+def _failed(code: str, message: str, *, sandbox: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "ok": False,
+        "status": "failed",
+        "error": {"code": code, "message": message},
+        "sandbox": sandbox,
+    }
+
+
+def _audit_execution(
+    event: str, skill: dict[str, Any], result: dict[str, Any], risk_level: str
+) -> None:
+    with suppress(Exception):
+        audit.log_action(
+            event,
+            agent="skill_compat",
+            tool=str(skill.get("id") or "skill"),
+            risk_level=risk_level,
+            result=result.get("status") or "",
+            details={
+                "skill_id": skill.get("id"),
+                "returncode": result.get("returncode"),
+                "error": result.get("error"),
+            },
+        )

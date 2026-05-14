@@ -117,3 +117,31 @@ def test_b7_document_chat_reset_index(client, monkeypatch, tmp_path):
     assert data["ok"] is True
     assert data["documents"] == []
     assert data["chunk_count"] == 0
+
+
+def test_b12_document_chat_filters_sources_by_workspace(client, monkeypatch, tmp_path):
+    document_chat = patch_document_chat_files(monkeypatch, tmp_path)
+    monkeypatch.setattr(
+        document_chat,
+        "call_llm",
+        lambda messages, model, temperature=0.15, stream=False: "Found workspace source. [S1]",
+    )
+
+    client.post(
+        "/document-chat/documents?workspace_id=work",
+        files={"file": ("work.txt", b"Alpha document for work workspace.", "text/plain")},
+    )
+    client.post(
+        "/document-chat/documents?workspace_id=private",
+        files={"file": ("private.txt", b"Alpha document for private workspace.", "text/plain")},
+    )
+
+    response = client.post(
+        "/document-chat/ask",
+        json={"question": "Alpha document", "workspace_id": "work"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [source["filename"] for source in data["sources"]] == ["work.txt"]
+    assert data["sources"][0]["workspace_id"] == "work"

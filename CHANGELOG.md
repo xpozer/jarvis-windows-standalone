@@ -17,6 +17,9 @@ Das Format orientiert sich an Keep a Changelog. Versionen folgen dem Projektstan
 - `PROJECT_STATUS.md`: synchronized to reflect B8 M1 complete / M2-M3 open, B9 foundation pushed / milestones incomplete, B10 foundation complete / follow-ups open, B11 foundation complete, B12 planned.
 - `fix(wizard)`: PR #126 — restored four missing shims in `services/first_run.py` that broke CI after PR #123 merge conflict resolution.
 
+- B8 M2 SkillCompat execution foundation: Python subprocess runner, timeout, stdout/stderr caps, sanitized env, filesystem allowlist, approval gate for medium/high risk skills and `SkillExecuted`/`SkillFailed` audit events.
+- B12 M2 Workspace/Life Areas slice: Document Chat ingest/search can scope documents by `workspace_id`.
+
 ### Fixed
 
 - Restored legacy `/proactive/triggers` and `/proactive/trigger` operator endpoints while keeping `/api/proactive/*` routes unchanged.

@@ -71,6 +71,19 @@ def skill_compat_install(body: SkillCompatInstallRequest):
     )
 
 
+class SkillCompatExecuteRequest(BaseModel):
+    input: dict = Field(default_factory=dict)
+    approval_id: str | None = None
+
+
+@router.post("/skills/compat/{skill_id}/execute")
+def skill_compat_execute(skill_id: str, body: SkillCompatExecuteRequest):
+    result = skill_compat.execute_skill(skill_id, body.input, approval_id=body.approval_id)
+    if result.get("error", {}).get("code") == "not_found":
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+
 # --- neue W4 Endpoints ---
 
 
