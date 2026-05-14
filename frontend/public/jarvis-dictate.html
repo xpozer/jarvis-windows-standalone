@@ -38,7 +38,7 @@
     <header>
       <div class="eyebrow">B7 Dictate Anywhere</div>
       <h1>Record, transcribe, review, then insert safely.</h1>
-      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft and create an insert plan. Global hotkey registration is saved as a plan, not forced into Windows yet.</p>
+      <p class="lead">Record in the browser or upload audio, send it to Whisper, review the draft and create an insert plan. The hotkey runner prototype stores and signals hotkey intent safely.</p>
     </header>
 
     <section class="grid">
@@ -55,7 +55,7 @@
         </div>
 
         <div class="row">
-          <div><label for="hotkey">Planned hotkey</label><input id="hotkey" value="Ctrl+Alt+Space" /></div>
+          <div><label for="hotkey">Hotkey</label><input id="hotkey" value="Ctrl+Alt+Space" /></div>
           <div><label for="targetApp">Target app for insert plan</label><input id="targetApp" value="active_app" /></div>
         </div>
 
@@ -69,7 +69,10 @@
           <button class="primary" id="recordStart">Start browser recording</button>
           <button class="warn" id="recordStop" disabled>Stop and transcribe</button>
           <button id="transcribe">Transcribe uploaded audio</button>
-          <button id="saveHotkey">Save hotkey plan</button>
+          <button id="saveHotkey">Save hotkey</button>
+          <button id="hotkeyRunnerStart">Start hotkey runner</button>
+          <button id="hotkeyRunnerSignal">Simulate hotkey press</button>
+          <button id="hotkeyRunnerStop">Stop hotkey runner</button>
           <button id="start">Start session</button>
           <button id="stop">Stop session</button>
           <button id="draft">Create draft</button>
@@ -85,17 +88,18 @@
 
       <aside class="card">
         <h2>Safety model</h2>
-        <p style="color:var(--muted);line-height:1.5">This layer records audio only after you press the button. Whisper output is a draft first. Insert plans describe what should happen later, but direct app typing remains disabled here.</p>
+        <p style="color:var(--muted);line-height:1.5">This layer records audio only after you press the button. Whisper output is a draft first. Hotkey runner events start a session, but direct app typing remains disabled here.</p>
         <div class="pill-list">
           <span class="pill ok">Mic default off</span>
           <span class="pill ok">Browser recording button</span>
           <span class="pill ok">Whisper draft capture</span>
+          <span class="pill ok">Hotkey signal only</span>
           <span class="pill ok">Insert plan only</span>
-          <span class="pill warnText">Global hotkey planned</span>
+          <span class="pill warnText">Native OS hook not enabled</span>
           <span class="pill warnText">Direct insert disabled</span>
         </div>
         <h2 style="margin-top:24px">What this unlocks</h2>
-        <p style="color:var(--muted);line-height:1.5">The backend now has enough state to add a native Windows tray hotkey and controlled insertion without changing the review-first contract.</p>
+        <p style="color:var(--muted);line-height:1.5">The backend can now track hotkey runner state and handle a press signal. The next native Windows layer can bind a real tray hotkey to this same safe event bridge.</p>
       </aside>
     </section>
   </main>
@@ -119,6 +123,7 @@
       const state = data.state || {};
       const safety = data.safety || {};
       const hotkey = state.hotkey || {};
+      const runner = data.hotkey_runner || {};
       statusEl.textContent = [
         `Active: ${state.active ? "yes" : "no"}`,
         `Mode: ${state.mode || "push_to_talk"}`,
@@ -126,11 +131,14 @@
         `Mic default off: ${safety.mic_default_off ? "yes" : "yes"}`,
         `Direct insert enabled: ${safety.direct_insert_enabled ? "yes" : "no"}`,
         `Default insert policy: ${safety.default_insert_policy || "clipboard_review"}`,
-        `Hotkey: ${hotkey.combo || "Ctrl+Alt+Space"} | enabled: ${hotkey.enabled ? "yes" : "no"} | registered: ${hotkey.registered ? "yes" : "no"}`,
+        `Hotkey: ${hotkey.combo || runner.combo || "Ctrl+Alt+Space"} | enabled: ${hotkey.enabled || runner.enabled ? "yes" : "no"} | registered: ${hotkey.registered || runner.registered ? "yes" : "no"}`,
+        `Runner active: ${runner.runner_active ? "yes" : "no"}`,
+        `Runner mode: ${runner.mode || "prototype_signal_only"}`,
+        `Last hotkey event: ${runner.last_event ? JSON.stringify(runner.last_event) : "none"}`,
         `Insert plans: ${data.insert_plan_count || 0}`,
       ].join("\n");
       if (state.last_transcript && !transcriptEl.value) transcriptEl.value = state.last_transcript;
-      if (hotkey.combo) hotkeyEl.value = hotkey.combo;
+      if (hotkey.combo || runner.combo) hotkeyEl.value = hotkey.combo || runner.combo;
     }
 
     function renderDrafts(items) {
@@ -199,6 +207,9 @@
       await fetch("/dictation/hotkey", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({enabled:true, combo:hotkeyEl.value, scope:"planned_global"}) });
       await refresh();
     }
+    async function startHotkeyRunner() { await fetch("/dictation/hotkey-runner/start", { method:"POST" }); await refresh(); }
+    async function stopHotkeyRunner() { await fetch("/dictation/hotkey-runner/stop", { method:"POST" }); await refresh(); }
+    async function signalHotkeyRunner() { await fetch("/dictation/hotkey-runner/signal", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"dictate_page_test_button"}) }); await refresh(); }
 
     async function start() { await fetch("/dictation/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({source:"dictate_page"}) }); await refresh(); }
     async function stop() { await fetch("/dictation/stop", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({transcript: transcriptEl.value}) }); await refresh(); }
@@ -227,6 +238,9 @@
     document.getElementById("recordStop").addEventListener("click", stopRecording);
     document.getElementById("transcribe").addEventListener("click", transcribeAudio);
     document.getElementById("saveHotkey").addEventListener("click", saveHotkey);
+    document.getElementById("hotkeyRunnerStart").addEventListener("click", startHotkeyRunner);
+    document.getElementById("hotkeyRunnerSignal").addEventListener("click", signalHotkeyRunner);
+    document.getElementById("hotkeyRunnerStop").addEventListener("click", stopHotkeyRunner);
     document.getElementById("start").addEventListener("click", start);
     document.getElementById("stop").addEventListener("click", stop);
     document.getElementById("draft").addEventListener("click", draft);
