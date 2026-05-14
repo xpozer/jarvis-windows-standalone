@@ -16,7 +16,7 @@ const STEP_ORDER: StepId[] = [
 
 const STEP_LABELS: Record<StepId, string> = {
   provider_choice: "01 — KI-Anbieter",
-  microphone_test: "02 — Mikrofon",
+  microphone_test: "02 — Lautsprecher",
   workspace_folder: "03 — Workspace",
   privacy_summary: "04 — Datenschutz",
 };
@@ -44,19 +44,14 @@ const DEFAULT_PRIVACY: PrivacySettings = {
   requires_approval_for_side_effects: true,
 };
 
-async function advanceWizardStep(step_id: StepId): Promise<void> {
+async function advanceWizardStep(
+  step_id: StepId,
+  extra?: Record<string, unknown>,
+): Promise<void> {
   await fetch("/api/wizard/advance", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ step_id }),
-  });
-}
-
-async function saveFirstRunPartial(data: Record<string, unknown>): Promise<void> {
-  await fetch("/first-run/complete", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+    body: JSON.stringify({ step_id, ...extra }),
   });
 }
 
@@ -69,8 +64,7 @@ function StepProviderChoice({ onNext }: { onNext: () => void }) {
     if (!selected) return;
     setSaving(true);
     try {
-      await saveFirstRunPartial({ provider: selected });
-      await advanceWizardStep("provider_choice");
+      await advanceWizardStep("provider_choice", { provider: selected });
       onNext();
     } finally {
       setSaving(false);
@@ -165,10 +159,10 @@ function StepMicrophoneTest({ onNext }: { onNext: () => void }) {
         Du kannst jetzt einen Audiotest starten — oder direkt überspringen.
       </p>
       <div style={styles.micTestBox}>
-        <span style={styles.micIcon}>🎙</span>
+        <span style={styles.micIcon}>🔊</span>
         <div>
-          <div style={styles.micTitle}>Mikrofon-Test</div>
-          <div style={styles.micHint}>Spielt "JARVIS bereit" über die Sprachausgabe ab.</div>
+          <div style={styles.micTitle}>Lautsprecher-Test</div>
+          <div style={styles.micHint}>Spielt "JARVIS bereit" über die Lautsprecher ab.</div>
         </div>
         <button
           type="button"
@@ -179,7 +173,7 @@ function StepMicrophoneTest({ onNext }: { onNext: () => void }) {
           disabled={testing}
           onClick={() => void handleTestMic()}
         >
-          {testing ? "Spielt..." : "Test mic"}
+          {testing ? "Spielt..." : "Ton abspielen"}
         </button>
       </div>
       <div style={styles.footer}>
@@ -208,8 +202,7 @@ function StepWorkspaceFolder({ onNext }: { onNext: () => void }) {
   async function handleSave() {
     setSaving(true);
     try {
-      await saveFirstRunPartial({ workspace_path: path });
-      await advanceWizardStep("workspace_folder");
+      await advanceWizardStep("workspace_folder", { workspace_path: path });
       onNext();
     } finally {
       setSaving(false);
@@ -287,7 +280,11 @@ function StepPrivacySummary({ onComplete }: { onComplete: () => void }) {
   async function handleDone() {
     setSaving(true);
     try {
-      await saveFirstRunPartial({ privacy, completed: true });
+      await fetch("/first-run/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ privacy, completed: true }),
+      });
       onComplete();
     } finally {
       setSaving(false);
