@@ -51,10 +51,20 @@ def add_fact(
         "low",
         {"fact_id": item["id"], "source_type": source_type, "workspace_id": item["workspace_id"]},
     )
+    try:
+        from services import embeddings as _emb
+
+        _vec = _emb.embed(text)
+        if _vec:
+            _emb.upsert(item["id"], "memory_fact", text, _vec)
+    except Exception:
+        pass
     return {**item, "tags": tags or []}
 
 
-def search_facts(q: str = "", limit: int = 10, workspace_id: str | None = None) -> list[dict[str, Any]]:
+def search_facts(
+    q: str = "", limit: int = 10, workspace_id: str | None = None
+) -> list[dict[str, Any]]:
     init_runtime()
     limit = max(1, min(50, int(limit or 10)))
     query = (q or "").strip().lower()
@@ -73,7 +83,9 @@ def search_facts(q: str = "", limit: int = 10, workspace_id: str | None = None) 
                     (ws,),
                 ).fetchall()
             else:
-                rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT 250").fetchall()
+                rows = db.execute(
+                    "SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT 250"
+                ).fetchall()
             scored: list[tuple[int, sqlite3.Row]] = []
             for row in rows:
                 text = str(row["fact_text"]).lower()
@@ -90,11 +102,16 @@ def search_facts(q: str = "", limit: int = 10, workspace_id: str | None = None) 
                 (ws, limit),
             ).fetchall()
         else:
-            rows = db.execute("SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT ?", (limit,)).fetchall()
+            rows = db.execute(
+                "SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
         return [row_to_dict(row) for row in rows]
 
 
-def extract_facts_from_text(text: str, source_ref: str = "chat", workspace_id: str | None = None) -> list[dict[str, Any]]:
+def extract_facts_from_text(
+    text: str, source_ref: str = "chat", workspace_id: str | None = None
+) -> list[dict[str, Any]]:
     clean = (text or "").strip()
     if not clean or len(clean) < 12:
         return []
@@ -104,7 +121,27 @@ def extract_facts_from_text(text: str, source_ref: str = "chat", workspace_id: s
         if len(s) < 20 or len(s) > 260:
             continue
         lower = s.lower()
-        signal = any(token in lower for token in ["ich ", "mein ", "meine ", "wir ", "jarvis", "projekt", "github", "repo", "ziel", "wichtig", "soll", "muss", "immer", "nie", "nutze", "arbeite"])
+        signal = any(
+            token in lower
+            for token in [
+                "ich ",
+                "mein ",
+                "meine ",
+                "wir ",
+                "jarvis",
+                "projekt",
+                "github",
+                "repo",
+                "ziel",
+                "wichtig",
+                "soll",
+                "muss",
+                "immer",
+                "nie",
+                "nutze",
+                "arbeite",
+            ]
+        )
         if signal:
             candidates.append(s)
     facts: list[dict[str, Any]] = []
@@ -127,7 +164,9 @@ def extract_facts_from_text(text: str, source_ref: str = "chat", workspace_id: s
 
 
 def memory_context(query: str, limit: int = 5, workspace_id: str | None = None) -> list[str]:
-    return [item["fact_text"] for item in search_facts(query, limit=limit, workspace_id=workspace_id)]
+    return [
+        item["fact_text"] for item in search_facts(query, limit=limit, workspace_id=workspace_id)
+    ]
 
 
 def list_facts(limit: int = 25, workspace_id: str | None = None) -> list[dict[str, Any]]:

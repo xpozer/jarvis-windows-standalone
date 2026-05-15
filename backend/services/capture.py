@@ -14,8 +14,27 @@ REMINDERS_FILE = DATA_DIR / "reminders.json"
 CAPTURE_LOG_FILE = DATA_DIR / "capture_log.json"
 
 # Simple keyword sets for classification
-_TASK_WORDS = {"todo", "erledigen", "machen", "aufgabe", "task", "kaufen", "schreiben", "anrufen", "fertig"}
-_REMINDER_WORDS = {"erinnere", "remind", "nicht vergessen", "erinnerung", "um ", "morgen", "heute", "nächste woche"}
+_TASK_WORDS = {
+    "todo",
+    "erledigen",
+    "machen",
+    "aufgabe",
+    "task",
+    "kaufen",
+    "schreiben",
+    "anrufen",
+    "fertig",
+}
+_REMINDER_WORDS = {
+    "erinnere",
+    "remind",
+    "nicht vergessen",
+    "erinnerung",
+    "um ",
+    "morgen",
+    "heute",
+    "nächste woche",
+}
 _CALENDAR_WORDS = {"termin", "meeting", "treffen", "appointment", "besprechung", "konferenz"}
 
 
@@ -94,13 +113,16 @@ def _store_reminder(text: str) -> dict[str, Any]:
 
 def _log_capture(text: str, category: str, result: dict) -> None:
     entries = read_json(CAPTURE_LOG_FILE, [])
-    entries.insert(0, {
-        "id": str(uuid.uuid4())[:8],
-        "text": text,
-        "category": category,
-        "result_id": result.get("id"),
-        "at": datetime.utcnow().isoformat(),
-    })
+    entries.insert(
+        0,
+        {
+            "id": str(uuid.uuid4())[:8],
+            "text": text,
+            "category": category,
+            "result_id": result.get("id"),
+            "at": datetime.utcnow().isoformat(),
+        },
+    )
     write_json(CAPTURE_LOG_FILE, entries[:200])
 
 
@@ -124,6 +146,14 @@ def capture(text: str, category: str | None = None) -> dict[str, Any]:
 
     _log_capture(text, cat, result)
     log("INFO", "capture.stored", category=cat, id=result.get("id"))
+    try:
+        from services import embeddings as _emb
+
+        _vec = _emb.embed(text)
+        if _vec:
+            _emb.upsert(result["id"], cat, text, _vec)
+    except Exception:
+        pass
     return {"ok": True, "category": cat, "created": result}
 
 

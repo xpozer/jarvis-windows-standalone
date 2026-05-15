@@ -146,25 +146,48 @@ def init_runtime() -> None:
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS embeddings (
+                id TEXT NOT NULL,
+                source_type TEXT NOT NULL,
+                text TEXT NOT NULL,
+                vector_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (id, source_type)
+            );
             """
         )
-        existing_cols = {row[1] for row in db.execute("PRAGMA table_info(action_requests)").fetchall()}
+        existing_cols = {
+            row[1] for row in db.execute("PRAGMA table_info(action_requests)").fetchall()
+        }
         if "executed_at" not in existing_cols:
             db.execute("ALTER TABLE action_requests ADD COLUMN executed_at TEXT")
         if "result_json" not in existing_cols:
-            db.execute("ALTER TABLE action_requests ADD COLUMN result_json TEXT NOT NULL DEFAULT '{}'")
+            db.execute(
+                "ALTER TABLE action_requests ADD COLUMN result_json TEXT NOT NULL DEFAULT '{}'"
+            )
         memory_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_facts)").fetchall()}
         if "workspace_id" not in memory_cols:
-            db.execute("ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
-        entity_cols = {row[1] for row in db.execute("PRAGMA table_info(memory_entities)").fetchall()}
+            db.execute(
+                "ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'"
+            )
+        entity_cols = {
+            row[1] for row in db.execute("PRAGMA table_info(memory_entities)").fetchall()
+        }
         if "workspace_id" not in entity_cols:
-            db.execute("ALTER TABLE memory_entities ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'")
+            db.execute(
+                "ALTER TABLE memory_entities ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'"
+            )
         if "source_type" not in entity_cols:
-            db.execute("ALTER TABLE memory_entities ADD COLUMN source_type TEXT NOT NULL DEFAULT 'manual'")
+            db.execute(
+                "ALTER TABLE memory_entities ADD COLUMN source_type TEXT NOT NULL DEFAULT 'manual'"
+            )
         if "source_ref" not in entity_cols:
             db.execute("ALTER TABLE memory_entities ADD COLUMN source_ref TEXT")
         if "tags_json" not in entity_cols:
-            db.execute("ALTER TABLE memory_entities ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'")
+            db.execute(
+                "ALTER TABLE memory_entities ADD COLUMN tags_json TEXT NOT NULL DEFAULT '[]'"
+            )
 
 
 def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
@@ -173,7 +196,9 @@ def row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
         if key in out:
             target = key.replace("_json", "")
             try:
-                out[target] = json.loads(out[key] or ("[]" if key in {"tags_json", "aliases_json"} else "{}"))
+                out[target] = json.loads(
+                    out[key] or ("[]" if key in {"tags_json", "aliases_json"} else "{}")
+                )
             except Exception:
                 out[target] = [] if key in {"tags_json", "aliases_json"} else {}
             del out[key]
