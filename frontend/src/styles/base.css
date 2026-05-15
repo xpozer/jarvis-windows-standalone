@@ -1,0 +1,49 @@
+/* ===== CSS Variables ===== */
+:root {
+  --jv-bg: #050508;
+  --jv-border: rgba(76, 168, 232, 0.35);
+  --jv-border-strong: #6ec4ff;
+  --jv-text: #e5f5ff;
+  --jv-text-dim: #6a9ac4;
+  --jv-text-sec: #3a5a7a;
+  --jv-accent: #6ec4ff;
+  --jv-accent-glow: rgba(110, 196, 255, 0.6);
+}
+
+/* ===== Reset ===== */
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--jv-bg);
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  color: var(--jv-text);
+}
+
+/* ===== Global Scrollbar ===== */
+.jv-chat::-webkit-scrollbar,
+.jv-sidebar::-webkit-scrollbar { width: 4px; }
+.jv-chat::-webkit-scrollbar-track,
+.jv-sidebar::-webkit-scrollbar-track { background: transparent; }
+.jv-chat::-webkit-scrollbar-thumb,
+.jv-sidebar::-webkit-scrollbar-thumb { background: rgba(76,168,232,0.3); border-radius: 2px; }
+
+/* ===== Global Animations ===== */
+@keyframes jv-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50%       { opacity: 1;   transform: scale(1.1); }
+}
+
+@keyframes jv-msg-in {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes jv-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
