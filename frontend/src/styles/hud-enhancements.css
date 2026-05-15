@@ -182,8 +182,9 @@ html[data-jarvis-mic="active"] .jarvis-topbar-right::before {
 .jarvis-nav-item {
   position: relative;
   font-family: var(--j-font-mono) !important;
-  font-size: 11px !important;
-  letter-spacing: 0.08em !important;
+  font-size: 13px !important;
+  letter-spacing: 0.04em !important;
+  min-height: 40px !important;
   border: 1px solid transparent !important;
   transition:
     border-color var(--j-dur-fast) var(--j-ease),
