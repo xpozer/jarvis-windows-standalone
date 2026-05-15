@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import socket
+
 from fastapi import APIRouter, Depends, HTTPException, Header
 from pydantic import BaseModel
 from typing import Optional
@@ -77,3 +79,49 @@ async def mobile_chat(body: MobileChat, _token: dict = Depends(_require_token)):
         return {"response": result}
     except Exception as e:
         raise HTTPException(500, f"Agent error: {e}")
+
+
+def _local_ip() -> str:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+
+@router.post("/pair")
+def create_pairing(body: TokenCreate):
+    """Generate a one-time pairing token and return the full pairing URL for QR display."""
+    token_data = generate_token(body.label or "mobile-pair")
+    local_ip = _local_ip()
+    base_url = f"http://{local_ip}:8000"
+    pairing_url = f"{base_url}/api/mobile/pair-complete?token={token_data['token']}"
+    return {
+        "ok": True,
+        "pairing_url": pairing_url,
+        "base_url": base_url,
+        "token_id": token_data["id"],
+        "token": token_data["token"],
+        "expires_at": token_data["expires_at"],
+        "local_ip": local_ip,
+        "instructions": "Scan with mobile browser on the same WiFi network.",
+    }
+
+
+@router.get("/pair-complete")
+def pair_complete(token: str):
+    """Landing page after scanning QR — validates token and confirms pairing."""
+    entry = validate_token(token)
+    if not entry:
+        raise HTTPException(401, "Invalid or expired pairing token")
+    return {
+        "ok": True,
+        "paired": True,
+        "label": entry.get("label"),
+        "token": token,
+        "api_base": "/api/mobile",
+        "message": "Mobile erfolgreich verbunden. Nutze den Bearer Token fuer API-Anfragen.",
+    }

@@ -18,6 +18,8 @@ def add_fact(
     importance: int = 3,
     tags: list[str] | None = None,
     workspace_id: str | None = None,
+    scope: str = "general",
+    why: str = "",
 ) -> dict[str, Any]:
     init_runtime()
     text = fact_text.strip()
@@ -30,6 +32,8 @@ def add_fact(
         "source_type": source_type,
         "source_ref": source_ref,
         "workspace_id": (workspace_id or "default").strip() or "default",
+        "scope": (scope or "general").strip() or "general",
+        "why": (why or "").strip(),
         "confidence": max(0.0, min(1.0, float(confidence))),
         "importance": max(1, min(5, int(importance))),
         "tags_json": json.dumps(tags or [], ensure_ascii=False),
@@ -39,8 +43,8 @@ def add_fact(
     with connect() as db:
         db.execute(
             """
-            INSERT INTO memory_facts(id, fact_text, source_type, source_ref, workspace_id, confidence, importance, tags_json, created_at, updated_at)
-            VALUES (:id, :fact_text, :source_type, :source_ref, :workspace_id, :confidence, :importance, :tags_json, :created_at, :updated_at)
+            INSERT INTO memory_facts(id, fact_text, source_type, source_ref, workspace_id, scope, why, confidence, importance, tags_json, created_at, updated_at)
+            VALUES (:id, :fact_text, :source_type, :source_ref, :workspace_id, :scope, :why, :confidence, :importance, :tags_json, :created_at, :updated_at)
             """,
             item,
         )
@@ -63,29 +67,26 @@ def add_fact(
 
 
 def search_facts(
-    q: str = "", limit: int = 10, workspace_id: str | None = None
+    q: str = "", limit: int = 10, workspace_id: str | None = None, scope: str | None = None
 ) -> list[dict[str, Any]]:
     init_runtime()
     limit = max(1, min(50, int(limit or 10)))
     query = (q or "").strip().lower()
     ws = (workspace_id or "").strip()
+    sc = (scope or "").strip() or None
     with connect() as db:
         if query:
             terms = [t for t in re.split(r"\s+", query) if len(t) >= 2][:8]
+            sql = "SELECT * FROM memory_facts WHERE 1=1"
+            params: list = []
             if ws:
-                rows = db.execute(
-                    """
-                    SELECT * FROM memory_facts
-                    WHERE workspace_id = ?
-                    ORDER BY importance DESC, updated_at DESC
-                    LIMIT 250
-                    """,
-                    (ws,),
-                ).fetchall()
-            else:
-                rows = db.execute(
-                    "SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT 250"
-                ).fetchall()
+                sql += " AND workspace_id = ?"
+                params.append(ws)
+            if sc:
+                sql += " AND scope = ?"
+                params.append(sc)
+            sql += " ORDER BY importance DESC, updated_at DESC LIMIT 250"
+            rows = db.execute(sql, params).fetchall()
             scored: list[tuple[int, sqlite3.Row]] = []
             for row in rows:
                 text = str(row["fact_text"]).lower()
@@ -96,16 +97,17 @@ def search_facts(
                     scored.append((score + int(row["importance"]), row))
             scored.sort(key=lambda item: item[0], reverse=True)
             return [row_to_dict(row) for _, row in scored[:limit]]
+        sql = "SELECT * FROM memory_facts WHERE 1=1"
+        params = []
         if ws:
-            rows = db.execute(
-                "SELECT * FROM memory_facts WHERE workspace_id = ? ORDER BY importance DESC, updated_at DESC LIMIT ?",
-                (ws, limit),
-            ).fetchall()
-        else:
-            rows = db.execute(
-                "SELECT * FROM memory_facts ORDER BY importance DESC, updated_at DESC LIMIT ?",
-                (limit,),
-            ).fetchall()
+            sql += " AND workspace_id = ?"
+            params.append(ws)
+        if sc:
+            sql += " AND scope = ?"
+            params.append(sc)
+        sql += " ORDER BY importance DESC, updated_at DESC LIMIT ?"
+        params.append(limit)
+        rows = db.execute(sql, params).fetchall()
         return [row_to_dict(row) for row in rows]
 
 
@@ -169,8 +171,8 @@ def memory_context(query: str, limit: int = 5, workspace_id: str | None = None) 
     ]
 
 
-def list_facts(limit: int = 25, workspace_id: str | None = None) -> list[dict[str, Any]]:
-    return search_facts("", limit=limit, workspace_id=workspace_id)
+def list_facts(limit: int = 25, workspace_id: str | None = None, scope: str | None = None) -> list[dict[str, Any]]:
+    return search_facts("", limit=limit, workspace_id=workspace_id, scope=scope)
 
 
 def delete_fact(fact_id: str) -> dict[str, Any]:

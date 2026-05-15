@@ -4,9 +4,9 @@ import { DesktopContext } from "../hooks/useAwareness";
 import { RuntimePanel } from "./RuntimePanel";
 import { AgentDelegationFlow } from "./AgentDelegationFlow";
 import {
-  MessageSquare, LayoutDashboard, Briefcase, Bot, Zap,
+  MessageSquare, Sun, LayoutDashboard, Briefcase, Bot, Zap,
   CheckSquare, FileText, FolderOpen, BookOpen, Users,
-  Brain, Lightbulb, Mail,
+  Brain, Lightbulb, Mail, Smartphone,
   Wrench, ShieldCheck, Calculator,
   Monitor, Cpu, SlidersHorizontal, Server, Mic, Headphones,
   FlaskConical, Palette, Activity, ClipboardCheck,
@@ -27,6 +27,7 @@ interface SidebarProps {
 type NavItem = { label: string; Icon: React.FC<LucideProps> };
 
 const KERN_PRIMARY: NavItem[] = [
+  { label: "Heute",           Icon: Sun },
   { label: "Dialog",          Icon: MessageSquare },
   { label: "Dashboard",       Icon: LayoutDashboard },
   { label: "Aufgaben",        Icon: CheckSquare },
@@ -43,6 +44,7 @@ const KERN_SECONDARY: NavItem[] = [
   { label: "Local Knowledge", Icon: BookOpen },
   { label: "Arbeitswissen",   Icon: Brain },
   { label: "Agenten",         Icon: Users },
+  { label: "Mobile",          Icon: Smartphone },
 ];
 
 const FACHBEREICH: NavItem[] = [

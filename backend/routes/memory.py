@@ -59,6 +59,8 @@ async def memory_fact_create(req: Request) -> dict:
         importance=int(body.get("importance") or 3),
         tags=[str(tag) for tag in tags],
         workspace_id=workspace_id,
+        scope=str(body.get("scope") or "general"),
+        why=str(body.get("why") or ""),
     )
     runtime_audit.audit(
         "memory",
@@ -156,10 +158,12 @@ def memory_editor(
 def memory_facts(
     limit: int = Query(25, ge=1, le=80),
     workspace_id: str = Query(""),
+    scope: str = Query(""),
 ) -> dict:
     ws = workspace_id.strip() or None
-    facts = memory.list_facts(limit=limit, workspace_id=ws)
-    return {"ok": True, "facts": [_memory_fact_view(item) for item in facts], "total": len(facts), "workspace_id": ws}
+    sc = scope.strip() or None
+    facts = memory.list_facts(limit=limit, workspace_id=ws, scope=sc)
+    return {"ok": True, "facts": [_memory_fact_view(item) for item in facts], "total": len(facts), "workspace_id": ws, "scope": sc}
 
 
 @router.get("/explain")
@@ -304,6 +308,8 @@ def _memory_fact_view(item: dict) -> dict:
         "text": item.get("fact_text") or item.get("text") or "",
         "fact_text": item.get("fact_text") or item.get("text") or "",
         "workspace_id": item.get("workspace_id") or "default",
+        "scope": item.get("scope") or "general",
+        "why": item.get("why") or "",
         "source_type": item.get("source_type"),
         "source_ref": item.get("source_ref"),
         "confidence": item.get("confidence"),
