@@ -49,6 +49,7 @@ echo.
 
 :: ── Step 3: Inno Setup ────────────────────────────────────────────────────────
 echo [3/4] Inno Setup...
+set "PATH=%PATH%;%ProgramFiles(x86)%\Inno Setup 6;%ProgramFiles%\Inno Setup 6;%LocalAppData%\Programs\Inno Setup 6"
 where iscc >nul 2>&1
 if errorlevel 1 (
   echo.
