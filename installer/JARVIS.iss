@@ -49,8 +49,8 @@ Name: "german";  MessagesFile: "compiler:Languages\German.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon";    Description: "Desktop-Verknüpfung erstellen";          GroupDescription: "Verknüpfungen:"; Flags: checked
-Name: "startmenuicon";  Description: "Startmenü-Eintrag erstellen";             GroupDescription: "Verknüpfungen:"; Flags: checked
+Name: "desktopicon";    Description: "Desktop-Verknüpfung erstellen";          GroupDescription: "Verknüpfungen:"
+Name: "startmenuicon";  Description: "Startmenü-Eintrag erstellen";             GroupDescription: "Verknüpfungen:"
 Name: "autostart";      Description: "JARVIS automatisch mit Windows starten";  GroupDescription: "Autostart:";    Flags: unchecked
 
 [Files]
