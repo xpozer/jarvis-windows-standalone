@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "JARVIS_EXTRA_ARGS="
+set "JARVIS_EXTRA_ARGS=-Tray"
 :parse_args
 if "%~1"=="" goto run
 if /I "%~1"=="--skip-update" (
