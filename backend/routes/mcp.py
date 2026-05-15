@@ -8,9 +8,11 @@ from services.mcp_client import call_tool, ping
 from services.mcp_registry import (
     add_server,
     get_all_mcp_tools,
+    get_tool_permission,
     load_registry,
     refresh_server,
     remove_server,
+    set_server_trust,
     sync_from_mcp_json,
 )
 
@@ -79,6 +81,23 @@ def execute_mcp_tool(req: CallToolRequest):
         raise HTTPException(status_code=404, detail=f"Server '{req.server_id}' nicht gefunden.")
     if not server.get("enabled"):
         raise HTTPException(status_code=403, detail="Server ist deaktiviert.")
+    permission = get_tool_permission(server, req.tool_name)
+    if permission == "deny":
+        raise HTTPException(
+            status_code=403,
+            detail=f"Tool '{req.tool_name}' is blocked by trust policy (server trust_level='{server.get('trust_level', 'sandboxed')}').",
+        )
+    if permission == "confirm":
+        raise HTTPException(
+            status_code=202,
+            detail={
+                "requires_confirmation": True,
+                "server_id": req.server_id,
+                "tool": req.tool_name,
+                "trust_level": server.get("trust_level", "sandboxed"),
+                "hint": "Set server trust_level to 'trusted' or add a tool override via PATCH /api/mcp/servers/{id}/trust to allow execution.",
+            },
+        )
     try:
         result = call_tool(server["url"], req.tool_name, req.arguments)
         return {"result": result, "server_id": req.server_id, "tool": req.tool_name}
@@ -89,3 +108,45 @@ def execute_mcp_tool(req: CallToolRequest):
 @router.post("/sync")
 def sync_mcp_json():
     return sync_from_mcp_json()
+
+
+class TrustRequest(BaseModel):
+    trust_level: str
+    tool_overrides: dict = {}
+
+
+@router.patch("/servers/{server_id}/trust")
+def set_trust(server_id: str, req: TrustRequest):
+    """Set trust level and optional per-tool overrides for an MCP server."""
+    try:
+        server = set_server_trust(
+            server_id,
+            req.trust_level,
+            tool_overrides=req.tool_overrides or None,
+        )
+        return {"ok": True, "server": server}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/servers/{server_id}/trust")
+def get_trust(server_id: str):
+    """Get the current trust configuration for an MCP server."""
+    servers = load_registry()
+    server = next((s for s in servers if s["id"] == server_id), None)
+    if not server:
+        raise HTTPException(status_code=404, detail="Server nicht gefunden.")
+    return {
+        "ok": True,
+        "server_id": server_id,
+        "trust_level": server.get("trust_level") or "sandboxed",
+        "tool_overrides": server.get("tool_overrides") or {},
+        "tools_summary": [
+            {
+                "name": t["name"],
+                "risk_level": t.get("risk_level"),
+                "permission": get_tool_permission(server, t["name"]),
+            }
+            for t in server.get("tools", [])
+        ],
+    }
