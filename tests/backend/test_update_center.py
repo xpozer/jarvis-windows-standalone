@@ -23,11 +23,17 @@ def test_update_center_status_contains_safe_components(monkeypatch):
             return update_center.CommandResult(True, "10.0.0", "", 0)
         if args[:2] == ["ollama", "--version"]:
             return update_center.CommandResult(True, "ollama version is 0.9.0", "", 0)
+        if args[:2] == ["git", "--version"]:
+            return update_center.CommandResult(True, "git version 2.44.0.windows.1", "", 0)
+        if args[:2] == ["python", "-m"] and len(args) >= 4 and args[2] == "pip" and args[3] == "--version":
+            return update_center.CommandResult(True, "pip 24.0 from /venv/lib/python3.12/site-packages/pip (python 3.12)", "", 0)
+        if args[:2] == ["git", "ls-remote"]:
+            return update_center.CommandResult(True, "abc1234567890abcdef refs/heads/main", "", 0)
         return update_center.CommandResult(False, "", "nicht verfuegbar", 1)
 
     monkeypatch.setattr(update_center, "_run_command", fake_run)
     monkeypatch.setattr(
-        update_center, "_ollama_tags", lambda: {"ok": True, "models": [{"name": "qwen3:8b"}]}
+        update_center, "_ollama_tags", lambda: {"ok": True, "models": [{"name": "qwen3.5:4b"}]}
     )
 
     status = update_center.status()
