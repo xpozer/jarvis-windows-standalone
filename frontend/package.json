@@ -16,10 +16,12 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "three": "^0.184.0",
-    "lucide-react": "^0.511.0"
+    "lucide-react": "^0.511.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@types/react": "^19.2.14",
+    "@types/qrcode": "^1.5.5",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^5.2.0",

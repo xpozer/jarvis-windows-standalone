@@ -24,6 +24,8 @@ import { DiagCenterPage } from "./DiagCenterPage";
 import { VoiceCorePage } from "./VoiceCorePage";
 import { VoiceInterfacePage } from "./VoiceInterfacePage";
 import { DashboardPage } from "./DashboardPage";
+import { TodayPanel } from "./TodayPanel";
+import { MobilePairPanel } from "./MobilePairPanel";
 import { KnowledgePage } from "./KnowledgePage";
 import { SystemCenterPage } from "./SystemCenterPage";
 import { DeepControlPage } from "./DeepControlPage";
@@ -66,6 +68,8 @@ export function ContentRouter({ activeItem, settings, onUpdate, onReset, memory 
   if (activeItem === "System Center") return <div className="jv-content-panel"><SystemCenterPage /></div>;
   if (activeItem === "Local Knowledge") return <div className="jv-content-panel"><KnowledgePage /></div>;
   if (activeItem === "Dashboard") return <div className="jv-content-panel"><DashboardPage /></div>;
+  if (activeItem === "Heute")   return <div className="jv-content-panel"><TodayPanel /></div>;
+  if (activeItem === "Mobile")  return <div className="jv-content-panel"><MobilePairPanel /></div>;
   if (activeItem === "Voice Core") return <div className="jv-content-panel"><VoiceCorePage /></div>;
   if (activeItem === "Voice Interface") return <div className="jv-content-panel"><VoiceInterfacePage /></div>;
   if (activeItem === "Voice Lab") return <div className="jv-content-panel"><VoiceCorePage /></div>;

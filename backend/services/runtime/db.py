@@ -33,6 +33,8 @@ def init_runtime() -> None:
               source_type TEXT NOT NULL,
               source_ref TEXT,
               workspace_id TEXT NOT NULL DEFAULT 'default',
+              scope TEXT NOT NULL DEFAULT 'general',
+              why TEXT NOT NULL DEFAULT '',
               confidence REAL NOT NULL DEFAULT 0.8,
               importance INTEGER NOT NULL DEFAULT 3,
               tags_json TEXT NOT NULL DEFAULT '[]',
@@ -171,6 +173,10 @@ def init_runtime() -> None:
             db.execute(
                 "ALTER TABLE memory_facts ADD COLUMN workspace_id TEXT NOT NULL DEFAULT 'default'"
             )
+        if "scope" not in memory_cols:
+            db.execute("ALTER TABLE memory_facts ADD COLUMN scope TEXT NOT NULL DEFAULT 'general'")
+        if "why" not in memory_cols:
+            db.execute("ALTER TABLE memory_facts ADD COLUMN why TEXT NOT NULL DEFAULT ''")
         entity_cols = {
             row[1] for row in db.execute("PRAGMA table_info(memory_entities)").fetchall()
         }
