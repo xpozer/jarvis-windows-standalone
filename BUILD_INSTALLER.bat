@@ -53,7 +53,7 @@ set "PATH=%PATH%;%ProgramFiles(x86)%\Inno Setup 6;%ProgramFiles%\Inno Setup 6;%L
 where iscc >nul 2>&1
 if errorlevel 1 (
   echo.
-  echo  FEHLER: Inno Setup (iscc) nicht gefunden.
+  echo  FEHLER: Inno Setup ^(iscc^) nicht gefunden.
   echo  Download: https://jrsoftware.org/isinfo.php
   echo  Nach der Installation Shell neu starten.
   pause & exit /b 1
