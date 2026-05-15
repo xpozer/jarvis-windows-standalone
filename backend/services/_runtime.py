@@ -149,6 +149,13 @@ def build_messages(user_input: str, history: list, memory_facts: list, agent: st
     msgs = [{"role": "system", "content": system_content}]
     if memory_facts:
         msgs.append({"role": "system", "content": "Gespeicherte Fakten:\n" + "\n".join(map(str, memory_facts[:50]))})
+    try:
+        from services import window_context as _wc
+        _wc_prompt = _wc.format_for_prompt(_wc.get_active_window())
+        if _wc_prompt:
+            msgs.append({"role": "system", "content": _wc_prompt})
+    except Exception:
+        pass
     for m in (history or [])[-8:]:
         role = m.get("role", "user") if isinstance(m, dict) else "user"
         content = m.get("content", "") if isinstance(m, dict) else str(m)
