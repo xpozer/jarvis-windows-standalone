@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { CSSProperties, useEffect, useState } from "react";
 
 type BriefingData = {
   greeting: string;
@@ -11,7 +11,7 @@ type BriefingData = {
   focus_today: Record<string, unknown>;
 };
 
-const PANEL_STYLE = {
+const PANEL_STYLE: CSSProperties = {
   background: "#0a1628",
   color: "#e6f1ff",
   fontFamily: "'Share Tech Mono', 'Courier New', monospace",
@@ -22,7 +22,7 @@ const PANEL_STYLE = {
   gap: 16,
 };
 
-const LABEL_STYLE = {
+const LABEL_STYLE: CSSProperties = {
   color: "#00d4ff",
   fontSize: 10,
   letterSpacing: "0.15em",
@@ -30,7 +30,7 @@ const LABEL_STYLE = {
   marginBottom: 4,
 };
 
-const SECTION_STYLE = {
+const SECTION_STYLE: CSSProperties = {
   borderLeft: "2px solid #00d4ff22",
   paddingLeft: 12,
 };
