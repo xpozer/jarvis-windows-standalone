@@ -17,12 +17,10 @@ import { SelfCheckPage } from "./SelfCheckPage";
 import { TechCorePage } from "./TechCorePage";
 import { WorkAgentPage } from "./WorkAgentPage";
 import { AutomationPage } from "./AutomationPage";
-import { UIOptionsPage } from "./UIOptionsPage";
 import { AuditLogPage } from "./AuditLogPage";
 import { AgentRegistryPage } from "./AgentRegistryPage";
 import { ToolRegistryPage } from "./ToolRegistryPage";
 import { DiagCenterPage } from "./DiagCenterPage";
-import { VoicePage } from "./VoicePage";
 import { VoiceCorePage } from "./VoiceCorePage";
 import { VoiceInterfacePage } from "./VoiceInterfacePage";
 import { DashboardPage } from "./DashboardPage";
@@ -70,8 +68,8 @@ export function ContentRouter({ activeItem, settings, onUpdate, onReset, memory 
   if (activeItem === "Dashboard") return <div className="jv-content-panel"><DashboardPage /></div>;
   if (activeItem === "Voice Core") return <div className="jv-content-panel"><VoiceCorePage /></div>;
   if (activeItem === "Voice Interface") return <div className="jv-content-panel"><VoiceInterfacePage /></div>;
-  if (activeItem === "Voice Lab") return <div className="jv-content-panel"><VoicePage /></div>;
-  if (activeItem === "UI Optionen") return <div className="jv-content-panel"><UIOptionsPage /></div>;
+  if (activeItem === "Voice Lab") return <div className="jv-content-panel"><VoiceCorePage /></div>;
+  if (activeItem === "UI Optionen") return <div className="jv-content-panel"><EinstellungenPage settings={settings} onUpdate={onUpdate} onReset={onReset} /></div>;
 
   if (activeItem === "Audit Log")       return <div className="jv-content-panel"><AuditLogPage /></div>;
   if (activeItem === "Agent Registry")  return <div className="jv-content-panel"><AgentRegistryPage /></div>;
