@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import subprocess
+import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -43,6 +45,43 @@ def _load_notifications() -> list[dict]:
 
 def _save_notifications(notifications: list[dict]) -> None:
     write_json(NOTIFICATIONS_FILE, notifications)
+
+
+_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def _send_windows_toast(title: str, body: str) -> None:
+    if sys.platform != "win32":
+        return
+    t = title.replace("'", "''")
+    b = body.replace("'", "''")
+    ps = (
+        "[Windows.UI.Notifications.ToastNotificationManager,"
+        "Windows.UI.Notifications,ContentType=WindowsRuntime]|Out-Null;"
+        "$xml=[Windows.UI.Notifications.ToastNotificationManager]::"
+        "GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+        f"$xml.SelectSingleNode('//text[@id=1]').InnerText='{t}';"
+        f"$xml.SelectSingleNode('//text[@id=2]').InnerText='{b}';"
+        "[Windows.UI.Notifications.ToastNotificationManager]::"
+        "CreateToastNotifier('JARVIS').Show("
+        "[Windows.UI.Notifications.ToastNotification]::new($xml))"
+    )
+    try:
+        subprocess.Popen(
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                ps,
+            ],
+            creationflags=_NO_WINDOW,
+            close_fds=True,
+        )
+    except Exception:
+        pass
 
 
 def get_triggers() -> list[dict]:
@@ -91,6 +130,7 @@ def _push_notification(title: str, body: str, action: str = "nudge", risk: str =
     }
     notifications.insert(0, notif)
     _save_notifications(notifications[:50])
+    _send_windows_toast(title, body)
     return notif
 
 

@@ -183,6 +183,12 @@ async def on_startup():
         audit.log_action("backend_startup", agent="system", result="ok")
     except Exception:
         pass
+    try:
+        from services import dictation_hotkey
+        dictation_hotkey.start_runner()
+        log("INFO", "Dictation Hotkey Runner aktiviert")
+    except Exception as e:
+        log("WARN", "Dictation Hotkey Runner konnte nicht aktiviert werden", error=str(e))
     log("INFO", "JARVIS Backend gestartet", version=core.app_version())
 
 
