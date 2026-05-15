@@ -32,6 +32,7 @@ export interface IronManShellProps {
   thinking: boolean;
   onSubmit?: (command: BusCommand) => void | Promise<void>;
   conversation?: StreamMessage[];
+  onSwitchToClassic?: () => void;
 }
 
 type TimelineEvent = {
