@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -40,6 +41,47 @@ def backend_post(path: str, base_url: str, payload: dict | None = None) -> dict:
             return json.loads(response.read().decode("utf-8", errors="replace"))
     except (OSError, urllib.error.URLError, json.JSONDecodeError) as exc:
         return {"ok": False, "error": str(exc), "url": url}
+
+
+def _get_clipboard_text() -> str | None:
+    import ctypes
+    import ctypes.wintypes
+
+    try:
+        if not ctypes.windll.user32.OpenClipboard(0):
+            return None
+        CF_UNICODETEXT = 13
+        handle = ctypes.windll.user32.GetClipboardData(CF_UNICODETEXT)
+        if not handle:
+            ctypes.windll.user32.CloseClipboard()
+            return None
+        ptr = ctypes.windll.kernel32.GlobalLock(handle)
+        if not ptr:
+            ctypes.windll.user32.CloseClipboard()
+            return None
+        text = ctypes.wstring_at(ptr)
+        ctypes.windll.kernel32.GlobalUnlock(handle)
+        ctypes.windll.user32.CloseClipboard()
+        return text
+    except Exception:
+        return None
+
+
+def _clipboard_monitor(icon, base_url: str) -> None:
+    last = ""
+    while True:
+        time.sleep(2)
+        text = _get_clipboard_text()
+        if not text or len(text.strip()) < 15 or text == last:
+            continue
+        last = text
+        snippet = text[:80].replace("\n", " ").strip()
+        result = backend_post("/capture/", base_url, {"text": text})
+        if result.get("ok") is not False:
+            try:
+                icon.notify(f"Gespeichert: {snippet}", "JARVIS")
+            except Exception:
+                pass
 
 
 def status_payload(base_url: str) -> dict:
@@ -111,6 +153,8 @@ def run_tray(args: argparse.Namespace) -> int:
         pystray.MenuItem("Exit", quit_icon),
     )
     icon = pystray.Icon("JARVIS", make_image(), "JARVIS", menu)
+    monitor = threading.Thread(target=_clipboard_monitor, args=(icon, args.base_url), daemon=True)
+    monitor.start()
     icon.run()
     return 0
 
