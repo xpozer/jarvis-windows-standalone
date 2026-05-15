@@ -263,18 +263,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     const lines = new THREE.LineSegments(lineGeo, lineMat);
     scene.add(lines);
 
-    // ── Electrons ──────────────────────────────────────────────
-    const MAX_ELECTRONS = 400;
-    const electronGeo = new THREE.BufferGeometry();
-    const electronPos2 = new Float32Array(MAX_ELECTRONS * 3);
-    electronGeo.setAttribute("position", new THREE.BufferAttribute(electronPos2, 3));
-    electronGeo.setDrawRange(0, 0);
-    const electronMat = new THREE.PointsMaterial({
-      color: 0xffffff, size: 0.8, transparent: true, opacity: 1.0,
-      sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const electrons = new THREE.Points(electronGeo, electronMat);
-    scene.add(electrons);
 
     // ── Hover trail ────────────────────────────────────────────
     const TRAIL_MAX = 40;
@@ -330,7 +318,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     let targetBright=0.5, currentBright=0.5;
     let targetSize=0.35, currentSize=0.35;
     let lineAmount=0, targetLineAmount=0;
-    let electronSpawnRate=0, targetElectronRate=0;
 
     // State color targets (vivid per-state palette)
     const STATE_PARTICLE_COLORS: Record<OrbState, THREE.Color> = {
@@ -359,8 +346,22 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     let transitionEnergy=0, lastOrbState: OrbState="idle";
     let cloudZ=0, cloudZVel=0;
     let bass=0;
-    const activeElectrons: Array<{sx:number;sy:number;sz:number;ex:number;ey:number;ez:number;t:number;speed:number}> = [];
-    let lastElectronSpawn=0;
+    type SynapticBolt = {sx:number;sy:number;sz:number;ex:number;ey:number;ez:number;t:number;speed:number;cascadeLeft:number;intensity:number;};
+    type NodeFlash = {x:number;y:number;z:number;life:number;};
+    const BOLT_MAX: Record<OrbState,number> = {idle:2,listening:6,thinking:18,speaking:8,error:12};
+    const BOLT_INTERVAL: Record<OrbState,number> = {idle:2.5,listening:0.6,thinking:0.08,speaking:0.35,error:0.12};
+    const BOLT_CASCADE: Record<OrbState,number> = {idle:0,listening:1,thinking:2,speaking:1,error:2};
+    const BOLT_SPEED: Record<OrbState,number> = {idle:0.018,listening:0.036,thinking:0.055,speaking:0.04,error:0.06};
+    const STATE_BOLT_COLORS: Record<OrbState,{glow:string;core:string}> = {
+      idle:     {glow:"rgba(0,212,255,",   core:"rgba(180,238,255,"},
+      listening:{glow:"rgba(255,187,0,",   core:"rgba(255,230,120,"},
+      thinking: {glow:"rgba(255,32,85,",   core:"rgba(255,175,195,"},
+      speaking: {glow:"rgba(0,255,136,",   core:"rgba(160,255,200,"},
+      error:    {glow:"rgba(255,44,0,",    core:"rgba(255,180,160,"},
+    };
+    const activeBolts: SynapticBolt[] = [];
+    const nodeFlashes: NodeFlash[] = [];
+    let lastBoltSpawn = 0;
     let activeConnections: Array<{x1:number;y1:number;z1:number;x2:number;y2:number;z2:number}> = [];
 
     // Hover trail state
@@ -431,28 +432,29 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         return; // skip physics during boot
       }
 
+      lctx.clearRect(0, 0, lineCanvas.width, lineCanvas.height);
+
       // ── Typing attention ─────────────────────────────────────
       currentTypingAttention += (typing - currentTypingAttention) * 0.08;
 
       // ── State targets ────────────────────────────────────────
       switch (st) {
-        case "idle":     targetRadius=28-currentTypingAttention*4; targetSpeed=0.2+currentTypingAttention*0.15; targetBright=0.55; targetSize=0.38; targetLineAmount=0.18+currentTypingAttention*0.2; targetElectronRate=0; break;
-        case "listening":targetRadius=22; targetSpeed=0.35;  targetBright=0.72; targetSize=0.42;  targetLineAmount=0.45;  targetElectronRate=0.003; break;
-        case "thinking": targetRadius=16; targetSpeed=0.55;  targetBright=0.78;  targetSize=0.32;  targetLineAmount=1.0;  targetElectronRate=0.03; break;
-        case "speaking": targetRadius=18; targetSpeed=0.25;  targetBright=0.75;  targetSize=0.42;  targetLineAmount=0.85;  targetElectronRate=0.008; break;
-        case "error":    targetRadius=20; targetSpeed=0.85; targetBright=0.9; targetSize=0.38; targetLineAmount=0.65;  targetElectronRate=0.02; break;
+        case "idle":     targetRadius=28-currentTypingAttention*4; targetSpeed=0.2+currentTypingAttention*0.15; targetBright=0.55; targetSize=0.38; targetLineAmount=0.18+currentTypingAttention*0.2; break;
+        case "listening":targetRadius=22; targetSpeed=0.35;  targetBright=0.72; targetSize=0.42;  targetLineAmount=0.45; break;
+        case "thinking": targetRadius=16; targetSpeed=0.55;  targetBright=0.78;  targetSize=0.32;  targetLineAmount=1.0; break;
+        case "speaking": targetRadius=18; targetSpeed=0.25;  targetBright=0.75;  targetSize=0.42;  targetLineAmount=0.85; break;
+        case "error":    targetRadius=20; targetSpeed=0.85; targetBright=0.9; targetSize=0.38; targetLineAmount=0.65; break;
       }
       if (pulsePower > 0.03) {
         targetBright = Math.min(1, targetBright + pulsePower * 0.3);
         targetLineAmount = Math.min(1.25, targetLineAmount + pulsePower * 0.35);
-        targetElectronRate = Math.max(targetElectronRate, 0.02 + pulsePower * 0.015);
         if (pulseKind.includes("error")) targetSpeed += pulsePower * 0.25;
       }
 
       const lf = 0.038 + transitionEnergy * 0.04;
       currentRadius+=(targetRadius-currentRadius)*lf; currentSpeed+=(targetSpeed-currentSpeed)*lf;
       currentBright+=(targetBright-currentBright)*lf; currentSize+=(targetSize-currentSize)*lf;
-      lineAmount+=(targetLineAmount-lineAmount)*lf; electronSpawnRate+=(targetElectronRate-electronSpawnRate)*lf;
+      lineAmount+=(targetLineAmount-lineAmount)*lf;
 
       if (st!==lastOrbState){transitionEnergy=1.0; shockwaveProgress=1.0; lastOrbState=st;}
       transitionEnergy*=0.985;
@@ -471,7 +473,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       cloudZVel+=(zTarget-cloudZ)*0.008; cloudZVel*=0.94; cloudZ+=cloudZVel;
 
       if (threeRef.current) { threeRef.current.spinX=spinX; threeRef.current.spinY=spinY; threeRef.current.spinZ=spinZ; threeRef.current.cloudZ=cloudZ; }
-      [points,lines,electrons,hlA,hlB,trailPoints,memPoints].forEach(o=>{o.rotation.x=spinX;o.rotation.y=spinY;o.rotation.z=spinZ;o.position.z=cloudZ;});
+      [points,lines,hlA,hlB,trailPoints,memPoints].forEach(o=>{o.rotation.x=spinX;o.rotation.y=spinY;o.rotation.z=spinZ;o.position.z=cloudZ;});
 
       // ── Particle physics ─────────────────────────────────────
       const p=geo.getAttribute("position"); const a=p.array as Float32Array;
@@ -548,7 +550,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         if(ref.selectIdxA>=0){
           const scA=project3D(a[ref.selectIdxA*3],a[ref.selectIdxA*3+1],a[ref.selectIdxA*3+2]);
           const scB=project3D(a[hi],a[hi+1],a[hi+2]);
-          lctx.clearRect(0,0,lineCanvas.width,lineCanvas.height);
           lctx.beginPath();lctx.moveTo(scA.x,scA.y);lctx.lineTo(scB.x,scB.y);
           lctx.strokeStyle="rgba(76,232,160,0.3)";lctx.lineWidth=1;lctx.setLineDash([4,8]);lctx.stroke();lctx.setLineDash([]);
           lctx.beginPath();lctx.arc(scA.x,scA.y,3,0,Math.PI*2);lctx.fillStyle="rgba(255,255,255,0.7)";lctx.fill();
@@ -558,7 +559,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         hlMatB.opacity=0;
         if(ref&&ref.selectIdxA>=0&&ref.selectIdxB<0){
           const hi=ref.selectIdxA*3; const sc=project3D(a[hi],a[hi+1],a[hi+2]);
-          lctx.clearRect(0,0,lineCanvas.width,lineCanvas.height);
           lctx.beginPath();lctx.arc(sc.x,sc.y,4,0,Math.PI*2);
           lctx.strokeStyle="rgba(76,168,232,0.6)";lctx.lineWidth=1.5;lctx.stroke();
         }
@@ -580,21 +580,71 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         for(let c=0;c<Math.min(lc,500);c++){const ci=c*6;activeConnections.push({x1:la[ci],y1:la[ci+1],z1:la[ci+2],x2:la[ci+3],y2:la[ci+4],z2:la[ci+5]});}
       } else {lineGeo.setDrawRange(0,0);activeConnections=[];}
 
-      if(activeConnections.length>0&&electronSpawnRate>0.005){
-        const maxActive = st === "thinking" ? 12 : st === "speaking" ? 6 : st === "error" ? 8 : 3;
-        if(activeElectrons.length<maxActive&&t-lastElectronSpawn>0.5){
-          const conn=activeConnections[Math.floor(Math.random()*activeConnections.length)];
-          activeElectrons.push({sx:conn.x1,sy:conn.y1,sz:conn.z1,ex:conn.x2,ey:conn.y2,ez:conn.z2,t:0,speed:0.003+Math.random()*0.003});
-          lastElectronSpawn=t;
+      // ── Synaptic Lightning ──────────────────────────────
+      {
+        const boltMax = BOLT_MAX[st] + (pulsePower > 0.1 ? Math.round(pulsePower * 8) : 0);
+        const boltInterval = BOLT_INTERVAL[st] * (pulsePower > 0.1 ? Math.max(0.4, 1 - pulsePower * 0.5) : 1);
+        const boltSpeed = BOLT_SPEED[st] * (1 + transitionEnergy * 0.4);
+        const bColors = STATE_BOLT_COLORS[st];
+
+        if (activeConnections.length > 0 && activeBolts.length < boltMax && t - lastBoltSpawn > boltInterval) {
+          const conn = activeConnections[Math.floor(Math.random() * activeConnections.length)];
+          activeBolts.push({sx:conn.x1,sy:conn.y1,sz:conn.z1,ex:conn.x2,ey:conn.y2,ez:conn.z2,
+            t:0, speed:boltSpeed*(0.75+Math.random()*0.5), cascadeLeft:BOLT_CASCADE[st], intensity:0.6+Math.random()*0.4});
+          lastBoltSpawn = t;
+        }
+
+        for (let i = nodeFlashes.length-1; i >= 0; i--) {
+          const f = nodeFlashes[i]; f.life -= 0.06;
+          if (f.life <= 0) { nodeFlashes.splice(i,1); continue; }
+          const fp = project3D(f.x, f.y, f.z);
+          const r = (1-f.life)*18;
+          lctx.beginPath(); lctx.arc(fp.x, fp.y, r, 0, Math.PI*2);
+          lctx.strokeStyle = bColors.glow + (f.life*0.5) + ")";
+          lctx.lineWidth = 1.5; lctx.stroke();
+        }
+
+        for (let i = activeBolts.length-1; i >= 0; i--) {
+          const bolt = activeBolts[i]; bolt.t += bolt.speed;
+          if (bolt.t >= 1) {
+            if (bolt.cascadeLeft > 0 && activeConnections.length > 0) {
+              const conn = activeConnections[Math.floor(Math.random()*activeConnections.length)];
+              activeBolts.push({sx:bolt.ex,sy:bolt.ey,sz:bolt.ez,ex:conn.x2,ey:conn.y2,ez:conn.z2,
+                t:0, speed:bolt.speed*1.1, cascadeLeft:bolt.cascadeLeft-1, intensity:bolt.intensity*0.8});
+              nodeFlashes.push({x:bolt.ex, y:bolt.ey, z:bolt.ez, life:1.0});
+            }
+            activeBolts.splice(i,1); continue;
+          }
+          const startP = project3D(bolt.sx, bolt.sy, bolt.sz);
+          const endP   = project3D(bolt.ex, bolt.ey, bolt.ez);
+          const tipX = startP.x + (endP.x-startP.x)*bolt.t;
+          const tipY = startP.y + (endP.y-startP.y)*bolt.t;
+          const dx = endP.x-startP.x; const dy = endP.y-startP.y;
+          const segLen = Math.sqrt(dx*dx+dy*dy);
+          if (segLen < 2) continue;
+          const segs = Math.max(3, Math.floor(segLen/12));
+          const jScale = Math.min(segLen*0.08, 6) * bolt.intensity;
+          const alpha = bolt.intensity;
+          const passes: Array<{lw:number;colorStr:string;a:number}> = [
+            {lw:7, colorStr:bColors.glow, a:alpha*0.12},
+            {lw:3, colorStr:bColors.glow, a:alpha*0.35},
+            {lw:1, colorStr:"rgba(255,255,255,", a:alpha*0.85},
+          ];
+          for (const pass of passes) {
+            lctx.beginPath(); lctx.moveTo(startP.x, startP.y);
+            for (let s = 1; s <= segs; s++) {
+              const frac = s/segs; if (frac > bolt.t) break;
+              const px = startP.x+dx*frac; const py = startP.y+dy*frac;
+              const jx = (Math.random()-0.5)*2*jScale; const jy = (Math.random()-0.5)*2*jScale;
+              lctx.quadraticCurveTo(px+jx*0.5, py+jy*0.5, px+jx, py+jy);
+            }
+            lctx.strokeStyle = pass.colorStr + pass.a + ")";
+            lctx.lineWidth = pass.lw; lctx.lineCap = "round"; lctx.stroke();
+          }
+          lctx.beginPath(); lctx.arc(tipX, tipY, 2.5*bolt.intensity, 0, Math.PI*2);
+          lctx.fillStyle = "rgba(255,255,255," + (alpha*0.9) + ")"; lctx.fill();
         }
       }
-      const ep=electronGeo.getAttribute("position"); const ea=ep.array as Float32Array; let eAlive=0;
-      for(let e=activeElectrons.length-1;e>=0;e--){
-        const el=activeElectrons[e];el.t+=el.speed;if(el.t>=1){activeElectrons.splice(e,1);continue;}
-        const ei=eAlive*3;ea[ei]=el.sx+(el.ex-el.sx)*el.t;ea[ei+1]=el.sy+(el.ey-el.sy)*el.t;ea[ei+2]=el.sz+(el.ez-el.sz)*el.t;eAlive++;
-      }
-      electronGeo.setDrawRange(0,eAlive);(ep as THREE.BufferAttribute).needsUpdate=true;
-      electrons.rotation.x=spinX;electrons.rotation.y=spinY;electrons.rotation.z=spinZ;electrons.position.z=cloudZ;
 
       // ── Heatmap ───────────────────────────────────────────────
       if(hm){
@@ -671,8 +721,8 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       canvas.removeEventListener("mousemove",handleMouseMove);
       window.removeEventListener("resize",onResize);
       renderer.dispose();
-      [geo,lineGeo,electronGeo,heatGeo,hlGeoA,hlGeoB,trailGeo,memGeo].forEach(g=>g.dispose());
-      [mat,lineMat,electronMat,heatMat,hlMatA,hlMatB,trailMat,memMat].forEach(m=>m.dispose());
+      [geo,lineGeo,heatGeo,hlGeoA,hlGeoB,trailGeo,memGeo].forEach(g=>g.dispose());
+      [mat,lineMat,heatMat,hlMatA,hlMatB,trailMat,memMat].forEach(m=>m.dispose());
       nucleusLayers.forEach(({ mesh, mat: nm }) => { mesh.geometry.dispose(); nm.dispose(); scene.remove(mesh); });
     };
   }, [handleCanvasClick, handleMouseMove]);
