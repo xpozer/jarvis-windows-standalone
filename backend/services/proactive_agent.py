@@ -140,9 +140,16 @@ def fire_trigger(trigger: dict) -> dict | None:
 
     if action == "briefing":
         now = datetime.now()
+        try:
+            from services.smart_briefing import assemble_briefing
+
+            briefing = assemble_briefing()
+            body = briefing.get("summary") or "Bereit."
+        except Exception:
+            body = "Bereit."
         return _push_notification(
             title=f"Morgen-Briefing — {now.strftime('%A, %d.%m.%Y')}",
-            body="System bereit. Aktive Agenten: keine. Offene Aufgaben: prüfe Tasks-Dashboard.",
+            body=body,
             action="briefing",
             risk="low",
         )
