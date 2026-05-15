@@ -91,7 +91,7 @@ FRONTEND_DIAG = FRONTEND_DIR / "diagnose.html"
 
 OLLAMA_BASE = os.environ.get("JARVIS_OLLAMA_BASE", "http://127.0.0.1:11434")
 OLLAMA_OPENAI = OLLAMA_BASE.rstrip("/") + "/v1/chat/completions"
-DEFAULT_MODEL = os.environ.get("JARVIS_MODEL", "qwen3:8b")
+DEFAULT_MODEL = os.environ.get("JARVIS_MODEL", "qwen3.5:4b")
 JARVIS_PROVIDER = os.environ.get("JARVIS_PROVIDER", "ollama").strip().lower() or "ollama"
 JARVIS_FALLBACK = [
     item.strip().lower()

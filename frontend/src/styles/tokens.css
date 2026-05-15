@@ -50,6 +50,16 @@
   --j-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   --j-font-display: "Orbitron", "Inter", system-ui, sans-serif;
 
+  /* ---------- typography scale ---------- */
+  --j-font-size-base: 16px;
+  --j-font-size-sm:   13px;
+  --j-font-size-xs:   11px;
+  --j-line-height-body: 1.6;
+  --j-line-height-ui:   1.4;
+
+  /* ---------- touch targets ---------- */
+  --j-min-touch: 44px;
+
   /* ---------- spacing scale (4px base) ---------- */
   --j-space-1: 4px;
   --j-space-2: 8px;
