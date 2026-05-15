@@ -99,3 +99,27 @@ def do_move(body: MoveRequest):
         return cu.move(body.x, body.y)
     except RuntimeError as e:
         raise HTTPException(503, str(e))
+
+
+@router.get("/pending")
+def get_pending():
+    """List actions staged and waiting for confirmation."""
+    return {"ok": True, "pending": cu.list_pending()}
+
+
+@router.post("/confirm/{action_id}")
+def confirm(action_id: str):
+    """Confirm and execute a staged action."""
+    result = cu.confirm_action(action_id)
+    if not result.get("ok"):
+        raise HTTPException(409, result.get("error", "Confirmation failed"))
+    return result
+
+
+@router.delete("/confirm/{action_id}")
+def cancel(action_id: str):
+    """Cancel a staged action without executing it."""
+    result = cu.cancel_action(action_id)
+    if not result.get("ok"):
+        raise HTTPException(404, result.get("error", "Not found"))
+    return result

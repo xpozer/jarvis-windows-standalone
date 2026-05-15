@@ -3,6 +3,7 @@ from __future__ import annotations
 import email as email_lib
 import imaplib
 import json
+import re
 import smtplib
 import os
 from datetime import datetime
@@ -174,3 +175,70 @@ def digest(limit: int = 5) -> dict[str, Any]:
             for m in messages
         ],
     }
+
+
+def generate_draft(
+    prompt: str,
+    to: str = "",
+    context: str = "",
+    reply_to_seq: str | None = None,
+    language: str = "de",
+) -> dict[str, Any]:
+    from services.llm_router import chat
+
+    reply_context = ""
+    original_to = to
+    if reply_to_seq:
+        msg = fetch_message(reply_to_seq)
+        if msg:
+            reply_context = (
+                f"Original-E-Mail von: {msg['from']}\n"
+                f"Betreff: {msg['subject']}\n"
+                f"Inhalt: {msg['snippet']}\n\n"
+            )
+            if not original_to:
+                original_to = msg["from"]
+
+    lang_instruction = "auf Deutsch" if language == "de" else "in English"
+    system_prompt = (
+        f"Du bist ein professioneller E-Mail-Assistent. "
+        f"Verfasse eine E-Mail {lang_instruction}. "
+        f'Antworte ausschließlich mit gültigem JSON im Format: {{"subject": "...", "body": "..."}} '
+        f"Kein Text außerhalb des JSON."
+    )
+
+    user_content = ""
+    if reply_context:
+        user_content += f"Kontext (zu beantwortende E-Mail):\n{reply_context}\n"
+    if context:
+        user_content += f"Zusätzlicher Kontext: {context}\n"
+    user_content += f"Aufgabe: {prompt}"
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_content},
+    ]
+
+    try:
+        result = chat(messages=messages, temperature=0.4, max_tokens=800)
+        raw = str(result.get("response") or "").strip()
+        match = re.search(r"\{.*\}", raw, re.DOTALL)
+        parsed = json.loads(match.group() if match else raw)
+        return {
+            "ok": True,
+            "draft": {
+                "to": original_to,
+                "subject": str(parsed.get("subject", "")),
+                "body": str(parsed.get("body", "")),
+            },
+            "model": result.get("model"),
+        }
+    except (json.JSONDecodeError, AttributeError):
+        return {
+            "ok": True,
+            "draft": {"to": original_to, "subject": "", "body": raw},
+            "model": result.get("model"),
+            "parse_warning": "LLM did not return valid JSON",
+        }
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
