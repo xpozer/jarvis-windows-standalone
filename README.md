@@ -29,6 +29,12 @@
 
 ---
 
+<p align="center">
+  <a href="https://github.com/xpozer/jarvis-windows-standalone/releases/latest">
+    <img src="https://img.shields.io/badge/⬇_Download_JARVIS-Windows_Installer-00ff88?style=for-the-badge&logo=windows" alt="Download JARVIS" height="40">
+  </a>
+</p>
+
 ## What is JARVIS?
 
 JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate, understand your documents, research with sources, draft everyday text, approve safe actions and keep your data private.
