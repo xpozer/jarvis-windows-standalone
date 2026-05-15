@@ -2,6 +2,16 @@ import { OrchestratorState } from "../hooks/useOrchestrator";
 import { DesktopContext } from "../hooks/useAwareness";
 import { RuntimePanel } from "./RuntimePanel";
 import { AgentDelegationFlow } from "./AgentDelegationFlow";
+import {
+  MessageSquare, LayoutDashboard, Briefcase, Bot, Zap,
+  CheckSquare, FileText, FolderOpen, BookOpen, Users,
+  Brain, Lightbulb, Mail,
+  Wrench, ShieldCheck, Calculator,
+  Monitor, Cpu, SlidersHorizontal, Server, Mic, Headphones,
+  FlaskConical, Palette, Activity, ClipboardCheck,
+  Stethoscope, Database, Package, ScrollText, Settings,
+} from "lucide-react";
+import type { LucideProps } from "lucide-react";
 
 interface SidebarProps {
   activeItem: string;
@@ -13,18 +23,54 @@ interface SidebarProps {
   messageCount?: number;
 }
 
-const SECTIONS = [
+type NavItem = { label: string; Icon: React.FC<LucideProps> };
+
+const SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: "KERN",
-    items: ["Dialog", "Dashboard", "Arbeitsmodus", "Work Agent", "Automationen", "Aufgaben", "Notizen", "Dateien", "Local Knowledge", "Agenten", "Arbeitswissen", "Wissen", "Email"],
+    items: [
+      { label: "Dialog",          Icon: MessageSquare },
+      { label: "Dashboard",       Icon: LayoutDashboard },
+      { label: "Arbeitsmodus",    Icon: Briefcase },
+      { label: "Work Agent",      Icon: Bot },
+      { label: "Automationen",    Icon: Zap },
+      { label: "Aufgaben",        Icon: CheckSquare },
+      { label: "Notizen",         Icon: FileText },
+      { label: "Dateien",         Icon: FolderOpen },
+      { label: "Local Knowledge", Icon: BookOpen },
+      { label: "Agenten",         Icon: Users },
+      { label: "Arbeitswissen",   Icon: Brain },
+      { label: "Wissen",          Icon: Lightbulb },
+      { label: "Email",           Icon: Mail },
+    ],
   },
   {
     title: "FACHBEREICH",
-    items: ["SAP Werkzeuge", "VDE Normen", "Rechner"],
+    items: [
+      { label: "SAP Werkzeuge", Icon: Wrench },
+      { label: "VDE Normen",    Icon: ShieldCheck },
+      { label: "Rechner",       Icon: Calculator },
+    ],
   },
   {
     title: "SYSTEM",
-    items: ["Windows", "Tech Core", "Deep Control", "System Center", "Voice Core", "Voice Interface", "Voice Lab", "UI Optionen", "Systemstatus", "Self Check", "Diag Center", "Agent Registry", "Tool Registry", "Audit Log", "Einstellungen"],
+    items: [
+      { label: "Windows",         Icon: Monitor },
+      { label: "Tech Core",       Icon: Cpu },
+      { label: "Deep Control",    Icon: SlidersHorizontal },
+      { label: "System Center",   Icon: Server },
+      { label: "Voice Core",      Icon: Mic },
+      { label: "Voice Interface", Icon: Headphones },
+      { label: "Voice Lab",       Icon: FlaskConical },
+      { label: "UI Optionen",     Icon: Palette },
+      { label: "Systemstatus",    Icon: Activity },
+      { label: "Self Check",      Icon: ClipboardCheck },
+      { label: "Diag Center",     Icon: Stethoscope },
+      { label: "Agent Registry",  Icon: Database },
+      { label: "Tool Registry",   Icon: Package },
+      { label: "Audit Log",       Icon: ScrollText },
+      { label: "Einstellungen",   Icon: Settings },
+    ],
   },
 ];
 
@@ -34,34 +80,39 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <aside className="jv-sidebar">
-      {/* Navigation */}
       {SECTIONS.map((section) => (
         <div key={section.title}>
           <div className="jv-section">{section.title}</div>
-          {section.items.map((item) => (
+          {section.items.map(({ label, Icon }) => (
             <div
-              key={item}
-              className={`jv-nav ${activeItem === item ? "active" : ""}`}
-              onClick={() => onSelect(item)}
+              key={label}
+              className={`jv-nav ${activeItem === label ? "active" : ""}`}
+              onClick={() => onSelect(label)}
+              role="button"
+              tabIndex={0}
+              aria-label={label}
+              aria-current={activeItem === label ? "page" : undefined}
+              onKeyDown={(e) => e.key === "Enter" && onSelect(label)}
             >
-              {item}
+              <Icon
+                size={14}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                style={{ flexShrink: 0, opacity: activeItem === label ? 1 : 0.6 }}
+              />
+              <span>{label}</span>
             </div>
           ))}
         </div>
       ))}
 
-      {/* Separator */}
       <div style={{
-        margin:"12px 10px", height:1,
-        background:"rgba(76,168,232,0.08)",
-      }}/>
+        margin: "12px 10px", height: 1,
+        background: "rgba(76,168,232,0.08)",
+      }} />
 
-      {/* Agent Delegation Flow */}
-      {orchState && (
-        <AgentDelegationFlow state={orchState} />
-      )}
+      {orchState && <AgentDelegationFlow state={orchState} />}
 
-      {/* Runtime Status Panel */}
       {orchState && (
         <RuntimePanel
           orchState={orchState}
