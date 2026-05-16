@@ -144,13 +144,14 @@ export function useChatStream() {
   }, [orbState]);
 
   const conversation: StreamMessage[] = messages
-    .filter((m) => m.role === "operator" || m.role === "jarvis")
+    .filter((m) => m.role === "operator" || m.role === "jarvis" || m.role === "tool")
     .map((m) => ({
-      role: (m.role === "operator" ? "user" : "jarvis") as StreamMessage["role"],
+      role: (m.role === "operator" ? "user" : m.role === "tool" ? "tool" : "jarvis") as StreamMessage["role"],
       text: m.text || (m.streaming ? "..." : ""),
       time: m.time,
       streaming: !!m.streaming,
       meta: m.meta ? { agent: m.meta.agent, model: m.meta.model } : undefined,
+      tool_name: (m as any).tool_name,
     }))
     .slice(-20);
 
@@ -288,6 +289,24 @@ export function useChatStream() {
   async function onSubmit(command: BusCommand) {
     await sendMessage(command.raw);
   }
+
+  useEffect(() => {
+    function onToolResult(event: Event) {
+      const detail = (event as CustomEvent).detail ?? {};
+      const sentAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "tool",
+          time: sentAt,
+          text: typeof detail.result === "string" ? detail.result : JSON.stringify(detail.result, null, 2),
+          tool_name: detail.tool_name,
+        } as any,
+      ]);
+    }
+    window.addEventListener("jarvis:tool-result", onToolResult);
+    return () => window.removeEventListener("jarvis:tool-result", onToolResult);
+  }, []);
 
   return { orbState, orbSignal, typingActivity, thinking, conversation, input, setInput, onSubmit, sendMessage };
 }
