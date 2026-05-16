@@ -54,6 +54,20 @@ Most AI assistants optimize for convenience first. JARVIS is built for convenien
 - Prepare actions and send them through an approval flow
 - Expose diagnostics in plain language instead of hiding system state
 
+## See it in action
+
+[![JARVIS live dashboard preview](docs/assets/og-image.png)](https://xpozer.github.io/jarvis-windows-standalone/)
+
+Open the [live dashboard](https://xpozer.github.io/jarvis-windows-standalone/) to inspect the product surface before installing it.
+
+## Try JARVIS in 3 steps
+
+1. Download the latest Windows installer from [Releases](https://github.com/xpozer/jarvis-windows-standalone/releases/latest).
+2. Install and launch JARVIS on Windows 10 or Windows 11.
+3. Start with dictation, local document Q&A, or source-backed research.
+
+> JARVIS is still in active product hardening. The current build is useful today, while packaging and release polish continue.
+
 ## Product direction
 
 JARVIS started with strong industrial workflow capabilities. The current direction is broader: build a private Windows operator that normal people can use every day, then extend it through specialist skills and plugins.
