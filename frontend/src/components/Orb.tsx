@@ -186,9 +186,11 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
     // ── Nucleus (glowing core) ─────────────────────────────────
     const nucleusLayers = [
-      { r: 1.4, op: 0.95 },
-      { r: 3.8, op: 0.18 },
-      { r: 8.0, op: 0.04 },
+      { r: 0.8,  op: 1.00 },
+      { r: 2.2,  op: 0.85 },
+      { r: 5.0,  op: 0.22 },
+      { r: 9.0,  op: 0.06 },
+      { r: 14.0, op: 0.02 },
     ].map(({ r, op }) => {
       const g = new THREE.SphereGeometry(r, 20, 20);
       const m = new THREE.MeshBasicMaterial({
@@ -198,6 +200,43 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       const mesh = new THREE.Mesh(g, m);
       scene.add(mesh);
       return { mesh, mat: m, baseOp: op };
+    });
+
+    // ── Orbital Rings ─────────────────────────────────────────
+    type RingEntry = {
+      mesh: THREE.Mesh;
+      mat: THREE.MeshBasicMaterial;
+      baseOp: number;
+      rotSpeed: number;
+      baseColor: THREE.Color;
+    };
+    const RING_DEFS = [
+      { r:  8, tube: 0.10, baseOp: 0.90, rotSpeed:  0.28, col: 0x44eeff },
+      { r: 12, tube: 0.07, baseOp: 0.70, rotSpeed: -0.18, col: 0x0099cc },
+      { r: 16, tube: 0.06, baseOp: 0.58, rotSpeed:  0.12, col: 0x00ccff },
+      { r: 20, tube: 0.05, baseOp: 0.44, rotSpeed: -0.08, col: 0xaa44ff },
+      { r: 24, tube: 0.04, baseOp: 0.32, rotSpeed:  0.05, col: 0x0088ff },
+      { r: 27, tube: 0.025,baseOp: 0.22, rotSpeed: -0.03, col: 0x00d4ff },
+    ];
+    const RING_TILTS = [
+      { rx: 0.00, rz: 0.00 },
+      { rx: 0.18, rz: 0.25 },
+      { rx:-0.28, rz: 0.08 },
+      { rx: 0.08, rz:-0.18 },
+      { rx: 0.00, rz: 0.00 },
+      { rx: 0.05, rz: 0.05 },
+    ];
+    const orbRings: RingEntry[] = RING_DEFS.map((d, i) => {
+      const g = new THREE.TorusGeometry(d.r, d.tube, 6, 160);
+      const m = new THREE.MeshBasicMaterial({
+        color: d.col, transparent: true, opacity: d.baseOp,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.rotation.x = RING_TILTS[i].rx;
+      mesh.rotation.z = RING_TILTS[i].rz;
+      scene.add(mesh);
+      return { mesh, mat: m, baseOp: d.baseOp, rotSpeed: d.rotSpeed, baseColor: new THREE.Color(d.col) };
     });
 
     // ── Particles ──────────────────────────────────────────────
@@ -474,6 +513,18 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
       if (threeRef.current) { threeRef.current.spinX=spinX; threeRef.current.spinY=spinY; threeRef.current.spinZ=spinZ; threeRef.current.cloudZ=cloudZ; }
       [points,lines,hlA,hlB,trailPoints,memPoints].forEach(o=>{o.rotation.x=spinX;o.rotation.y=spinY;o.rotation.z=spinZ;o.position.z=cloudZ;});
+      // ── Animate orbital rings ──────────────────────────────
+      {
+        const ringPulse = 0.82 + Math.sin(t * 2.5) * 0.18;
+        const stateRingMult = st === "thinking" ? 1.35 : st === "listening" ? 1.2 : st === "speaking" ? 1.25 : st === "error" ? 1.5 : 1.0;
+        const ringTarget = STATE_NUCLEUS_COLORS[st];
+        const colorLFring = 0.025 + transitionEnergy * 0.04;
+        orbRings.forEach((ring) => {
+          ring.mesh.rotation.y += ring.rotSpeed * 0.016;
+          ring.mat.opacity = ring.baseOp * ringPulse * stateRingMult * (1 + pulsePower * 0.2);
+          ring.mat.color.lerp(ringTarget, colorLFring);
+        });
+      }
 
       // ── Particle physics ─────────────────────────────────────
       const p=geo.getAttribute("position"); const a=p.array as Float32Array;
@@ -646,6 +697,24 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         }
       }
 
+      // ── Ground reflection rings ───────────────────────────
+      {
+        const gcx = lineCanvas.width * 0.5;
+        const gcy = lineCanvas.height * 0.80;
+        const baseRx = currentRadius * 0.88 * (lineCanvas.width / 130);
+        const bColors = STATE_BOLT_COLORS[st];
+        const baseAlpha = st === "idle" ? 0.20 : st === "thinking" ? 0.45 : 0.30;
+        [1.0, 0.62, 0.36].forEach((scale, i) => {
+          const rx = baseRx * scale;
+          const ry = rx * 0.17;
+          lctx.beginPath();
+          lctx.ellipse(gcx, gcy, rx, ry, 0, 0, Math.PI * 2);
+          lctx.strokeStyle = bColors.glow + (baseAlpha * (1 - i * 0.28)) + ")";
+          lctx.lineWidth = Math.max(0.5, 1.5 - i * 0.45);
+          lctx.stroke();
+        });
+      }
+
       // ── Heatmap ───────────────────────────────────────────────
       if(hm){
         points.visible=false; heatPoints.visible=true;
@@ -724,6 +793,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       [geo,lineGeo,heatGeo,hlGeoA,hlGeoB,trailGeo,memGeo].forEach(g=>g.dispose());
       [mat,lineMat,heatMat,hlMatA,hlMatB,trailMat,memMat].forEach(m=>m.dispose());
       nucleusLayers.forEach(({ mesh, mat: nm }) => { mesh.geometry.dispose(); nm.dispose(); scene.remove(mesh); });
+      orbRings.forEach(({ mesh, mat: rm }) => { mesh.geometry.dispose(); rm.dispose(); scene.remove(mesh); });
     };
   }, [handleCanvasClick, handleMouseMove]);
 
