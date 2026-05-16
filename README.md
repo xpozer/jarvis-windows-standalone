@@ -18,7 +18,7 @@
 <p align="center">
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> |
   <a href="#what-jarvis-can-already-do"><b>What It Does</b></a> |
-  <a href="#see-it-in-action"><b>Preview</b></a> |
+  <a href="#product-surfaces"><b>Product Surfaces</b></a> |
   <a href="#try-jarvis-in-3-steps"><b>Try It</b></a> |
   <a href="PROJECT_STATUS.md"><b>Status</b></a> |
   <a href="ROADMAP.md"><b>Roadmap</b></a> |
@@ -53,6 +53,21 @@ Most assistants optimize for isolated tasks. JARVIS is being built as an **all-d
 - Support email, focus, contact memory, and mobile companion foundations
 - Prepare actions and route them through approval flows
 - Expose diagnostics and memory behavior in plain language
+
+## Product surfaces
+
+The repository already includes dedicated UI surfaces for the product's main flows:
+
+| Surface | Purpose |
+|---|---|
+| `jarvis-first-run.html` | onboarding and readiness |
+| `jarvis-dictate.html` | dictation and draft flow |
+| `jarvis-documents.html` | local document work |
+| `jarvis-research.html` | source-backed research |
+| `jarvis-approvals.html` | reviewable actions |
+| `jarvis-memory.html` | memory controls |
+| `jarvis-diagnostics.html` | plain-language diagnostics |
+| `jarvis-lifeos-command-center.html` | broader daily-life layer |
 
 ## See it in action
 
