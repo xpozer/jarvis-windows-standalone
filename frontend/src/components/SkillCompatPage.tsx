@@ -98,6 +98,8 @@ export function SkillCompatPage() {
   const [installSuccess, setInstallSuccess] = useState<string | null>(null);
 
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
+  const [executeResults, setExecuteResults] = useState<Record<string, { ok: boolean; result?: unknown; error?: string }>>({});
+  const [execInput, setExecInput] = useState<Record<string, string>>({}); // JSON input per skill
 
   async function fetchSkillsAndHealth() {
     setLoading(true);
@@ -186,6 +188,25 @@ export function SkillCompatPage() {
       console.error("Rollback error:", e);
     } finally {
       setActionLoading((prev) => ({ ...prev, [id]: false }));
+    }
+  }
+
+  async function handleExecute(id: string) {
+    setActionLoading(prev => ({ ...prev, [id]: true }));
+    try {
+      let input: Record<string, unknown> = {};
+      try { input = JSON.parse(execInput[id] || "{}"); } catch { input = {}; }
+      const res = await fetch(`${API}/skills/compat/${id}/execute`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input }),
+      });
+      const data = await res.json();
+      setExecuteResults(prev => ({ ...prev, [id]: { ok: data.ok ?? !data.error, result: data.output ?? data.result, error: data.error?.message ?? (data.error ? JSON.stringify(data.error) : undefined) } }));
+    } catch (e) {
+      setExecuteResults(prev => ({ ...prev, [id]: { ok: false, error: String(e) } }));
+    } finally {
+      setActionLoading(prev => ({ ...prev, [id]: false }));
     }
   }
 
@@ -341,6 +362,29 @@ export function SkillCompatPage() {
                 </button>
               )}
             </div>
+            {skill.status !== "revoked" && (
+              <input
+                type="text"
+                placeholder='Input JSON (z.B. {"query":"test"})'
+                value={execInput[skill.id] ?? ""}
+                onChange={e => setExecInput(prev => ({ ...prev, [skill.id]: e.target.value }))}
+                style={{ marginTop: 4, width: "100%", background: "#0d2035", border: "1px solid #1e3a5f", color: "#c8d8e8", borderRadius: 4, padding: "4px 8px", fontSize: 11, fontFamily: "Share Tech Mono, monospace" }}
+              />
+            )}
+            {skill.status !== "revoked" && (
+              <button
+                style={{ marginTop: 4, background: "#0d2a1a", border: "1px solid #1e5f3a", color: "#88ffbb", borderRadius: 4, padding: "3px 10px", fontSize: 11, cursor: "pointer", opacity: actionLoading[skill.id] ? 0.5 : 1 }}
+                onClick={() => handleExecute(skill.id)}
+                disabled={!!actionLoading[skill.id]}
+              >
+                {actionLoading[skill.id] ? "…" : "Ausführen"}
+              </button>
+            )}
+            {executeResults[skill.id] && (
+              <pre style={{ marginTop: 6, background: "#060d18", border: "1px solid #1e3a5f", borderRadius: 4, padding: "6px 8px", fontSize: 10, color: executeResults[skill.id].ok ? "#88ffbb" : "#ff8888", overflow: "auto", maxHeight: 120 }}>
+                {executeResults[skill.id].error ? `Fehler: ${executeResults[skill.id].error}` : JSON.stringify(executeResults[skill.id].result, null, 2)}
+              </pre>
+            )}
           </div>
         );
       })}
