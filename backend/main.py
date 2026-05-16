@@ -198,6 +198,12 @@ async def on_startup():
             log("WARN", "nomic-embed-text fehlt — starte: ollama pull nomic-embed-text")
     except Exception as exc:
         log("WARN", "Embedding-Modell-Check fehlgeschlagen", error=str(exc))
+    try:
+        from services.proactive_agent import start_radar
+        start_radar()
+        log("INFO", "Open Loop Radar gestartet")
+    except Exception as e:
+        log("WARN", "Open Loop Radar konnte nicht gestartet werden", error=str(e))
     log("INFO", "JARVIS Backend gestartet", version=core.app_version())
 
 

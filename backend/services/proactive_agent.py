@@ -179,3 +179,126 @@ def evaluate_triggers() -> list[dict]:
                 fired.append(notif)
             log("INFO", "proactive.fired", trigger_id=trigger["id"])
     return fired
+
+
+import threading as _threading
+import time as _time
+
+NUDGE_LOG_FILE = DATA_DIR / "open_loop_radar_log.json"
+_MAX_NUDGES_PER_DAY = 3
+_RADAR_INTERVAL_SECONDS = 1800  # 30 minutes
+_radar_thread: "_threading.Thread | None" = None
+_radar_stop = _threading.Event()
+
+
+def _load_nudge_log() -> list[dict]:
+    try:
+        data = read_json(NUDGE_LOG_FILE, [])
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def _save_nudge_log(log_data: list[dict]) -> None:
+    write_json(NUDGE_LOG_FILE, log_data)
+
+
+def _nudges_today() -> int:
+    today = datetime.now().date().isoformat()
+    return sum(1 for e in _load_nudge_log() if str(e.get("date") or "").startswith(today))
+
+
+def _in_quiet_hours() -> bool:
+    now = datetime.now()
+    hour = now.hour
+    # quiet 22:00–08:00
+    return hour >= 22 or hour < 8
+
+
+def _dnd_active() -> bool:
+    try:
+        from services.focus_mode import get_status
+        status = get_status()
+        return bool(status.get("dnd") or status.get("active"))
+    except Exception:
+        return False
+
+
+def _record_nudge(item_id: str, title: str) -> None:
+    nudge_log = _load_nudge_log()
+    nudge_log.append({"date": datetime.now().isoformat(), "item_id": item_id, "title": title})
+    # keep last 100 entries
+    _save_nudge_log(nudge_log[-100:])
+
+
+def scan_open_loops() -> dict:
+    """Scan open loops for items needing a nudge. Returns summary dict."""
+    if _in_quiet_hours():
+        return {"skipped": "quiet_hours"}
+    if _dnd_active():
+        return {"skipped": "dnd"}
+    if _nudges_today() >= _MAX_NUDGES_PER_DAY:
+        return {"skipped": "daily_limit_reached"}
+
+    try:
+        from services.open_loops import _load
+        items = _load()
+    except Exception:
+        return {"error": "cannot_load_open_loops"}
+
+    now = datetime.now()
+    nudge_candidates = []
+    for item in items:
+        if item.get("status") not in ("open", "waiting", "blocked"):
+            continue
+        priority = str(item.get("priority") or "medium")
+        due = item.get("due_at") or item.get("due") or ""
+        is_overdue = False
+        if due:
+            try:
+                from datetime import datetime as _dt
+                due_dt = _dt.fromisoformat(str(due).replace("Z", "+00:00"))
+                is_overdue = due_dt.replace(tzinfo=None) < now
+            except Exception:
+                pass
+        if is_overdue or priority in ("critical", "high"):
+            nudge_candidates.append(item)
+
+    if not nudge_candidates:
+        return {"nudged": 0, "candidates": 0}
+
+    # send at most 1 nudge per scan (nudge, don't nag)
+    item = nudge_candidates[0]
+    title = str(item.get("title") or item.get("text") or "Offener Punkt")
+    priority = str(item.get("priority") or "medium")
+    _send_windows_toast(
+        f"JARVIS Radar — {priority.upper()}",
+        f"Offen: {title}"
+    )
+    _record_nudge(str(item.get("id") or ""), title)
+
+    return {"nudged": 1, "candidates": len(nudge_candidates), "item": title}
+
+
+def _radar_loop() -> None:
+    # initial delay so startup is not immediately nudged
+    _radar_stop.wait(timeout=60)
+    while not _radar_stop.is_set():
+        try:
+            scan_open_loops()
+        except Exception:
+            pass
+        _radar_stop.wait(timeout=_RADAR_INTERVAL_SECONDS)
+
+
+def start_radar() -> None:
+    global _radar_thread
+    if _radar_thread and _radar_thread.is_alive():
+        return
+    _radar_stop.clear()
+    _radar_thread = _threading.Thread(target=_radar_loop, daemon=True, name="open-loop-radar")
+    _radar_thread.start()
+
+
+def stop_radar() -> None:
+    _radar_stop.set()
