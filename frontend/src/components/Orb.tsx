@@ -211,20 +211,20 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       baseColor: THREE.Color;
     };
     const RING_DEFS = [
-      { r:  8, tube: 0.10, baseOp: 0.90, rotSpeed:  0.28, col: 0x44eeff },
-      { r: 12, tube: 0.07, baseOp: 0.70, rotSpeed: -0.18, col: 0x0099cc },
-      { r: 16, tube: 0.06, baseOp: 0.58, rotSpeed:  0.12, col: 0x00ccff },
-      { r: 20, tube: 0.05, baseOp: 0.44, rotSpeed: -0.08, col: 0xaa44ff },
-      { r: 24, tube: 0.04, baseOp: 0.32, rotSpeed:  0.05, col: 0x0088ff },
-      { r: 27, tube: 0.025,baseOp: 0.22, rotSpeed: -0.03, col: 0x00d4ff },
+      { r:  8, tube: 0.14, baseOp: 0.95, rotSpeed:  0.32, col: 0x44eeff },
+      { r: 12, tube: 0.10, baseOp: 0.82, rotSpeed: -0.22, col: 0x00bbff },
+      { r: 16, tube: 0.08, baseOp: 0.70, rotSpeed:  0.15, col: 0x0099ff },
+      { r: 20, tube: 0.07, baseOp: 0.60, rotSpeed: -0.10, col: 0xcc44ff },
+      { r: 24, tube: 0.06, baseOp: 0.50, rotSpeed:  0.07, col: 0x00ccff },
+      { r: 27, tube: 0.10, baseOp: 0.85, rotSpeed: -0.04, col: 0x00d4ff },
     ];
     const RING_TILTS = [
       { rx: 0.00, rz: 0.00 },
-      { rx: 0.18, rz: 0.25 },
-      { rx:-0.28, rz: 0.08 },
-      { rx: 0.08, rz:-0.18 },
       { rx: 0.00, rz: 0.00 },
-      { rx: 0.05, rz: 0.05 },
+      { rx: 0.00, rz: 0.00 },
+      { rx: 0.00, rz: 0.00 },
+      { rx: 0.00, rz: 0.00 },
+      { rx: 0.00, rz: 0.00 },
     ];
     const orbRings: RingEntry[] = RING_DEFS.map((d, i) => {
       const g = new THREE.TorusGeometry(d.r, d.tube, 6, 160);
@@ -417,6 +417,189 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       return { x:(vec.x*.5+.5)*lineCanvas.width, y:(-vec.y*.5+.5)*lineCanvas.height };
     }
 
+    function drawFractalLightning(
+      ctx: CanvasRenderingContext2D,
+      x1: number, y1: number, x2: number, y2: number,
+      depth: number, jitter: number, alpha: number,
+      glowColor: string, coreColor: string
+    ) {
+      if (depth <= 0) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = coreColor + (alpha * 0.6) + ')';
+        ctx.lineWidth = 0.8; ctx.stroke();
+        return;
+      }
+      const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * 2 * jitter;
+      const my = (y1 + y2) / 2 + (Math.random() - 0.5) * 2 * jitter;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.strokeStyle = glowColor + (alpha * 0.09) + ')';
+      ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.strokeStyle = glowColor + (alpha * 0.22) + ')';
+      ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
+      ctx.strokeStyle = coreColor + (alpha * 0.88) + ')';
+      ctx.lineWidth = 0.8; ctx.lineCap = 'round'; ctx.stroke();
+      if (depth >= 2 && Math.random() < 0.52) {
+        const segAngle = Math.atan2(y2 - y1, x2 - x1);
+        const branchAngle = segAngle + (Math.random() - 0.5) * Math.PI * 0.85;
+        const segLen = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+        const branchLen = segLen * (0.28 + Math.random() * 0.32);
+        const bx = mx + Math.cos(branchAngle) * branchLen;
+        const by = my + Math.sin(branchAngle) * branchLen;
+        drawFractalLightning(ctx, mx, my, bx, by, depth - 2, jitter * 0.48, alpha * 0.42, glowColor, coreColor);
+      }
+      drawFractalLightning(ctx, x1, y1, mx, my, depth - 1, jitter * 0.6, alpha, glowColor, coreColor);
+      drawFractalLightning(ctx, mx, my, x2, y2, depth - 1, jitter * 0.6, alpha, glowColor, coreColor);
+    }
+
+    function drawHeroCanvas(t: number, st: OrbState, pulsePower: number) {
+      const pixPerUnit = lineCanvas.height / (2 * Math.tan(Math.PI / 8) * 80);
+      const cx2d = lineCanvas.width / 2;
+      const cy2d = lineCanvas.height / 2;
+      const bColors = STATE_BOLT_COLORS[st];
+      const isThinking = st === 'thinking';
+      const isError = st === 'error';
+
+      // ── Canvas ring glows (shadowBlur) ──────────────────────
+      const RING_R = [8, 12, 16, 20, 24, 27];
+      const RING_GLOW = ['rgba(68,238,255,','rgba(0,187,255,','rgba(0,153,255,','rgba(204,68,255,','rgba(0,204,255,','rgba(0,212,255,'];
+      RING_R.forEach((r, i) => {
+        const sr = r * pixPerUnit;
+        const stateBoost = isThinking ? 1.6 : st === 'error' ? 1.7 : st === 'speaking' ? 1.35 : st === 'listening' ? 1.25 : 1.0;
+        const pulse = 0.78 + Math.sin(t * 2.5 + i * 0.8) * 0.22;
+        const baseAlpha = i === 5 ? 0.95 : 0.62 - i * 0.06;
+        const alpha = Math.min(1, baseAlpha * stateBoost * pulse * (1 + pulsePower * 0.35));
+        const lw = i === 5 ? 2.8 : i === 0 ? 2.0 : 1.3;
+        lctx.shadowColor = RING_GLOW[i] + '1)';
+        lctx.shadowBlur = (i === 5 ? 32 : 18) * Math.min(2, stateBoost);
+        lctx.beginPath();
+        lctx.arc(cx2d, cy2d, sr, 0, Math.PI * 2);
+        lctx.strokeStyle = RING_GLOW[i] + alpha + ')';
+        lctx.lineWidth = lw;
+        lctx.stroke();
+        lctx.shadowBlur = 0;
+      });
+
+      // ── Plasma containment tendrils ─────────────────────────
+      const containR = RING_R[3] * pixPerUnit;  // r=20: containment boundary
+      const outerR   = RING_R[5] * pixPerUnit;  // r=27: hard outer boundary
+      const branchCount = isThinking ? 14 : isError ? 12 : st === 'listening' ? 10 : st === 'speaking' ? 9 : 7;
+      const intensity   = isThinking ? 1.0 : isError ? 0.88 : st === 'speaking' ? 0.72 : st === 'listening' ? 0.65 : 0.38;
+      const angDrift    = isThinking ? 1.3 : st === 'listening' ? 0.55 : 0.20;
+
+      for (let b = 0; b < branchCount; b++) {
+        const baseAngle = (b / branchCount) * Math.PI * 2 + t * angDrift + Math.sin(t * 0.7 + b) * 0.3;
+        const reachFrac = 0.52 + Math.abs(Math.sin(t * 1.9 + b * 1.4)) * 0.44;
+        const maxR = isThinking
+          ? containR * (0.88 + Math.sin(t * 4 + b) * 0.12) + (outerR - containR) * 0.25
+          : containR * reachFrac;
+        const tx = cx2d + Math.cos(baseAngle) * maxR;
+        const ty = cy2d + Math.sin(baseAngle) * maxR;
+        const jitter = maxR * (isThinking ? 0.15 : 0.10);
+        drawFractalLightning(lctx, cx2d, cy2d, tx, ty, isThinking ? 5 : 4, jitter, intensity, bColors.glow, bColors.core);
+        const flashA = intensity * (0.55 + Math.sin(t * 8 + b) * 0.45);
+        const flashR = (isThinking ? 8 : 5) * intensity;
+        const grad = lctx.createRadialGradient(tx, ty, 0, tx, ty, flashR * 3.5);
+        grad.addColorStop(0, `rgba(255,255,255,${flashA * 0.98})`);
+        grad.addColorStop(0.2, bColors.glow + (flashA * 0.72) + ')');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        lctx.beginPath(); lctx.arc(tx, ty, flashR * 3.5, 0, Math.PI * 2);
+        lctx.fillStyle = grad; lctx.fill();
+      }
+
+      // ── Central core burst ──────────────────────────────────
+      const coreR = RING_R[0] * pixPerUnit * 0.55;
+      const corePulse = 0.72 + Math.abs(Math.sin(t * (isThinking ? 10 : 4))) * 0.28;
+      const coreGrad = lctx.createRadialGradient(cx2d, cy2d, 0, cx2d, cy2d, coreR * (isThinking ? 2.8 : 2.0));
+      coreGrad.addColorStop(0, `rgba(255,255,255,${corePulse * 0.98})`);
+      coreGrad.addColorStop(0.15, `rgba(210,248,255,${corePulse * 0.85})`);
+      coreGrad.addColorStop(0.4, bColors.glow + (corePulse * 0.55) + ')');
+      coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.beginPath(); lctx.arc(cx2d, cy2d, coreR * (isThinking ? 2.8 : 2.0), 0, Math.PI * 2);
+      lctx.fillStyle = coreGrad; lctx.fill();
+
+      // ── Ring node glows ─────────────────────────────────────
+      const NODE_RINGS = [
+        { r: 8,  count: 8,  color: '68,238,255',  size: 3.5, phase: 0 },
+        { r: 12, count: 10, color: '0,187,255',   size: 3.0, phase: 0.6 },
+        { r: 16, count: 12, color: '170,68,255',  size: 2.8, phase: 1.2 },
+        { r: 20, count: 8,  color: '220,100,255', size: 4.0, phase: 1.8 },
+      ];
+      NODE_RINGS.forEach(ring => {
+        const sr = ring.r * pixPerUnit;
+        const stateSpeedMult = isThinking ? 3.5 : st === 'listening' ? 2.0 : 1.0;
+        for (let n = 0; n < ring.count; n++) {
+          const angle = (n / ring.count) * Math.PI * 2 + t * 0.08 + ring.phase;
+          const pulse = 0.55 + Math.abs(Math.sin(t * stateSpeedMult * 4 + n * 1.3 + ring.phase)) * 0.45;
+          const nodeAlpha = pulse * (isThinking ? 1.0 : 0.75) * (1 + pulsePower * 0.3);
+          const nx = cx2d + Math.cos(angle) * sr;
+          const ny = cy2d + Math.sin(angle) * sr;
+          // Glow halo
+          lctx.shadowColor = `rgb(${ring.color})`;
+          lctx.shadowBlur = 12 * pulse;
+          lctx.beginPath();
+          lctx.arc(nx, ny, ring.size * pulse * (isThinking ? 1.4 : 1.0), 0, Math.PI * 2);
+          lctx.fillStyle = `rgba(${ring.color},${Math.min(1, nodeAlpha * 0.6)})`;
+          lctx.fill();
+          // Bright core dot
+          lctx.shadowBlur = 0;
+          lctx.beginPath();
+          lctx.arc(nx, ny, ring.size * 0.45 * pulse, 0, Math.PI * 2);
+          lctx.fillStyle = `rgba(255,255,255,${Math.min(1, nodeAlpha * 0.95)})`;
+          lctx.fill();
+        }
+      });
+      lctx.shadowBlur = 0;
+
+      // ── HUD side elements ───────────────────────────────────
+      {
+        const outerSr = RING_R[5] * pixPerUnit;
+        const hudAlpha = isThinking ? 0.55 : 0.30;
+        const hudColor = bColors.glow;
+        const leftX  = cx2d - outerSr * 1.12;
+        const rightX = cx2d + outerSr * 1.12;
+        const lineOffsets = [-22, -11, 0, 11, 22];
+        const lineWidths  = [28, 40, 55, 40, 28];
+        lctx.lineWidth = 1;
+        lctx.setLineDash([3, 6]);
+        lineOffsets.forEach((dy, i) => {
+          const a = hudAlpha * (dy === 0 ? 1.0 : 0.65);
+          lctx.strokeStyle = hudColor + a + ')';
+          lctx.beginPath(); lctx.moveTo(leftX - lineWidths[i], cy2d + dy); lctx.lineTo(leftX - 4, cy2d + dy); lctx.stroke();
+          lctx.beginPath(); lctx.moveTo(rightX + 4, cy2d + dy); lctx.lineTo(rightX + lineWidths[i], cy2d + dy); lctx.stroke();
+        });
+        lctx.setLineDash([]);
+        lctx.strokeStyle = hudColor + hudAlpha + ')';
+        lctx.lineWidth = 1.2;
+        lctx.beginPath(); lctx.moveTo(leftX - 4, cy2d - 22); lctx.lineTo(leftX - 4, cy2d + 22); lctx.stroke();
+        lctx.beginPath(); lctx.moveTo(rightX + 4, cy2d - 22); lctx.lineTo(rightX + 4, cy2d + 22); lctx.stroke();
+        // Corner accent dots
+        [[-22], [22]].forEach(([dy]) => {
+          lctx.beginPath(); lctx.arc(leftX - 4, cy2d + dy, 2, 0, Math.PI * 2);
+          lctx.fillStyle = hudColor + hudAlpha + ')'; lctx.fill();
+          lctx.beginPath(); lctx.arc(rightX + 4, cy2d + dy, 2, 0, Math.PI * 2);
+          lctx.fillStyle = hudColor + hudAlpha + ')'; lctx.fill();
+        });
+        // Short diagonal tick marks at left/right of outermost ring
+        const tickAngle = Math.PI / 12;
+        [0, Math.PI].forEach((side, si) => {
+          const tx2 = cx2d + Math.cos(side) * outerSr;
+          const ty2 = cy2d + Math.sin(side) * outerSr;
+          for (let k = -2; k <= 2; k++) {
+            const a2 = side + k * tickAngle;
+            const ix = cx2d + Math.cos(a2) * outerSr;
+            const iy = cy2d + Math.sin(a2) * outerSr;
+            const ox = cx2d + Math.cos(a2) * (outerSr + 8);
+            const oy = cy2d + Math.sin(a2) * (outerSr + 8);
+            lctx.strokeStyle = hudColor + (hudAlpha * (k === 0 ? 1.0 : 0.5)) + ')';
+            lctx.lineWidth = k === 0 ? 1.5 : 0.8;
+            lctx.beginPath(); lctx.moveTo(ix, iy); lctx.lineTo(ox, oy); lctx.stroke();
+          }
+        });
+      }
+    }
+
     function onResize() {
       const w=canvas.clientWidth, h=canvas.clientHeight;
       renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
@@ -473,6 +656,9 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
       lctx.clearRect(0, 0, lineCanvas.width, lineCanvas.height);
 
+      // ── Hero canvas layer (rings + plasma tendrils + core) ───
+      drawHeroCanvas(t, st, pulsePower);
+
       // ── Typing attention ─────────────────────────────────────
       currentTypingAttention += (typing - currentTypingAttention) * 0.08;
 
@@ -520,7 +706,7 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         const ringTarget = STATE_NUCLEUS_COLORS[st];
         const colorLFring = 0.025 + transitionEnergy * 0.04;
         orbRings.forEach((ring) => {
-          ring.mesh.rotation.y += ring.rotSpeed * 0.016;
+          ring.mesh.rotation.z += ring.rotSpeed * 0.016;
           ring.mat.opacity = ring.baseOp * ringPulse * stateRingMult * (1 + pulsePower * 0.2);
           ring.mat.color.lerp(ringTarget, colorLFring);
         });
