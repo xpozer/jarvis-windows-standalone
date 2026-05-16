@@ -1,10 +1,12 @@
 # B7 Foundation Release Notes
 
+> Historical milestone: B7 established the first broad user-facing layer. The current roadmap phase is B12 All-Day Assistant hardening and polish.
+
 ## Release Scope
 
-B7 marks the Everyday Operator foundation as complete.
+B7 marked the Everyday Operator foundation as complete.
 
-This release does not mean JARVIS is a fully polished consumer installer yet. It means the core user-facing foundation exists and is documented.
+This release did not mean JARVIS was already a fully polished consumer app. It meant the first broad user-facing foundation existed and was documented.
 
 ## Added
 
@@ -32,6 +34,12 @@ This release does not mean JARVIS is a fully polished consumer installer yet. It
 - B7 smoke test
 - B7 release checklist
 
+## Why B7 mattered
+
+B7 was the point where JARVIS became understandable as a product rather than only as a technical system.
+
+It established the mass-user foundation later expanded by B8, B10, B11, and the current B12 hardening phase.
+
 ## User-Facing Pages
 
 | Page | Purpose |
@@ -47,13 +55,13 @@ This release does not mean JARVIS is a fully polished consumer installer yet. It
 
 ## Safety Boundaries
 
-- Direct app insertion remains disabled.
-- The approved clipboard executor only returns approved text for clipboard review.
-- The user still pastes manually into the target application.
-- Microphone remains default off.
-- Hotkey runner is a safe signal bridge and skeleton, not a full low-level keyboard hook.
-- Memory is visible, deletable and exportable.
-- Approval Center remains the review gate for medium-risk actions.
+- Direct app insertion remained disabled.
+- The approved clipboard executor only returned approved text for clipboard review.
+- The user still pasted manually into the target application.
+- Microphone remained default off.
+- Hotkey runner was a safe signal bridge and skeleton, not a full low-level keyboard hook.
+- Memory was visible, deletable and exportable.
+- Approval Center remained the review gate for medium-risk actions.
 
 ## Recommended Smoke Test
 
@@ -71,16 +79,11 @@ Use:
 docs/b7-release-checklist.md
 ```
 
-## Next Strategic Phase
+## What came next
 
-Recommended next implementation phase:
+After B7, JARVIS moved into:
 
-```text
-B8 SkillCompat
-```
-
-Recommended alternative before B8:
-
-```text
-Signed one-click Windows installer candidate
-```
+1. B8 SkillCompat
+2. B10 Platform Expansion
+3. B11 Daily Life Layer
+4. B12 All-Day Assistant hardening and polish
