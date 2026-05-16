@@ -365,3 +365,38 @@ def _forget_candidates(query: str, workspace_id: str | None, limit: int) -> list
         for item in conversations.search_messages(query, limit=limit, workspace_id=workspace_id)
     ]
     return (fact_items + message_items)[:limit]
+
+
+import json as _json  # noqa: E402
+from config import DATA_DIR as _DATA_DIR  # noqa: E402
+
+_MEMORY_TOGGLE_FILE = _DATA_DIR / "memory_toggle.json"
+
+
+def _load_toggle() -> dict:
+    try:
+        return _json.loads(_MEMORY_TOGGLE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save_toggle(data: dict) -> None:
+    _MEMORY_TOGGLE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    _MEMORY_TOGGLE_FILE.write_text(_json.dumps(data, indent=2), encoding="utf-8")
+
+
+@router.get("/toggle-workspace-memory/status")
+def memory_toggle_status(workspace_id: str = Query("default")) -> dict:
+    data = _load_toggle()
+    ws = workspace_id.strip() or "default"
+    return {"ok": True, "workspace_id": ws, "memory_off": bool(data.get(ws, False))}
+
+
+@router.patch("/toggle-workspace-memory")
+async def memory_toggle(req: Request) -> dict:
+    body = await read_json(req)
+    ws = str(body.get("workspace_id") or "default").strip() or "default"
+    data = _load_toggle()
+    data[ws] = not bool(data.get(ws, False))
+    _save_toggle(data)
+    return {"ok": True, "workspace_id": ws, "memory_off": data[ws]}
