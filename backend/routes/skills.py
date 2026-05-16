@@ -155,3 +155,23 @@ def skill_compat_health(skill_id: str):
     if not result.get("ok"):
         raise HTTPException(status_code=404, detail=result.get("error"))
     return result
+
+
+class SkillInstallFromUrlRequest(BaseModel):
+    url: str = Field(min_length=1)
+    checksum: str = ""
+    catalog: str = "github"
+
+
+@router.post("/skills/compat/install-from-url")
+def skill_compat_install_from_url(body: SkillInstallFromUrlRequest):
+    result = skill_compat.install_from_url(
+        url=body.url,
+        expected_checksum=body.checksum,
+        catalog=body.catalog,
+    )
+    if not result.get("ok"):
+        code = (result.get("error") or {}).get("code", "")
+        status_code = 400 if code in ("invalid_url", "parse_failed", "no_manifest") else 422
+        raise HTTPException(status_code=status_code, detail=result.get("error"))
+    return result
