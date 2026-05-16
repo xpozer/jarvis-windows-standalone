@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+import urllib.request
+import zipfile
 from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
@@ -397,6 +400,104 @@ def get_skill_health(skill_id: str) -> dict[str, Any]:
     all_ok = all(c["ok"] for c in checks)
     health = "ok" if all_ok else ("revoked" if status == "revoked" else "degraded")
     return {"ok": True, "skill_id": skill_id, "health": health, "checks": checks, "skill": skill}
+
+
+SKILLS_INSTALL_DIR = DATA_DIR / "installed_skills"
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _fetch_url(url: str, timeout: int = 15) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "JARVIS-SkillCompat/1.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def _parse_manifest_bytes(data: bytes, filename: str) -> dict[str, Any]:
+    text = data.decode("utf-8", errors="replace")
+    if filename.endswith(".json"):
+        return json.loads(text)
+    try:
+        import yaml  # type: ignore
+        return yaml.safe_load(text)
+    except ImportError:
+        pass
+    # minimal YAML fallback: just parse JSON-compatible subset
+    return json.loads(text)
+
+
+def install_from_url(
+    url: str,
+    expected_checksum: str = "",
+    catalog: str = "github",
+) -> dict[str, Any]:
+    """Download a skill from a URL, verify checksum, and install it.
+
+    Supports:
+    - Direct skill.yml / skill.json URLs
+    - ZIP archives containing skill.yml at root
+    """
+    url = url.strip()
+    if not url.startswith(("http://", "https://")):
+        return _blocked("invalid_url", "URL must start with http:// or https://")
+
+    try:
+        raw = _fetch_url(url)
+    except Exception as exc:
+        return _blocked("fetch_failed", f"Could not download skill: {exc}")
+
+    actual_checksum = _sha256(raw)
+    if expected_checksum:
+        if actual_checksum != expected_checksum.lower().strip():
+            return _blocked(
+                "checksum_mismatch",
+                f"Checksum mismatch. Expected {expected_checksum}, got {actual_checksum}.",
+            )
+
+    # Determine if it's a ZIP or a manifest file
+    filename = url.split("?")[0].split("/")[-1] or "skill.yml"
+    manifest_data: dict[str, Any] | None = None
+    install_path_str = ""
+
+    if filename.endswith(".zip") or raw[:2] == b"PK":
+        # ZIP archive
+        SKILLS_INSTALL_DIR.mkdir(parents=True, exist_ok=True)
+        import io
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                names = zf.namelist()
+                manifest_name = next(
+                    (n for n in names if n.endswith("skill.yml") or n.endswith("skill.json")),
+                    None,
+                )
+                if not manifest_name:
+                    return _blocked("no_manifest", "ZIP contains no skill.yml or skill.json.")
+                manifest_bytes = zf.read(manifest_name)
+                manifest_data = _parse_manifest_bytes(manifest_bytes, manifest_name)
+                skill_name = str(manifest_data.get("name") or "unknown")
+                target_dir = SKILLS_INSTALL_DIR / skill_name
+                target_dir.mkdir(parents=True, exist_ok=True)
+                zf.extractall(target_dir)
+                install_path_str = str(target_dir)
+        except zipfile.BadZipFile as exc:
+            return _blocked("bad_zip", f"Invalid ZIP archive: {exc}")
+    else:
+        # Direct manifest file
+        try:
+            manifest_data = _parse_manifest_bytes(raw, filename)
+        except Exception as exc:
+            return _blocked("parse_failed", f"Could not parse manifest: {exc}")
+
+    if manifest_data is None:
+        return _blocked("no_manifest", "Could not extract manifest.")
+
+    source = {"catalog": catalog, "url": url, "checksum": actual_checksum}
+    result = install_manifest(manifest_data, source=source, installed_path=install_path_str)
+    if result.get("ok"):
+        result["checksum"] = actual_checksum
+    return result
 
 
 def status() -> dict[str, Any]:
