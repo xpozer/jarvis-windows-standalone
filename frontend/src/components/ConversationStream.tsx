@@ -11,11 +11,12 @@ export interface OperatorFeedbackItem {
 }
 
 export interface StreamMessage {
-  role: "user" | "jarvis" | "system";
+  role: "user" | "jarvis" | "system" | "tool";
   text: string;
   time?: string;
   streaming?: boolean;
   meta?: { agent?: string; model?: string };
+  tool_name?: string;
 }
 
 export interface ConversationStreamProps {
@@ -81,11 +82,20 @@ export function ConversationStream({
             key={`${m.role}-${idx}-${m.text.length}`}
             className={`iron-man-conversation-row role-${m.role} ${m.streaming ? "streaming" : ""}`}
           >
-            <span className="iron-man-conversation-role">{m.role === "user" ? "DU" : m.role === "jarvis" ? "JARVIS" : "SYS"}</span>
-            <span className="iron-man-conversation-text">
-              {m.text}
-              {m.streaming && <span className="iron-man-conversation-cursor">_</span>}
+            <span className="iron-man-conversation-role">
+              {m.role === "user" ? "DU" : m.role === "jarvis" ? "JARVIS" : m.role === "tool" ? "TOOL" : "SYS"}
             </span>
+            {m.role === "tool" ? (
+              <span className="iron-man-conversation-text" style={{ fontFamily: "monospace", fontSize: "10px", color: "#88ffbb", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+                {m.tool_name && <strong style={{ color: "#00d4ff", display: "block" }}>{m.tool_name}</strong>}
+                {m.text}
+              </span>
+            ) : (
+              <span className="iron-man-conversation-text">
+                {m.text}
+                {m.streaming && <span className="iron-man-conversation-cursor">_</span>}
+              </span>
+            )}
           </div>
         ))}
       </div>

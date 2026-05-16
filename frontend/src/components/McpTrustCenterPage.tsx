@@ -35,6 +35,11 @@ export function McpTrustCenterPage() {
   const [addName, setAddName] = useState("");
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [selectedServer, setSelectedServer] = useState<string>("");
+  const [toolName, setToolName] = useState("");
+  const [toolArgs, setToolArgs] = useState("{}");
+  const [toolResult, setToolResult] = useState<string | null>(null);
+  const [toolCalling, setToolCalling] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -79,6 +84,32 @@ export function McpTrustCenterPage() {
     load();
   }
 
+  async function callTool() {
+    if (!selectedServer || !toolName.trim()) return;
+    setToolCalling(true);
+    setToolResult(null);
+    try {
+      let parsedArgs: unknown = {};
+      try { parsedArgs = JSON.parse(toolArgs); } catch { parsedArgs = {}; }
+      const res = await fetch(`${API}/api/mcp/tools/call`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ server_id: selectedServer, tool_name: toolName.trim(), arguments: parsedArgs }),
+      });
+      const data = await res.json();
+      setToolResult(typeof data.result === "string" ? data.result : JSON.stringify(data.result ?? data, null, 2));
+      window.dispatchEvent(new CustomEvent("jarvis:tool-result", {
+        detail: {
+          tool_name: `${selectedServer}:${toolName.trim()}`,
+          result: data.result ?? data,
+        },
+      }));
+    } catch (err) {
+      setToolResult(`Fehler: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    setToolCalling(false);
+  }
+
   return (
     <div className="aufg-root">
       <div className="calc-title">MCP TRUST CENTER</div>
@@ -110,6 +141,51 @@ export function McpTrustCenterPage() {
             {adding ? "..." : "HINZUFÜGEN"}
           </button>
         </div>
+      </div>
+
+      {/* Tool call */}
+      <div className="aufg-section">
+        <div className="sap-label">TOOL AUFRUFEN</div>
+        <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+          <select
+            className="termin-parse-input"
+            style={{ flex: 1, minWidth: 120 }}
+            value={selectedServer}
+            onChange={e => setSelectedServer(e.target.value)}
+          >
+            <option value="">— Server wählen —</option>
+            {servers.map(s => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+          <input
+            className="termin-parse-input"
+            style={{ flex: 1, minWidth: 120 }}
+            placeholder="Tool-Name"
+            value={toolName}
+            onChange={e => setToolName(e.target.value)}
+          />
+        </div>
+        <textarea
+          className="termin-parse-input"
+          style={{ width: "100%", marginTop: 6, minHeight: 56, fontFamily: "monospace", fontSize: 11, boxSizing: "border-box" }}
+          placeholder='Argumente als JSON, z.B. {"query": "test"}'
+          value={toolArgs}
+          onChange={e => setToolArgs(e.target.value)}
+        />
+        <button
+          className="termin-parse-btn"
+          style={{ marginTop: 6 }}
+          onClick={callTool}
+          disabled={toolCalling || !selectedServer || !toolName.trim()}
+        >
+          {toolCalling ? "..." : "AUSFÜHREN"}
+        </button>
+        {toolResult !== null && (
+          <pre style={{ marginTop: 8, background: "#0a1628", border: "1px solid #00d4ff22", color: "#88ffbb", fontSize: 10, padding: 8, borderRadius: 4, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+            {toolResult}
+          </pre>
+        )}
       </div>
 
       {/* Server list */}
