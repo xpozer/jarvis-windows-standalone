@@ -1,10 +1,12 @@
 # B7 Release Hardening Checklist
 
-This checklist prepares the B7 Everyday Operator foundation for a public release candidate.
+> Historical checklist: this document belongs to the B7 milestone. The current roadmap phase is B12 All-Day Assistant hardening and polish.
+
+This checklist prepared the B7 Everyday Operator foundation for a public release candidate.
 
 ## Release Goal
 
-Ship a Windows-first local AI assistant foundation that can be understood and tested by non-technical users.
+Ship a Windows-first local AI assistant foundation that could be understood and tested by non-technical users.
 
 ## Required Before Public Release
 
@@ -114,37 +116,6 @@ pytest tests/backend/test_b7_research_capture.py -q
 pytest tests/backend/test_b7_local_document_chat.py -q
 ```
 
-Optional broader run:
+## Historical note
 
-```powershell
-ruff check .
-black --check .
-pytest
-cd frontend
-npm install
-npm run typecheck
-npm run build
-```
-
-## Release Candidate Decision
-
-A B7 release candidate is acceptable when:
-
-- B7 smoke test passes on a clean Windows machine.
-- README, ROADMAP and PROJECT_STATUS are aligned.
-- No direct insert path bypasses Approval Center.
-- No runtime data or secrets are packaged.
-- Non-technical user can find the main pages from README.
-
-## Known Non-Blocking Hardening
-
-These are not B7 foundation blockers, but should be planned:
-
-- signed installer
-- real global Windows hotkey hook
-- tray icon UX
-- persistent system notification
-- vector search for local documents
-- full webpage extraction for research
-- prettier consumer onboarding
-- downloadable release video or screenshots
+This checklist is preserved because B7 was a major public foundation milestone. New public release work should use current-phase release criteria instead of treating this file as the active release gate.
