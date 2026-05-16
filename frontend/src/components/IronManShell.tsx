@@ -27,6 +27,7 @@ import { useOperatorRuns } from "../hooks/useOperatorRuns";
 import { useBriefingSummary } from "../hooks/useBriefingSummary";
 import { useHotkeyRunner } from "../hooks/useHotkeyRunner";
 import { useVoiceDispatch } from "../hooks/useVoiceDispatch";
+import { useUpdateBanner } from "../hooks/useUpdateBanner";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -61,6 +62,7 @@ export function IronManShell({
   const ambient = useWakeWord();
 
   const briefingSummary = useBriefingSummary();
+  const updateBanner = useUpdateBanner();
   const hotkey = useHotkeyRunner();
   const operator = useOperatorRuns(modals, workspaces.active);
 
@@ -286,6 +288,26 @@ export function IronManShell({
 
       <CornerTopLeft />
       <CornerTopRight />
+
+      {updateBanner.available && (
+            <span
+              title={`Update verfügbar: ${updateBanner.components.join(", ")}`}
+              style={{
+                background: "#1a3a1a",
+                color: "#00ff88",
+                border: "1px solid #00ff8844",
+                borderRadius: 10,
+                padding: "1px 8px",
+                fontSize: 11,
+                fontWeight: 600,
+                marginRight: 6,
+                cursor: "pointer",
+              }}
+              onClick={() => window.dispatchEvent(new CustomEvent("jarvis:navigate", { detail: "System" }))}
+            >
+              ↑ Update
+            </span>
+          )}
 
       {briefingSummary && (
         <div style={{ position: "fixed", top: 52, right: 12, display: "flex", flexDirection: "column" as const, alignItems: "flex-end", gap: 2, fontFamily: "'Share Tech Mono', 'Courier New', monospace", fontSize: 10, lineHeight: 1.4, pointerEvents: "none", zIndex: 10 }}>
