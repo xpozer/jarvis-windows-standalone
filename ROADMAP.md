@@ -228,7 +228,7 @@ B7 foundation acceptance status:
 Remaining product hardening:
 
 - [ ] signed one-click installer
-- [ ] real OS-level global hotkey
+- [x] real OS-level global hotkey
 - [ ] full clean-machine release QA
 
 ## KPIs after Release
@@ -363,7 +363,7 @@ Estimated effort: 12 person-days
 - [x] Add AuditLog events `SkillExecuted` and `SkillFailed`.
 - [x] Add tests for timeout, denied path and confirmation requirement.
 - [ ] Add OS-level network isolation or documented offline runner boundary.
-- [ ] Add execution status UI and retry/reporting hooks.
+- [x] Add execution status UI and retry/reporting hooks.
 
 ### M3: Catalog Integration, Revocation and CI
 
@@ -653,7 +653,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] Workspace selector in sidebar (reuse existing `/workspaces` route)
 - [x] Per-workspace memory scope (tag all facts with workspace_id)
 - [x] Per-workspace document collection filter for Document Chat ingest/search.
-- [ ] Workspace-specific tool permissions (read/write/full per workspace)
+- [x] Workspace-specific tool permissions (read/write/full per workspace)
 - [x] Default workspace set in first-run wizard
 **Acceptance:** Switching workspace changes memory context and available documents.
 **Risk:** Memory migration for existing users.
@@ -721,7 +721,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **User value:** User gets a push notification on their phone when a focus session ends or a briefing is ready.
 **Tasks:**
 - [x] QR code pairing: generate QR with IP + token on desktop
-- [ ] Web Push API integration (service worker in mobile.html)
+- [x] Web Push API integration (service worker in mobile.html)
 - [ ] HTTPS with mkcert for LAN (documented setup)
 - [x] Offline queue: IndexedDB buffer for when backend is unreachable
 - [x] Approval on mobile: approve/reject pending actions from phone
