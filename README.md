@@ -56,9 +56,9 @@ Most AI assistants optimize for convenience first. JARVIS is built for convenien
 
 ## See it in action
 
-[![JARVIS live dashboard preview](docs/assets/og-image.png)](https://xpozer.github.io/jarvis-windows-standalone/)
+[![JARVIS live dashboard preview](docs/assets/jarvis-hero.svg)](https://xpozer.github.io/jarvis-windows-standalone/)
 
-Open the [live dashboard](https://xpozer.github.io/jarvis-windows-standalone/) to inspect the product surface before installing it.
+Open the [live dashboard](https://xpozer.github.io/jarvis-windows-standalone/) to inspect the product surface before installing it. The repository also includes dedicated product views for dictation, local documents, research, approvals, memory, and diagnostics under `frontend/public/`.
 
 ## Try JARVIS in 3 steps
 
