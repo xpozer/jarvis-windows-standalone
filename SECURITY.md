@@ -1,19 +1,16 @@
-# SECURITY.md
-
 # Security Policy
 
-JARVIS is a local-first Windows standalone assistant. Security decisions must protect local files, local credentials, industrial work context and user-controlled execution.
+JARVIS is a local-first Windows AI operator. Security decisions must protect local files, local credentials, user-controlled execution, and any future specialist workflow context.
 
-This policy covers the main project and the planned B7 SkillCompat and B8 IndustrialPlugin extensions.
+This policy covers the main project and the planned SkillCompat and IndustrialPlugin extensions.
 
 ## Supported Versions
 
 | Version | Support Status |
 |---|---|
-| B7 and B8 development branches | Security review required before merge |
-| B6.5.1 and newer B6 builds | Supported |
-| B6.5.0 | Limited support |
-| Older than B6.5.0 | Not supported |
+| Current stable release | Supported |
+| Active development branches | Security review required before merge |
+| Older releases | Best effort only |
 
 Security fixes are prioritized for the current stable release and active development branches.
 
@@ -54,7 +51,7 @@ Please include:
 
 ### Threat: Malicious Skill
 
-A skill may attempt to read private files, call external services, write dangerous output or disguise behavior behind a harmless manifest.
+A skill may attempt to read private files, call external services, write dangerous output, or disguise behavior behind a harmless manifest.
 
 Mitigations:
 
@@ -64,12 +61,12 @@ Mitigations:
 - No in-process execution of untrusted skill code.
 - No network access by default.
 - WindowsAllowlist for all filesystem access.
-- AuditLog events for install, execution, failure and revocation.
+- AuditLog events for install, execution, failure, and revocation.
 - Revocation support.
 
 ### Threat: Privilege Escalation
 
-A skill may attempt to run shell commands, spawn child processes or access Windows resources outside its intended scope.
+A skill may attempt to run shell commands, spawn child processes, or access Windows resources outside its intended scope.
 
 Mitigations:
 
@@ -83,7 +80,7 @@ Mitigations:
 
 ### Threat: Data Exfiltration
 
-A skill may attempt to send local work data, customer data, credentials or private notes to an external destination.
+A skill may attempt to send local work data, customer data, credentials, or private notes to an external destination.
 
 Mitigations:
 
@@ -96,7 +93,7 @@ Mitigations:
 
 ### Threat: Resource Exhaustion
 
-A skill may consume CPU, memory, disk space or produce huge stdout/stderr output.
+A skill may consume CPU, memory, disk space, or produce huge stdout or stderr output.
 
 Mitigations:
 
@@ -110,11 +107,11 @@ Mitigations:
 
 ### Threat: Norm or Compliance Abuse
 
-A B8 industrial skill may include protected norm text or present workflow guidance as legally binding advice.
+An industrial skill may include protected norm text or present workflow guidance as legally binding advice.
 
 Mitigations:
 
-- No protected VDE, DIN, Beuth or paid standard text in source code, tests, examples or fixtures.
+- No protected VDE, DIN, Beuth, or paid standard text in source code, tests, examples, or fixtures.
 - Norm index contains metadata and source links only.
 - Generated output must show assumptions and review warnings.
 - Compliance checks in CI for long copied passages and banned fixture patterns.
@@ -128,7 +125,7 @@ Mitigations:
 | medium | Draft generation, local writes, clipboard, external lookup | Required unless explicitly whitelisted |
 | high | Shell, desktop control, external submit, SAP write, email send | Required and disabled by default unless specifically implemented |
 
-## B7 Skill Execution Audit Events
+## Required Skill Audit Events
 
 The following events are required:
 
@@ -137,9 +134,7 @@ The following events are required:
 - `SkillFailed`
 - `SkillRevoked`
 
-## B8 Industrial Plugin Audit Events
-
-Recommended events:
+## Recommended Industrial Plugin Audit Events
 
 - `IndustrialSkillExecuted`
 - `IndustrialSkillFailed`
@@ -165,7 +160,7 @@ data/
 *.token
 ```
 
-Do not include customer names, real SAP order data, live credentials or private operating context in examples.
+Do not include customer names, real SAP order data, live credentials, or private operating context in examples.
 
 ## Voice Security
 
