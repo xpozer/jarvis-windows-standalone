@@ -329,6 +329,76 @@ def install_manifest(
     return {"ok": True, "skill": installed}
 
 
+def revoke_skill(skill_id: str) -> dict[str, Any]:
+    skills = _load_registry()
+    for skill in skills:
+        if skill.get("id") == skill_id:
+            if skill.get("status") == "revoked":
+                return {"ok": False, "error": {"code": "already_revoked", "message": f"Skill '{skill_id}' is already revoked."}}
+            skill["status"] = "revoked"
+            skill["revoked_at"] = now_iso()
+            _save_registry(skills)
+            with suppress(Exception):
+                audit.log_action(
+                    "SkillRevoked",
+                    agent="skill_compat",
+                    tool="skills.compat.revoke",
+                    risk_level=str(skill.get("risk_level") or "low"),
+                    result=skill_id,
+                    details={"skill_id": skill_id, "revoked_at": skill["revoked_at"]},
+                )
+            return {"ok": True, "skill": skill}
+    return _blocked("not_found", f"Skill '{skill_id}' is not installed.")
+
+
+def rollback_skill(skill_id: str) -> dict[str, Any]:
+    """Restore a revoked skill to 'installed' status (simple rollback — re-enables the skill)."""
+    skills = _load_registry()
+    for skill in skills:
+        if skill.get("id") == skill_id:
+            if skill.get("status") != "revoked":
+                return {"ok": False, "error": {"code": "not_revoked", "message": f"Skill '{skill_id}' is not revoked."}}
+            skill["status"] = "installed"
+            skill["revoked_at"] = None
+            _save_registry(skills)
+            with suppress(Exception):
+                audit.log_action(
+                    "SkillRolledBack",
+                    agent="skill_compat",
+                    tool="skills.compat.rollback",
+                    risk_level=str(skill.get("risk_level") or "low"),
+                    result=skill_id,
+                    details={"skill_id": skill_id},
+                )
+            return {"ok": True, "skill": skill}
+    return _blocked("not_found", f"Skill '{skill_id}' is not installed.")
+
+
+def get_skill_health(skill_id: str) -> dict[str, Any]:
+    """Check health of an installed skill: path exists, entrypoint exists, status."""
+    skill = _find_installed(skill_id)
+    if not skill:
+        return {"ok": False, "error": {"code": "not_found", "message": f"Skill '{skill_id}' not found."}}
+
+    status = skill.get("status", "unknown")
+    installed_path = str(skill.get("installed_path") or "")
+    runtime = skill.get("manifest", {}).get("runtime") or {}
+    entrypoint = str(runtime.get("entrypoint") or "handler.py")
+
+    root = Path(installed_path).expanduser().resolve() if installed_path else None
+    path_ok = bool(root and root.exists() and root.is_dir())
+    entry_ok = bool(root and (root / entrypoint).exists()) if path_ok else False
+
+    checks = [
+        {"check": "status", "ok": status == "installed", "detail": status},
+        {"check": "installed_path", "ok": path_ok, "detail": installed_path or "(empty)"},
+        {"check": "entrypoint", "ok": entry_ok, "detail": entrypoint},
+    ]
+    all_ok = all(c["ok"] for c in checks)
+    health = "ok" if all_ok else ("revoked" if status == "revoked" else "degraded")
+    return {"ok": True, "skill_id": skill_id, "health": health, "checks": checks, "skill": skill}
+
+
 def status() -> dict[str, Any]:
     installed = list_installed()
     return {
