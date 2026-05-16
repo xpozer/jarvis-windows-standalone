@@ -1,60 +1,47 @@
-# COMPARISON.md
+# JARVIS Positioning
 
-# JARVIS Comparison Matrix
+This document explains where JARVIS is intentionally different from adjacent local AI projects. It is not a claim that one project is universally better than another; the products optimize for different jobs.
 
-This comparison is intended for roadmap and positioning work. It should be reviewed periodically because external projects evolve quickly.
+## Positioning in one sentence
 
-Assumption: the table compares product direction and documented public capabilities, not every internal implementation detail.
+> JARVIS is a local-first Windows AI operator for everyday PC work, with industrial-grade safety controls built in.
 
-| Feature | JARVIS | OpenJarvis | isair/jarvis | Microsoft JARVIS | Sources |
-|---|---|---|---|---|---|
-| Primary positioning | Local-first Windows everyday operator with industrial-grade safety | Local-first personal AI / agent framework | Private local voice assistant | Research system connecting LLMs and ML models | JARVIS repo, OpenJarvis repo, isair/jarvis repo, Microsoft JARVIS paper/repo |
-| Mass-user Windows onboarding | B7 top priority | Not the main positioning | Partial / project dependent | No | Project docs |
-| Windows-native | Yes | Partial / WSL or environment dependent | Limited / platform dependent | Not productized as Windows assistant | Project docs |
-| Linux | Not primary | Yes | Yes / project dependent | Research code | Project docs |
-| macOS | Not primary | Yes | Stronger fit in many flows | Research code | Project docs |
-| Local LLM | Yes | Yes | Yes | Research-oriented | Project docs |
-| Cloud LLM | Optional | Optional | Optional | Research-oriented | Project docs |
-| Voice input | Yes, mic default off | Possible / ecosystem dependent | Strong focus | Not the core product | Project docs |
-| Voice output | Piper / TTS planned and supported | Possible / ecosystem dependent | Strong focus | Not the core product | Project docs |
-| Dictation anywhere | B7 priority | Not primary differentiator | Strong feature direction | No | Project docs |
-| Local document chat | B7 priority | Possible through ecosystem | Possible through tools | Not productized for users | Project docs |
-| Browser research with sources | B7 priority | Agent/browser capability possible | Tool dependent | Research orchestration | Project docs |
-| Multi-agent architecture | Yes, AgentRegistry | Yes, agent framework | Assistant/tool model | Yes, research orchestration | Project docs |
-| Tool registry | Yes | Yes / framework dependent | MCP/tools | Research tools | Project docs |
-| RiskLevels | First-class | Different model | Different model | No product RiskLevel UX | Project docs |
-| ConfirmationFlow | First-class | Varies by agent | Tool control varies | Research-oriented | Project docs |
-| AuditLog | First-class | Traces/evals focus | Privacy/redaction focus | Research logs | Project docs |
-| Self-healing diagnostics | DiagCenter 2.0 | Doctor-style checks | Local diagnostics vary | No Windows product layer | Project docs |
-| WindowsAllowlist | First-class | No dedicated equivalent | No dedicated equivalent | No | Project docs |
-| Skill compatibility | B8 planned | Native ecosystem | MCP/tool ecosystem | No agentskills.io focus | Project docs |
-| Plugin system | B8/B9 planned | Yes | MCP/tools | Research modules | Project docs |
-| MCP | Possible future bridge | Ecosystem dependent | Yes / strong direction | No product focus | Project docs |
-| Enterprise-ready | Not yet, safety model foundation exists | Research/developer oriented | Personal assistant oriented | Research oriented | Project docs |
-| GDPR documented | Planned through local-first/security docs | Not JARVIS-specific | Privacy-focused but different documentation | No product documentation | Project docs |
-| German everyday UX | Planned | No | No | No | Project docs |
-| German industry focus | B9 planned | No | No | No | JARVIS roadmap |
-| Open source | Yes | Yes | Yes | Yes | Licenses |
-| License | MIT | Apache 2.0 | Repository license applies | MIT | Repositories |
+## Where JARVIS is strongest
 
-## Strategic Reading
+| Dimension | JARVIS emphasis |
+|---|---|
+| Primary user | Windows users who want useful local AI without giving up control |
+| Core jobs | Dictation, local document Q&A, source-backed research, safe approved actions |
+| Product stance | Everyday usability first, specialist workflows second |
+| Trust model | Mic off by default, visible approvals, auditability, local boundaries |
+| Differentiator | Consumer-facing workflow with unusually explicit safety controls |
 
-OpenJarvis is stronger as an ecosystem and research-driven framework.
+## How it differs from nearby projects
 
-isair/jarvis is strong in private local voice and dictation positioning.
+| Project type | Typical strength | Where JARVIS differs |
+|---|---|---|
+| Agent frameworks | Broad extensibility and experimentation | JARVIS optimizes more directly for a normal Windows user's daily workflow |
+| Voice-first assistants | Conversational UX and dictation | JARVIS adds document work, approvals, diagnostics, and local control surfaces |
+| Research systems | Model orchestration and technical breadth | JARVIS is productized around practical end-user tasks rather than research infrastructure |
 
-Microsoft JARVIS is historically important as a research concept, not as a mass-user Windows assistant.
+## Deliberate trade-offs
 
-JARVIS should not try to win by being the biggest framework. The clearest market position is:
+JARVIS does **not** try to be the largest framework, the most platform-neutral assistant, or the fastest-moving demo ecosystem.
 
-> A local-first Windows AI operator for everyday PC work, with industrial-grade safety controls.
+It prioritizes:
 
-## Roadmap Implication
+1. a clear Windows experience
+2. useful daily workflows
+3. inspectable automation
+4. explicit safety boundaries
+5. a path from normal-user value to future specialist plugins
 
-The priority order should remain:
+## Product strategy
 
-1. B7 Everyday Operator
-2. B8 SkillCompat
-3. B9 IndustrialPlugin
+The roadmap keeps that order intact:
 
-This keeps the project understandable for normal users while preserving specialist credibility and future ecosystem growth.
+1. **Everyday Operator** - make the product useful to normal Windows users
+2. **Skill compatibility** - expand safely without losing control
+3. **Industrial plugins** - bring specialist workflows back as optional depth
+
+That sequence keeps the project legible to newcomers while preserving the harder technical moat underneath.
