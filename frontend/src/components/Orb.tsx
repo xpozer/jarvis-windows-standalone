@@ -417,244 +417,258 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       return { x:(vec.x*.5+.5)*lineCanvas.width, y:(-vec.y*.5+.5)*lineCanvas.height };
     }
 
-    function drawFractalLightning(
+    // ── Hero Orb V2 — 3D perspective ellipse rings ──────────────
+    const LOOP_DUR = 5.5;
+    const CAM_BASE = 0.72;
+    const CAM_AMP  = 0.055;
+    const HERO_RINGS: [number,number,number,number,number,number,number,boolean][] = [
+      [0.115,  0.85,  5, 1.8, 0.28, 0.65,  7, false],
+      [0.175, -0.72,  6, 2.0, 0.33, 0.65,  8, false],
+      [0.235,  0.61,  7, 2.1, 0.38, 0.75,  9, false],
+      [0.295, -0.52,  8, 2.2, 0.42, 0.75, 10, false],
+      [0.355,  0.45,  9, 2.4, 0.47, 0.85, 11, false],
+      [0.415, -0.39, 10, 2.4, 0.52, 0.85, 11, false],
+      [0.475,  0.34, 11, 2.7, 0.57, 0.95, 12, false],
+      [0.535, -0.29, 12, 2.8, 0.63, 0.95, 13, false],
+      [0.595,  0.25, 12, 2.9, 0.58, 1.00, 13, true ],
+      [0.655, -0.21, 13, 3.0, 0.67, 1.05, 14, false],
+      [0.715,  0.17, 14, 3.2, 0.76, 1.15, 17, false],
+      [0.790, -0.13, 16, 3.5, 0.85, 1.45, 21, false],
+      [0.870,  0.09,  0, 0.0, 1.00, 2.40, 32, false],
+      [0.930, -0.07,  0, 0.0, 1.00, 2.00, 26, true ],
+      [1.000,  0.04,  0, 0.0, 0.95, 2.80, 42, false],
+    ];
+
+    function drawPlasmaFilament(
       ctx: CanvasRenderingContext2D,
-      x1: number, y1: number, x2: number, y2: number,
-      depth: number, jitter: number, alpha: number,
-      glowColor: string, coreColor: string
-    ) {
-      if (depth <= 0) {
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-        ctx.strokeStyle = coreColor + (alpha * 0.6) + ')';
-        ctx.lineWidth = 0.8; ctx.stroke();
-        return;
-      }
-      const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * 2 * jitter;
-      const my = (y1 + y2) / 2 + (Math.random() - 0.5) * 2 * jitter;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
-      ctx.strokeStyle = glowColor + (alpha * 0.09) + ')';
-      ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
-      ctx.strokeStyle = glowColor + (alpha * 0.22) + ')';
-      ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2);
-      ctx.strokeStyle = coreColor + (alpha * 0.88) + ')';
-      ctx.lineWidth = 0.8; ctx.lineCap = 'round'; ctx.stroke();
-      if (depth >= 2 && Math.random() < 0.52) {
-        const segAngle = Math.atan2(y2 - y1, x2 - x1);
-        const branchAngle = segAngle + (Math.random() - 0.5) * Math.PI * 0.85;
-        const segLen = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-        const branchLen = segLen * (0.28 + Math.random() * 0.32);
-        const bx = mx + Math.cos(branchAngle) * branchLen;
-        const by = my + Math.sin(branchAngle) * branchLen;
-        drawFractalLightning(ctx, mx, my, bx, by, depth - 2, jitter * 0.48, alpha * 0.42, glowColor, coreColor);
-      }
-      drawFractalLightning(ctx, x1, y1, mx, my, depth - 1, jitter * 0.6, alpha, glowColor, coreColor);
-      drawFractalLightning(ctx, mx, my, x2, y2, depth - 1, jitter * 0.6, alpha, glowColor, coreColor);
+      x: number, y: number, angle: number, length: number,
+      depth: number, seed: number, t: number,
+      intensity: number, xScale: number,
+      glowCol: string, coreCol: string
+    ): void {
+      if (depth <= 0 || length < 4) return;
+      const jitter = Math.sin(seed * 4.1 + t * 0.35) * 0.55
+                   + Math.sin(seed * 7.8 + t * 0.52) * 0.28;
+      const ex = x + Math.cos(angle + jitter) * length * xScale;
+      const ey = y + Math.sin(angle + jitter) * length;
+      const al = (depth / 5) * 0.55 * intensity;
+      ctx.shadowBlur = depth * 3.5;
+      ctx.shadowColor = glowCol + (al * 0.9) + ')';
+      ctx.strokeStyle  = glowCol + (al * 0.7) + ')';
+      ctx.lineWidth = depth * 0.38; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = coreCol + (al * 0.9) + ')';
+      ctx.lineWidth = depth * 0.12;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      const nl = length * 0.60;
+      const sp = 0.38 + Math.sin(seed * 2.4) * 0.18;
+      drawPlasmaFilament(ctx, ex, ey, angle + sp,        nl,      depth-1, seed+0.41, t, intensity,      xScale, glowCol, coreCol);
+      drawPlasmaFilament(ctx, ex, ey, angle - sp * 0.85, nl*0.88, depth-1, seed+0.73, t, intensity*0.85, xScale, glowCol, coreCol);
+      if (depth >= 3 && Math.sin(seed * 5.2) > 0.25)
+        drawPlasmaFilament(ctx, ex, ey, angle + Math.PI*(0.28+Math.sin(seed*3.1)*0.12), nl*0.45, depth-2, seed+1.1, t, intensity*0.55, xScale, glowCol, coreCol);
     }
 
-    function drawNeuralWeb(pixPerUnit: number, cx2d: number, cy2d: number, t: number, st: OrbState) {
-      const WEB_RING_R = [7, 10, 13, 16, 19, 22];
-      const webNodes: Array<Array<{x:number;y:number}>> = WEB_RING_R.map((r, ri) => {
-        const sr = r * pixPerUnit;
-        const n = 8 + ri * 2;
-        return Array.from({length: n}, (_, i) => {
-          const angle = (i / n) * Math.PI * 2 + ri * 0.618 + t * 0.04;
-          return { x: cx2d + Math.cos(angle) * sr, y: cy2d + Math.sin(angle) * sr };
-        });
-      });
-      const lineAlpha = st === 'thinking' ? 0.22 : st === 'listening' ? 0.18 : 0.12;
-      lctx.lineWidth = 0.5;
-      webNodes.forEach((ring, ri) => {
-        if (ri === 0) return;
-        const innerRing = webNodes[ri - 1];
-        ring.forEach(node => {
-          const sorted = [...innerRing].sort((a, b) =>
-            ((node.x-a.x)**2+(node.y-a.y)**2) - ((node.x-b.x)**2+(node.y-b.y)**2)
-          );
-          sorted.slice(0, 2).forEach(inner => {
-            lctx.beginPath(); lctx.moveTo(node.x, node.y); lctx.lineTo(inner.x, inner.y);
-            lctx.strokeStyle = `rgba(0,180,255,${lineAlpha})`; lctx.stroke();
-          });
-        });
-        // Cross-connect within same ring
-        ring.forEach((node, ni) => {
-          const next = ring[(ni + 2) % ring.length];
-          lctx.beginPath(); lctx.moveTo(node.x, node.y); lctx.lineTo(next.x, next.y);
-          lctx.strokeStyle = `rgba(0,160,240,${lineAlpha * 0.6})`; lctx.stroke();
-        });
-      });
-    }
-
-    function drawHeroCanvas(t: number, st: OrbState, pulsePower: number) {
-      const pixPerUnit = lineCanvas.height / (2 * Math.tan(Math.PI / 8) * 80);
-      const cx2d = lineCanvas.width / 2;
-      const cy2d = lineCanvas.height / 2;
-      const bColors = STATE_BOLT_COLORS[st];
+    function drawHeroCanvas(t: number, st: OrbState, pulsePower: number): void {
+      const W = lineCanvas.width, H = lineCanvas.height;
+      const cx2d = W * 0.5, cy2d = H * 0.5;
+      const R = H * 0.44;
+      const camXScale = Math.cos(CAM_BASE + CAM_AMP * Math.sin(t * Math.PI * 2 / LOOP_DUR));
+      const stBoost = st==='thinking'?1.60:st==='error'?1.70:st==='speaking'?1.30:st==='listening'?1.25:1.0;
       const isThinking = st === 'thinking';
-      const isError = st === 'error';
+      const bC = STATE_BOLT_COLORS[st];
 
-      // ── Canvas ring glows — triple-pass for bloom ───────────
-      const RING_R = [7, 9, 12, 15, 18, 20.5, 23, 26.5, 28];
-      const RING_CFG = [
-        { col:'68,238,255',  isOuter:false, isPurple:false },
-        { col:'0,200,255',   isOuter:false, isPurple:false },
-        { col:'0,175,245',   isOuter:false, isPurple:false },
-        { col:'0,150,230',   isOuter:false, isPurple:false },
-        { col:'180,55,255',  isOuter:false, isPurple:true  },
-        { col:'220,90,255',  isOuter:false, isPurple:true  },
-        { col:'0,170,255',   isOuter:false, isPurple:false },
-        { col:'0,212,255',   isOuter:true,  isPurple:false },
-        { col:'120,230,255', isOuter:true,  isPurple:false },
-      ];
-      const stateBoost = isThinking ? 1.65 : st === 'error' ? 1.75 : st === 'speaking' ? 1.35 : st === 'listening' ? 1.3 : 1.0;
-      RING_R.forEach((r, i) => {
-        const sr = r * pixPerUnit;
-        const cfg = RING_CFG[i];
-        const pulse = 0.80 + Math.sin(t * 2.4 + i * 0.75) * 0.20;
-        const boost = stateBoost * pulse * (1 + pulsePower * 0.35);
-        const isOuter = cfg.isOuter;
-        // Pass 1: deep outer glow
-        lctx.shadowColor = `rgb(${cfg.col})`;
-        lctx.shadowBlur = isOuter ? 45 : 22;
-        lctx.beginPath(); lctx.arc(cx2d, cy2d, sr, 0, Math.PI * 2);
-        lctx.strokeStyle = `rgba(${cfg.col},${Math.min(1, 0.06 * boost)})`;
-        lctx.lineWidth = isOuter ? 14 : 8;
-        lctx.stroke();
-        // Pass 2: mid glow
-        lctx.shadowBlur = isOuter ? 28 : 14;
-        lctx.beginPath(); lctx.arc(cx2d, cy2d, sr, 0, Math.PI * 2);
-        lctx.strokeStyle = `rgba(${cfg.col},${Math.min(1, 0.18 * boost)})`;
-        lctx.lineWidth = isOuter ? 5 : 2.5;
-        lctx.stroke();
-        // Pass 3: bright thin line
-        lctx.shadowBlur = isOuter ? 14 : 7;
-        lctx.beginPath(); lctx.arc(cx2d, cy2d, sr, 0, Math.PI * 2);
-        lctx.strokeStyle = `rgba(${cfg.col},${Math.min(1, (isOuter ? 0.95 : 0.72) * boost)})`;
-        lctx.lineWidth = isOuter ? 1.8 : 1.0;
-        lctx.stroke();
-        lctx.shadowBlur = 0;
-      });
+      // Atmosphere
+      const atG = lctx.createRadialGradient(cx2d, cy2d, R*0.3, cx2d, cy2d, R*2.2);
+      atG.addColorStop(0, 'rgba(0,70,130,0.14)');
+      atG.addColorStop(0.5, 'rgba(0,35,85,0.07)');
+      atG.addColorStop(1, 'transparent');
+      lctx.fillStyle = atG; lctx.fillRect(0, 0, W, H);
 
-      // ── Neural web ──────────────────────────────────────────
-      drawNeuralWeb(pixPerUnit, cx2d, cy2d, t, st);
-
-      // ── Plasma containment tendrils ─────────────────────────
-      const containR = RING_R[3] * pixPerUnit;  // r=20: containment boundary
-      const outerR   = RING_R[5] * pixPerUnit;  // r=27: hard outer boundary
-      const branchCount = isThinking ? 16 : isError ? 14 : st === 'listening' ? 12 : st === 'speaking' ? 11 : 10;
-      const intensity   = isThinking ? 1.0 : isError ? 0.88 : st === 'speaking' ? 0.72 : st === 'listening' ? 0.65 : 0.38;
-      const angDrift    = isThinking ? 1.4 : st === 'listening' ? 0.6 : 0.15;
-
-      for (let b = 0; b < branchCount; b++) {
-        const baseAngle = (b / branchCount) * Math.PI * 2 + t * angDrift + Math.sin(t * 0.7 + b) * 0.3;
-        const reachFrac = 0.52 + Math.abs(Math.sin(t * 1.9 + b * 1.4)) * 0.44;
-        const maxR = isThinking
-          ? containR * (0.88 + Math.sin(t * 4 + b) * 0.12) + (outerR - containR) * 0.25
-          : containR * reachFrac;
-        const tx = cx2d + Math.cos(baseAngle) * maxR;
-        const ty = cy2d + Math.sin(baseAngle) * maxR;
-        const jitter = maxR * (isThinking ? 0.15 : 0.10);
-        drawFractalLightning(lctx, cx2d, cy2d, tx, ty, isThinking ? 5 : 4, jitter, intensity, bColors.glow, bColors.core);
-        const flashA = intensity * (0.55 + Math.sin(t * 8 + b) * 0.45);
-        const flashR = (isThinking ? 8 : 5) * intensity;
-        const grad = lctx.createRadialGradient(tx, ty, 0, tx, ty, flashR * 3.5);
-        grad.addColorStop(0, `rgba(255,255,255,${flashA * 0.98})`);
-        grad.addColorStop(0.2, bColors.glow + (flashA * 0.72) + ')');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        lctx.beginPath(); lctx.arc(tx, ty, flashR * 3.5, 0, Math.PI * 2);
-        lctx.fillStyle = grad; lctx.fill();
+      // HUD background
+      {
+        const ha = 0.12 + 0.04*Math.sin(t*0.8);
+        const lx = cx2d - R*1.5, rx2 = cx2d + R*1.5;
+        lctx.setLineDash([4,10]); lctx.lineWidth = 0.8;
+        const dys = [-30,-16,0,16,30], ws = [22,35,50,35,22];
+        dys.forEach((dy, i) => {
+          const a2 = ha*(i===2?1.0:0.6);
+          lctx.strokeStyle = bC.glow + a2 + ')';
+          lctx.beginPath(); lctx.moveTo(lx-ws[i], cy2d+dy); lctx.lineTo(lx+5,  cy2d+dy); lctx.stroke();
+          lctx.beginPath(); lctx.moveTo(rx2-5,    cy2d+dy); lctx.lineTo(rx2+ws[i], cy2d+dy); lctx.stroke();
+        });
+        lctx.setLineDash([]); lctx.lineWidth = 1.0;
+        lctx.strokeStyle = bC.glow + (ha*1.2) + ')';
+        lctx.beginPath(); lctx.moveTo(lx+5,  cy2d-30); lctx.lineTo(lx+5,  cy2d+30); lctx.stroke();
+        lctx.beginPath(); lctx.moveTo(rx2-5, cy2d-30); lctx.lineTo(rx2-5, cy2d+30); lctx.stroke();
+        ([[-1,-1],[1,-1],[-1,1],[1,1]] as [number,number][]).forEach(([sx,sy]) => {
+          const bx = cx2d+sx*R*0.72, by = cy2d+sy*R*0.68, len = 14;
+          lctx.strokeStyle = bC.glow+(ha*0.8)+')'; lctx.lineWidth = 1.2;
+          lctx.beginPath(); lctx.moveTo(bx-sx*len,by); lctx.lineTo(bx,by); lctx.lineTo(bx,by-sy*len); lctx.stroke();
+        });
       }
 
-      // ── Central core burst ──────────────────────────────────
-      const coreR = RING_R[0] * pixPerUnit * 0.55;
-      const corePulse = 0.72 + Math.abs(Math.sin(t * (isThinking ? 10 : 4))) * 0.28;
-      const coreGrad = lctx.createRadialGradient(cx2d, cy2d, 0, cx2d, cy2d, coreR * (isThinking ? 2.8 : 2.0));
-      coreGrad.addColorStop(0, `rgba(255,255,255,${corePulse * 0.98})`);
-      coreGrad.addColorStop(0.15, `rgba(210,248,255,${corePulse * 0.85})`);
-      coreGrad.addColorStop(0.4, bColors.glow + (corePulse * 0.55) + ')');
-      coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
-      lctx.beginPath(); lctx.arc(cx2d, cy2d, coreR * (isThinking ? 2.8 : 2.0), 0, Math.PI * 2);
-      lctx.fillStyle = coreGrad; lctx.fill();
+      // Rings + nodes
+      type NE = {x:number;y:number;bright:number;purple:boolean};
+      const allNodes: NE[][] = [];
 
-      // ── Ring node glows ─────────────────────────────────────
-      const NODE_RINGS = [
-        { r: 8,  count: 8,  color: '68,238,255',  size: 3.5, phase: 0 },
-        { r: 12, count: 10, color: '0,187,255',   size: 3.0, phase: 0.6 },
-        { r: 16, count: 12, color: '170,68,255',  size: 2.8, phase: 1.2 },
-        { r: 20, count: 8,  color: '220,100,255', size: 4.0, phase: 1.8 },
-      ];
-      NODE_RINGS.forEach(ring => {
-        const sr = ring.r * pixPerUnit;
-        const stateSpeedMult = isThinking ? 3.5 : st === 'listening' ? 2.0 : 1.0;
-        for (let n = 0; n < ring.count; n++) {
-          const angle = (n / ring.count) * Math.PI * 2 + t * 0.08 + ring.phase;
-          const pulse = 0.55 + Math.abs(Math.sin(t * stateSpeedMult * 4 + n * 1.3 + ring.phase)) * 0.45;
-          const nodeAlpha = pulse * (isThinking ? 1.0 : 0.75) * (1 + pulsePower * 0.3);
-          const nx = cx2d + Math.cos(angle) * sr;
-          const ny = cy2d + Math.sin(angle) * sr;
-          // Glow halo
-          lctx.shadowColor = `rgb(${ring.color})`;
-          lctx.shadowBlur = 12 * pulse;
-          lctx.beginPath();
-          lctx.arc(nx, ny, ring.size * pulse * (isThinking ? 1.4 : 1.0), 0, Math.PI * 2);
-          lctx.fillStyle = `rgba(${ring.color},${Math.min(1, nodeAlpha * 0.6)})`;
-          lctx.fill();
-          // Bright core dot
-          lctx.shadowBlur = 0;
-          lctx.beginPath();
-          lctx.arc(nx, ny, ring.size * 0.45 * pulse, 0, Math.PI * 2);
-          lctx.fillStyle = `rgba(255,255,255,${Math.min(1, nodeAlpha * 0.95)})`;
-          lctx.fill();
-        }
-      });
-      lctx.shadowBlur = 0;
+      for (let ri = 0; ri < HERO_RINGS.length; ri++) {
+        const [rFrac, speed, nodeCount, nodeR, bright, lw, gM, purple] = HERO_RINGS[ri];
+        const r   = rFrac * R;
+        const rrx = r * camXScale;
+        const rry = r;
+        const pulse = 0.82 + Math.sin(t*2.5 + ri*0.65)*0.18;
+        const fb = Math.min(1.0, bright * stBoost * pulse * (1 + pulsePower*0.3));
+        const col = purple ? [175, 55, 255] : [0, 215, 255];
+        const [cr, cg, cb] = col;
+        const isOuter = ri >= HERO_RINGS.length - 3;
 
-      // ── HUD side elements ───────────────────────────────────
-      {
-        const outerSr = RING_R[5] * pixPerUnit;
-        const hudAlpha = isThinking ? 0.55 : 0.30;
-        const hudColor = bColors.glow;
-        const leftX  = cx2d - outerSr * 1.12;
-        const rightX = cx2d + outerSr * 1.12;
-        const lineOffsets = [-22, -11, 0, 11, 22];
-        const lineWidths  = [28, 40, 55, 40, 28];
-        lctx.lineWidth = 1;
-        lctx.setLineDash([3, 6]);
-        lineOffsets.forEach((dy, i) => {
-          const a = hudAlpha * (dy === 0 ? 1.0 : 0.65);
-          lctx.strokeStyle = hudColor + a + ')';
-          lctx.beginPath(); lctx.moveTo(leftX - lineWidths[i], cy2d + dy); lctx.lineTo(leftX - 4, cy2d + dy); lctx.stroke();
-          lctx.beginPath(); lctx.moveTo(rightX + 4, cy2d + dy); lctx.lineTo(rightX + lineWidths[i], cy2d + dy); lctx.stroke();
-        });
-        lctx.setLineDash([]);
-        lctx.strokeStyle = hudColor + hudAlpha + ')';
-        lctx.lineWidth = 1.2;
-        lctx.beginPath(); lctx.moveTo(leftX - 4, cy2d - 22); lctx.lineTo(leftX - 4, cy2d + 22); lctx.stroke();
-        lctx.beginPath(); lctx.moveTo(rightX + 4, cy2d - 22); lctx.lineTo(rightX + 4, cy2d + 22); lctx.stroke();
-        // Corner accent dots
-        [[-22], [22]].forEach(([dy]) => {
-          lctx.beginPath(); lctx.arc(leftX - 4, cy2d + dy, 2, 0, Math.PI * 2);
-          lctx.fillStyle = hudColor + hudAlpha + ')'; lctx.fill();
-          lctx.beginPath(); lctx.arc(rightX + 4, cy2d + dy, 2, 0, Math.PI * 2);
-          lctx.fillStyle = hudColor + hudAlpha + ')'; lctx.fill();
-        });
-        // Short diagonal tick marks at left/right of outermost ring
-        const tickAngle = Math.PI / 12;
-        [0, Math.PI].forEach((side, si) => {
-          const tx2 = cx2d + Math.cos(side) * outerSr;
-          const ty2 = cy2d + Math.sin(side) * outerSr;
-          for (let k = -2; k <= 2; k++) {
-            const a2 = side + k * tickAngle;
-            const ix = cx2d + Math.cos(a2) * outerSr;
-            const iy = cy2d + Math.sin(a2) * outerSr;
-            const ox = cx2d + Math.cos(a2) * (outerSr + 8);
-            const oy = cy2d + Math.sin(a2) * (outerSr + 8);
-            lctx.strokeStyle = hudColor + (hudAlpha * (k === 0 ? 1.0 : 0.5)) + ')';
-            lctx.lineWidth = k === 0 ? 1.5 : 0.8;
-            lctx.beginPath(); lctx.moveTo(ix, iy); lctx.lineTo(ox, oy); lctx.stroke();
+        lctx.shadowBlur = gM*2.2;
+        lctx.shadowColor = `rgba(${cr},${cg},${cb},0.8)`;
+        lctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1,fb*0.22)})`;
+        lctx.lineWidth = lw*3.5;
+        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
+
+        lctx.shadowBlur = gM;
+        lctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1,fb*0.55)})`;
+        lctx.lineWidth = lw*1.6;
+        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
+
+        lctx.shadowBlur = gM*0.3;
+        lctx.shadowColor = `rgba(255,255,255,${fb*0.6})`;
+        lctx.strokeStyle = `rgba(255,255,255,${Math.min(1,fb*(isOuter?0.92:0.72))})`;
+        lctx.lineWidth = lw*0.32;
+        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
+        lctx.shadowBlur = 0;
+
+        if (nodeCount > 0) {
+          const phase = t * speed;
+          const nArr: NE[] = [];
+          for (let n = 0; n < nodeCount; n++) {
+            const theta = (n / nodeCount) * Math.PI*2 + phase;
+            const nx = cx2d + Math.cos(theta) * rrx;
+            const ny = cy2d + Math.sin(theta) * rry;
+            const np = 0.5 + 0.5*Math.abs(Math.sin(t*3.2 + n*1.7 + ri*0.5));
+            const na = Math.min(1, fb*np*0.9);
+            lctx.shadowBlur = nodeR*4*np;
+            lctx.shadowColor = `rgba(${cr},${cg},${cb},1)`;
+            lctx.fillStyle = `rgba(${cr},${cg},${cb},${na*0.65})`;
+            lctx.beginPath(); lctx.arc(nx,ny,nodeR*1.6*np,0,Math.PI*2); lctx.fill();
+            lctx.shadowBlur = 0;
+            lctx.fillStyle = `rgba(255,255,255,${na})`;
+            lctx.beginPath(); lctx.arc(nx,ny,nodeR*0.55,0,Math.PI*2); lctx.fill();
+            nArr.push({x:nx, y:ny, bright:fb, purple});
           }
-        });
+          allNodes.push(nArr);
+        }
+      }
+
+      // Neural web
+      {
+        const la = st==='thinking'?0.18:st==='listening'?0.14:0.09;
+        const maxD = H * 0.18;
+        lctx.lineWidth = 0.5;
+        for (let ri = 1; ri < allNodes.length; ri++) {
+          const outer = allNodes[ri], inner = allNodes[ri-1];
+          outer.forEach(node => {
+            [...inner]
+              .sort((a,b) => (node.x-a.x)**2+(node.y-a.y)**2 - (node.x-b.x)**2+(node.y-b.y)**2)
+              .slice(0,2)
+              .forEach(near => {
+                const d = Math.sqrt((node.x-near.x)**2+(node.y-near.y)**2);
+                if (d > maxD) return;
+                const a2 = la*(1-d/maxD);
+                lctx.strokeStyle = (node.purple||near.purple) ? `rgba(180,80,255,${a2})` : `rgba(0,190,255,${a2})`;
+                lctx.beginPath(); lctx.moveTo(node.x,node.y); lctx.lineTo(near.x,near.y); lctx.stroke();
+              });
+          });
+          outer.forEach((nd,ni) => {
+            const nxt = outer[(ni+2)%outer.length];
+            const d = Math.sqrt((nd.x-nxt.x)**2+(nd.y-nxt.y)**2);
+            if (d > maxD*1.5) return;
+            lctx.strokeStyle = `rgba(0,160,240,${la*0.5})`;
+            lctx.beginPath(); lctx.moveTo(nd.x,nd.y); lctx.lineTo(nxt.x,nxt.y); lctx.stroke();
+          });
+        }
+      }
+
+      // Plasma filaments
+      {
+        const fi = isThinking?0.95:st==='error'?0.85:st==='speaking'?0.70:st==='listening'?0.60:0.38;
+        const fr = isThinking?0.72:0.58;
+        const nt = isThinking?10:7;
+        const drift = t*0.18;
+        for (let i = 0; i < nt; i++) {
+          const ba = (i/nt)*Math.PI*2 + drift + Math.sin(t*0.55+i*1.3)*0.25;
+          drawPlasmaFilament(lctx, cx2d, cy2d, ba, R*fr, 5, i*1.73+0.5, t, fi, camXScale, bC.glow, bC.core);
+        }
+      }
+
+      // Core + lens flare
+      {
+        const pulse = 0.85 + 0.15*Math.abs(Math.sin(t*(isThinking?5.0:2.0)));
+        const coreR = R*0.08*(1+pulsePower*0.3);
+        const ambG = lctx.createRadialGradient(cx2d,cy2d,0,cx2d,cy2d,R*0.38);
+        ambG.addColorStop(0, `rgba(0,140,255,${0.18*pulse})`);
+        ambG.addColorStop(0.5, `rgba(0,80,200,${0.08*pulse})`);
+        ambG.addColorStop(1, 'transparent');
+        lctx.fillStyle = ambG; lctx.beginPath(); lctx.arc(cx2d,cy2d,R*0.38,0,Math.PI*2); lctx.fill();
+
+        const coreG = lctx.createRadialGradient(cx2d,cy2d,0,cx2d,cy2d,coreR*2.5);
+        coreG.addColorStop(0,   `rgba(255,255,255,${0.97*pulse})`);
+        coreG.addColorStop(0.12,`rgba(180,245,255,${0.88*pulse})`);
+        coreG.addColorStop(0.35,`rgba(0,180,255,${0.50*pulse})`);
+        coreG.addColorStop(0.70,`rgba(0,80,200,${0.15*pulse})`);
+        coreG.addColorStop(1,  'transparent');
+        lctx.fillStyle = coreG; lctx.beginPath(); lctx.arc(cx2d,cy2d,coreR*2.5,0,Math.PI*2); lctx.fill();
+
+        const rl = R*0.50*pulse*(1+pulsePower*0.2);
+        for (let i = 0; i < 4; i++) {
+          const ang = i*Math.PI/2;
+          const len = rl*(0.90+0.10*Math.sin(t*3.5+i));
+          const grd = lctx.createLinearGradient(cx2d,cy2d,cx2d+Math.cos(ang)*len,cy2d+Math.sin(ang)*len);
+          grd.addColorStop(0,'rgba(255,255,255,0.92)');
+          grd.addColorStop(0.12,'rgba(120,230,255,0.65)');
+          grd.addColorStop(0.40,'rgba(0,160,255,0.25)');
+          grd.addColorStop(1,'transparent');
+          lctx.strokeStyle = grd; lctx.lineWidth = 1.8;
+          lctx.shadowBlur = 10; lctx.shadowColor = 'rgba(0,200,255,0.7)';
+          lctx.lineCap = 'round';
+          lctx.beginPath(); lctx.moveTo(cx2d,cy2d); lctx.lineTo(cx2d+Math.cos(ang)*len,cy2d+Math.sin(ang)*len); lctx.stroke();
+        }
+        lctx.shadowBlur = 5;
+        const dl = R*0.26*pulse;
+        for (let i = 0; i < 4; i++) {
+          const ang = i*Math.PI/2 + Math.PI/4;
+          const grd = lctx.createLinearGradient(cx2d,cy2d,cx2d+Math.cos(ang)*dl,cy2d+Math.sin(ang)*dl);
+          grd.addColorStop(0,'rgba(255,255,255,0.55)');
+          grd.addColorStop(0.4,'rgba(0,160,255,0.20)');
+          grd.addColorStop(1,'transparent');
+          lctx.strokeStyle = grd; lctx.lineWidth = 0.9;
+          lctx.beginPath(); lctx.moveTo(cx2d,cy2d); lctx.lineTo(cx2d+Math.cos(ang)*dl,cy2d+Math.sin(ang)*dl); lctx.stroke();
+        }
+        lctx.shadowBlur = 0;
+        lctx.fillStyle = 'rgba(255,255,255,0.99)';
+        lctx.beginPath(); lctx.arc(cx2d,cy2d,coreR*0.7,0,Math.PI*2); lctx.fill();
+      }
+
+      // Ground reflection
+      {
+        const gy = cy2d + R*0.97;
+        const ba2 = st==='thinking'?0.38:st==='idle'?0.18:0.28;
+        const pulse2 = 0.80 + 0.20*Math.sin(t*1.8);
+        for (let i = 0; i < 5; i++) {
+          const sc = 0.75 + i*0.38;
+          const grx = R*sc, gry = grx*0.14;
+          const yo = gry*i*2.2;
+          const a2 = ba2*(1-i*0.16)*pulse2;
+          lctx.shadowBlur = 14-i*2;
+          lctx.shadowColor = bC.glow+(a2*1.2)+')';
+          lctx.strokeStyle = bC.glow+a2+')';
+          lctx.lineWidth = Math.max(0.4, 1.4-i*0.22);
+          lctx.beginPath(); lctx.ellipse(cx2d, gy+yo, grx, gry+i*0.8, 0,0,Math.PI*2); lctx.stroke();
+        }
+        lctx.shadowBlur = 0;
       }
     }
 
@@ -941,23 +955,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         }
       }
 
-      // ── Ground reflection rings ───────────────────────────
-      {
-        const gcx = lineCanvas.width * 0.5;
-        const gcy = lineCanvas.height * 0.80;
-        const baseRx = currentRadius * 0.88 * (lineCanvas.width / 130);
-        const bColors = STATE_BOLT_COLORS[st];
-        const baseAlpha = st === "idle" ? 0.20 : st === "thinking" ? 0.45 : 0.30;
-        [1.0, 0.62, 0.36].forEach((scale, i) => {
-          const rx = baseRx * scale;
-          const ry = rx * 0.17;
-          lctx.beginPath();
-          lctx.ellipse(gcx, gcy, rx, ry, 0, 0, Math.PI * 2);
-          lctx.strokeStyle = bColors.glow + (baseAlpha * (1 - i * 0.28)) + ")";
-          lctx.lineWidth = Math.max(0.5, 1.5 - i * 0.45);
-          lctx.stroke();
-        });
-      }
 
       // ── Heatmap ───────────────────────────────────────────────
       if(hm){
