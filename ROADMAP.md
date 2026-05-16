@@ -667,9 +667,9 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] Add `source` field: who/what created this memory entry
 - [x] Add `confidence` field: 0.0–1.0
 - [x] Add `why` field: brief reason for creation
-- [ ] Memory Control Center UI shows scope + source + why
+- [x] Memory Control Center UI shows scope + source + why
 - [x] Memory export includes all fields
-- [ ] Memory-Off toggle per workspace
+- [x] Memory-Off toggle per workspace
 **Acceptance:** Every memory entry shows: what, when, why, from which scope, with what confidence.
 **Risk:** Backward compatibility with existing memory.json entries.
 **Dependencies:** B7 Memory Control Center, Mem0/Letta patterns (clean-room).
