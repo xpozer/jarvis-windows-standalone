@@ -362,7 +362,7 @@ Estimated effort: 12 person-days
 - [x] Integrate RiskLevels with ConfirmationFlow for medium/high-risk execution.
 - [x] Add AuditLog events `SkillExecuted` and `SkillFailed`.
 - [x] Add tests for timeout, denied path and confirmation requirement.
-- [ ] Add OS-level network isolation or documented offline runner boundary.
+- [x] Add OS-level network isolation or documented offline runner boundary.
 - [x] Add execution status UI and retry/reporting hooks.
 
 ### M3: Catalog Integration, Revocation and CI
@@ -748,7 +748,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Tasks:**
 - [x] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
 - [x] MCP stdio transport (for local MCP servers, not just HTTP)
-- [ ] Tool results shown in chat
+- [x] Tool results shown in chat
 - [x] MCP tools auto-registered in ToolRegistry on startup
 - [x] Tool trust levels: trusted / sandboxed / blocked (backend, PR #150)
 **Acceptance:** A non-developer can add an MCP server from a URL and see what it can do.
