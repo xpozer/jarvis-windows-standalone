@@ -75,6 +75,7 @@ from routes.mcp import router as mcp_router
 from routes.doctor import router as doctor_router
 from routes.wizard import router as wizard_router
 from routes.mobile import router as mobile_router
+from routes.mobile_push import router as mobile_push_router
 from routes.computer_use import router as computer_use_router
 from routes.marketplace import router as marketplace_router
 from routes.search import router as search_router
@@ -287,6 +288,7 @@ app.include_router(mcp_router)
 app.include_router(doctor_router)
 app.include_router(wizard_router)
 app.include_router(mobile_router)
+app.include_router(mobile_push_router, prefix="/api")
 app.include_router(computer_use_router)
 app.include_router(marketplace_router)
 app.include_router(search_router)

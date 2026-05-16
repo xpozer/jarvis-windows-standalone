@@ -131,6 +131,11 @@ def _push_notification(title: str, body: str, action: str = "nudge", risk: str =
     notifications.insert(0, notif)
     _save_notifications(notifications[:50])
     _send_windows_toast(title, body)
+    try:
+        from services import web_push as _wp
+        _wp.send_to_all(title, body, action)
+    except Exception:
+        pass
     return notif
 
 
