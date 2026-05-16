@@ -1,12 +1,43 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TodayPanel } from "./TodayPanel";
 
 const API = "http://127.0.0.1:8000";
+
+type OpenLoopsData = {
+  totalOpen: number;
+  criticalCount: number;
+  highCount: number;
+  topItem: string | null;
+};
 
 export function DashboardPage() {
   const [captureInput, setCaptureInput] = useState<string | null>(null);
   const [captureText, setCaptureText] = useState("");
   const [capturing, setCapturing] = useState(false);
+  const [openLoops, setOpenLoops] = useState<OpenLoopsData | null>(null);
+
+  useEffect(() => {
+    async function fetchOpenLoops() {
+      try {
+        let res = await fetch(`${API}/api/open-loops?status=open&limit=5`);
+        if (!res.ok) {
+          res = await fetch(`${API}/open-loops?status=open&limit=5`);
+        }
+        if (res.ok) {
+          const loopData = await res.json();
+          setOpenLoops({
+            totalOpen: loopData.summary?.open ?? loopData.count ?? 0,
+            criticalCount: loopData.summary?.by_priority?.critical ?? 0,
+            highCount: loopData.summary?.by_priority?.high ?? 0,
+            topItem: loopData.items?.[0]?.title ?? loopData.items?.[0]?.text ?? null,
+          });
+        }
+      } catch {
+        // Best-effort — backend may not have this endpoint
+      }
+    }
+    void fetchOpenLoops();
+  }, []);
 
   async function startFocus() {
     await fetch(`${API}/api/focus/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goal: "", mode: "focus" }) });
@@ -59,6 +90,35 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+
+      {openLoops !== null && (
+        <div className="aufg-section" style={{ marginTop: 8 }}>
+          <div className="sap-label">OPEN LOOP RADAR</div>
+          <div style={{ display: "flex", gap: 16, marginTop: 6, fontSize: 12 }}>
+            <span>
+              <span style={{ color: openLoops.criticalCount > 0 ? "#ff4444" : "#8aa1bd", fontWeight: 700 }}>
+                {openLoops.criticalCount}
+              </span>
+              <span style={{ color: "#8aa1bd", marginLeft: 4 }}>kritisch</span>
+            </span>
+            <span>
+              <span style={{ color: openLoops.highCount > 0 ? "#ffb800" : "#8aa1bd", fontWeight: 700 }}>
+                {openLoops.highCount}
+              </span>
+              <span style={{ color: "#8aa1bd", marginLeft: 4 }}>hoch</span>
+            </span>
+            <span>
+              <span style={{ color: "#e6f1ff", fontWeight: 700 }}>{openLoops.totalOpen}</span>
+              <span style={{ color: "#8aa1bd", marginLeft: 4 }}>offen gesamt</span>
+            </span>
+          </div>
+          {openLoops.topItem && (
+            <div style={{ marginTop: 6, fontSize: 11, color: "#8aa1bd", borderLeft: "2px solid #00d4ff22", paddingLeft: 8 }}>
+              Nächste: {openLoops.topItem}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
