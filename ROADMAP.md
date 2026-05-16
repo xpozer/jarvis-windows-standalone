@@ -747,7 +747,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **User value:** "I want to add a filesystem MCP server" → user pastes URL → JARVIS tests it, shows available tools, assigns risk levels → user enables.
 **Tasks:**
 - [x] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
-- [ ] MCP stdio transport (for local MCP servers, not just HTTP)
+- [x] MCP stdio transport (for local MCP servers, not just HTTP)
 - [ ] Tool results shown in chat
 - [x] MCP tools auto-registered in ToolRegistry on startup
 - [x] Tool trust levels: trusted / sandboxed / blocked (backend, PR #150)
