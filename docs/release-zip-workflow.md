@@ -1,25 +1,36 @@
 # Release ZIP Workflow
 
-Der Release Workflow baut ein sauberes ZIP fuer GitHub Releases.
+This workflow builds a clean release ZIP for GitHub Releases.
 
-## Lokal testen
+## Current public release principle
+
+The public release story should track the **current product phase**, not only the historical build line.
+
+At the moment, JARVIS is in **B12 All-Day Assistant hardening and polish**. A release should therefore explain:
+
+- what a user can do today
+- what became more coherent since earlier foundations
+- what is still being hardened
+- which artifact is the recommended download path
+
+## Local test build
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maintenance\build-release-zip.ps1 -TagName "B6.6.local" -SkipFrontendBuild
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\maintenance\build-release-zip.ps1 -TagName "B12.local" -SkipFrontendBuild
 ```
 
-Ohne `-SkipFrontendBuild` installiert das Skript Frontend Dependencies und baut `frontend/dist` neu.
+Without `-SkipFrontendBuild`, the script installs frontend dependencies and rebuilds `frontend/dist`.
 
 ## GitHub Release
 
-Ein Release wird durch einen Git Tag gestartet:
+A release is started by a Git tag:
 
 ```powershell
-git tag B6.6.26
-git push origin B6.6.26
+git tag <tag>
+git push origin <tag>
 ```
 
-Der Workflow erzeugt:
+The workflow generates:
 
 ```text
 release/jarvis-windows-standalone-<tag>.zip
@@ -27,11 +38,11 @@ release/jarvis-windows-standalone-<tag>.zip.sha256.txt
 release/release-manifest-<tag>.json
 ```
 
-## Paketinhalt
+## Package contents
 
-Das ZIP nutzt getrackte Repository Dateien plus den gebauten Frontend Ordner `frontend/dist`.
+The ZIP uses tracked repository files plus the built frontend folder `frontend/dist`.
 
-Bewusst ausgeschlossen:
+Deliberately excluded:
 
 ```text
 .git
@@ -51,6 +62,14 @@ artifacts
 config/lifeos.json
 ```
 
-Die Laufzeitordner `data`, `runtime`, `cache`, `logs`, `backups`, `exports` und `updates` werden nur auf Root-Ebene ausgeschlossen. Quellcodeordner wie `frontend/src/features/runtime` bleiben im Paket.
+Root runtime folders such as `data`, `runtime`, `cache`, `logs`, `backups`, `exports`, and `updates` stay out of release packages. Source folders such as `frontend/src/features/runtime` remain included.
 
-Dadurch landen lokale Laufzeitdaten, private LifeOS Daten und installierte Dependencies nicht im Release Paket.
+## Public release checklist
+
+Before publishing a release:
+
+1. Confirm README, PROJECT_STATUS, and ROADMAP reflect the current phase.
+2. Confirm the recommended download path matches the available artifact.
+3. Verify the package excludes private runtime data and local configuration.
+4. Prefer a user-facing release note over a raw changelog dump.
+5. Include screenshots or demos when available.
