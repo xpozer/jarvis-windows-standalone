@@ -1,231 +1,84 @@
 # JARVIS Project Status
 
-This file shows the current project status at a glance. It complements `CHANGELOG.md`.
+This page gives a public snapshot of where JARVIS stands today: what already works, what is being hardened, and what comes next.
 
-The changelog records versioned changes. This file records what is done, what is open and what should happen next.
+## Product direction
 
-## Maintenance Rule
+JARVIS is evolving into a local-first Windows AI operator for everyday PC work.
 
-For every major project step, check and update these files when relevant:
+The current public promise is simple:
 
-```text
-CHANGELOG.md
-PROJECT_STATUS.md
-README.md
-ROADMAP.md
-```
+> Dictate, search your own documents, research with sources, and approve safe actions while keeping control local.
 
-Short rule:
+The roadmap keeps specialist depth, but the product now leads with ordinary daily usefulness first.
 
-```text
-CHANGELOG = what changed in a versioned way
-PROJECT_STATUS = what is done, what is open, what comes next
-README = what new visitors see first
-ROADMAP = strategic direction and priorities
-```
-
-## Current Strategic Direction
-
-JARVIS has moved from an industrial-first assistant toward a broader local-first Windows AI operator.
-
-The current roadmap priority is:
-
-```text
-B7 Everyday Operator Foundation
-B7 Product Hardening
-B8 SkillCompat
-B9 IndustrialPlugin
-B10 Platform Expansion
-```
-
-B7 foundation is functionally complete. Product hardening is now focused on turning the local web stack into a normal Windows app experience.
-
-The public-facing product promise is:
-
-> A local-first Windows AI operator that helps you talk to your PC, dictate anywhere, understand your documents, research with sources, automate safe actions and keep your data private.
-
-## Repository Status
+## Current status
 
 | Area | Status | Notes |
 |---|---:|---|
-| Default branch | clean | `main` is the active strategic branch |
-| Open pull requests | clean | Open PR count should stay low; large related roadmap steps are bundled |
-| README | current | Repositioned around B7 Foundation Complete, Desktop App Wrapper and Installer Candidate |
-| ROADMAP | current | B7/B8/B9 plus B10 platform expansion are documented |
-| Documentation index | current | `docs/README.md` links B7 docs, desktop wrapper and Windows installer candidate |
-| Desktop wrapper | prototype complete | Python launcher, optional pywebview, browser fallback and PyInstaller spec |
-| Installer candidate | in progress | Inno Setup script, build script and signing helper are staged |
-| Main folder READMEs | current | `backend/`, `frontend/`, `scripts/`, `config/` and `tests/` have README entrypoints |
-| Ecosystem references | current | OpenJarvis, isair/jarvis, Open Interpreter and AnythingLLM are linked with clean-room adoption rules |
-| Credential / Permission Vault | present | MVP foundation is in `main` |
+| Everyday operator foundation | complete | Dictation, local document Q&A, research, approvals, memory, and diagnostics exist |
+| Desktop app wrapper | prototype complete | App-style launcher exists with browser fallback |
+| Installer | candidate stage | One-click install flow exists; clean-machine polish and signing remain |
+| Skill compatibility | in progress | Manifest and execution foundations exist; ecosystem hardening continues |
+| Industrial plugin line | early stage | Specialist capability remains a planned extension, not the main product story |
+| Platform expansion | foundation laid | APIs exist across several future tracks; product polish is the current priority |
 
-## Completed Foundation
+## What already works
 
-| Block | Status | Notes |
-|---|---:|---|
-| B1 Foundation | complete | Local state, data model, AuditLog and AgentRegistry foundation |
-| B2 Agent System | complete | ToolRegistry, RiskLevels, ConfirmationFlow, schema validation and DiagAgent |
-| B3 WorkAgent + Knowledge | complete | SAP, Mail, LNW, FSM, VDE, DGUV, cost logic and knowledge chunks; now treated as specialist capability, not the main public positioning |
-| B4 DiagCenter 2.0 + Security | complete | Log analysis, fix mapping and WindowsAllowlist concept |
-| B5 Dashboard + UI | complete | HUD, UI pages, voice surfaces and mic default off principle |
-| B6 Installer + QA | complete | Windows installer, repair flow, release and QA foundation |
-| B7 Everyday Operator | foundation complete | Mass-user foundation exists; product hardening continues |
+- first-run setup foundation
+- dictation flow with reviewable drafts
+- local document Q&A with source-linked answers
+- browser research with captured sources
+- Approval Center for reviewable actions
+- visible memory controls
+- plain-language diagnostics
+- desktop launcher path
 
-## B7 Product Hardening
+## What is being hardened now
 
-Status: active
-
-Goal:
-
-```text
-Keep HTML/TypeScript/FastAPI, but make JARVIS feel like a normal Windows application.
-```
-
-Current hardening work:
-
-| Workstream | Status |
-|---|---:|
-| Desktop App Wrapper | prototype complete |
-| `START_JARVIS_APP.bat` entrypoint | complete |
-| `jarvis-app` CLI entrypoint | complete |
-| Optional `pywebview` desktop window | complete |
-| Browser fallback | complete |
-| PyInstaller spec | complete |
-| One-click installer candidate | in progress |
-| Inno Setup script | in progress |
-| Code signing helper | in progress |
-| Tray icon UX | planned |
-| Release artifact workflow | planned |
-
-Hardening documents:
-
-```text
-docs/desktop-app-wrapper.md
-docs/windows-installer-candidate.md
-```
-
-## B7 Everyday Operator Completion
-
-Status: foundation complete
-
-Goal:
-
-```text
-Install JARVIS. Complete first-run setup. Dictate anywhere. Ask local documents. Research with sources. Draft safely. Approve actions. Control memory.
-```
-
-B7 documentation:
-
-```text
-docs/b7-completion.md
-docs/b7-release-notes.md
-docs/b7-smoke-test.md
-docs/b7-release-checklist.md
-```
-
-## Active Roadmap
-
-### B8 SkillCompat
-
-Status: M1 complete. M2 sandbox execution foundation complete; OS-level network isolation and UI/reporting hardening remain open. M3 (catalog integration, revocation) not started.
-
-M1 delivered: Pydantic manifest models, schema version validation, permission-to-RiskLevel mapping, local skill registry, read-only compat API, SkillInstalled AuditLog event, DiagCenter malformed-manifest health checks.
-
-Remaining: OS-level network isolation, execution status UI, retry/reporting hooks, revocation, rollback, external catalog integration.
-
-### B9 IndustrialPlugin
-
-Status: Repository `xpozer/jarvis-industrial-de` created and pushed with 5 initial modules (vde-lookup, sap-offer-builder, lnw-generator, cable-calc, im-quizmaster). Roadmap milestones M1/M2/M3 are not fully checked off — module implementations are manifests and stubs, not production-complete handlers.
-
-### B10 Platform Expansion
-
-Status: Foundation complete for all 10 subtracks (B10.1–B10.10). Every subtrack has a working API. Follow-up items (UI pages, background schedulers, stdio MCP transport, Computer Use confirmation UI, sandbox, installer CI, mobile push) are open.
-
-### B11 Daily Life Layer
-
-Status: Foundation complete. Merged 2026-05-14.
-
-Delivered: Email (IMAP/SMTP), Smart Briefing, Contact Memory, Quick Capture, Focus Mode, Daily Review.
-
-All 6 subtracks have working APIs. Production hardening (real email OAuth, background scheduler for proactivity, focus mode auto-end, mobile push) is open.
-
-### B12 All-Day Assistant: Hardening and Polish
-
-Status: Started. See `ROADMAP.md` for full milestone breakdown.
-
-This is the next strategic block. It turns foundation APIs into a product a normal user can rely on every day.
-
-Current slice: B12 M2 now has a reusable workspace selector in the classic sidebar/Iron-Man shell and per-workspace Document Chat filtering for ingest/search. Per-workspace memory scope, workspace tool permissions and first-run default workspace remain open.
-
-## Recently Completed
-
-| Item | Result |
+| Workstream | Current focus |
 |---|---|
-| PR #102 First Run Backend Foundation | merged into `main` |
-| PR #103 First Run Wizard UI Shell | merged into `main` |
-| PR #104 First Run Readiness | merged into `main` |
-| PR #105 Dictate Anywhere Foundation | merged into `main` |
-| PR #106 Whisper Capture | merged into `main` |
-| PR #107 Browser Recording, Hotkey Plan and Insert Plans | merged into `main` |
-| PR #108 Local Document Chat Foundation | merged into `main` |
-| PR #109 Browser Research Source Capture | merged into `main` |
-| PR #110 Approval Center Foundation | merged into `main` |
-| PR #111 B10 Platform Expansion roadmap | merged into `main` |
-| PR #112 Memory Control Center Foundation | merged into `main` |
-| PR #113 Friendly DiagCenter Messages | merged into `main` |
-| PR #114 Global Dictation Hotkey Prototype | merged into `main` |
-| PR #115 Dictation Insert Plan Approvals | merged into `main` |
-| PR #116 B7 Completion Bundle | merged into `main` |
-| PR #117 B7 Hardening Documentation | merged into `main` |
-| PR #118 Desktop App Wrapper Prototype | merged into `main` |
-| One-click Windows Installer Candidate | in progress in bundled PR |
-| PR #123 B10 Platform Expansion Wave 1 | merged into `main` |
-| PR #124 B11 Daily Life Layer | merged into `main` |
-| PR #126 fix: wizard CI shims | merged into `main` |
+| Packaging | Make installation and launch feel like a normal Windows app |
+| Trust | Keep approvals, auditability, and local control visible |
+| UX | Reduce setup friction and technical surface area |
+| Release polish | Improve installer confidence, onboarding, and first impressions |
 
-## Risks
+## Completed foundation
 
-| Risk | Assessment | Mitigation |
-|---|---|---|
-| Product still feels too technical | low | Desktop wrapper and installer candidate remove most direct browser/localhost friction |
-| Setup friction blocks adoption | medium | Inno Setup candidate exists; clean-machine test still required |
-| Code signing not actually available | medium | Signing helper exists, but a real certificate is required before claiming signed release |
-| Installer icon missing | low | `installer/assets/README.md` documents required `jarvis.ico` before public release |
-| Desktop packaging gets brittle | medium | Keep browser fallback and document PyInstaller separately |
-| Old industrial positioning confuses new users | medium | Keep industrial features as B9 specialist plugin path |
-| Voice and dictation reliability | medium | Push-to-talk baseline, browser recording, Whisper draft review and hotkey signal bridge are implemented; real OS hook is still a skeleton |
-| User trust in automation | medium | Approval Center is connected to dictation insert plans; clipboard executor requires approved status |
-| Memory feels creepy | low | Memory Control Center exposes overview, manual add, delete and export foundation |
-| Document answer quality | medium | Initial keyword retrieval works; vector search and page citations are future layers |
+| Block | Status |
+|---|---:|
+| B1 Foundation | complete |
+| B2 Agent System | complete |
+| B3 WorkAgent + Knowledge | complete |
+| B4 DiagCenter + Security | complete |
+| B5 Dashboard + UI | complete |
+| B6 Installer + QA | complete |
+| B7 Everyday Operator | foundation complete |
 
-## Next Best Step
+## Next milestones
 
-**Immediate (CI):** PR #126 fixes the wizard CI break — merged.
+1. Finish release polish for the desktop experience.
+2. Improve first-run onboarding and tray/app feel.
+3. Harden skill compatibility without weakening the safety model.
+4. Keep industrial workflows optional and clearly separated from the mass-user story.
 
-**Next implementation step:**
+## Main risks
 
-```text
-B12-M10: Release Polish
-feat: first-run wizard UI (multi-step frontend)
-feat: tray icon integration
-feat: Inno Setup CI build on Windows runner
-```
+| Risk | Current read |
+|---|---|
+| Setup still feels technical | improving, but not fully solved |
+| Installer trust | still needs final polish and signing confidence |
+| Product surface may look broader than it feels | keep demos and README anchored in real flows |
+| Automation trust | continue making approvals and audit trails visible |
 
-Then:
+## Quality bar
 
-```text
-B12-M1: Daily Home
-feat: DailyHomePanel.tsx — Today view wired to /api/briefing/today
-```
+Future work should keep answering five questions:
 
-## Quality Gate for Future Work
+1. Does it make JARVIS more useful for a normal Windows user?
+2. Does it preserve local-first behavior?
+3. Does it keep risky actions visible and reviewable?
+4. Does it reduce friction rather than add surface area?
+5. Is the public documentation still honest after the change?
 
-Before any future PR or direct commit, check:
-
-```text
-1. Does this support a documented roadmap block?
-2. Does it preserve RiskLevels, ConfirmationFlow, AuditLog and WindowsAllowlist?
-3. Does it make the product easier for normal Windows users or expand the ecosystem safely?
-4. Are docs updated if user-visible behavior changed?
-5. Are tests or smoke checks defined for the new behavior?
-```
+For versioned changes, see [`CHANGELOG.md`](CHANGELOG.md). For strategic sequencing, see [`ROADMAP.md`](ROADMAP.md).
