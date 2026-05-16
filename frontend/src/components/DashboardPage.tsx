@@ -1,60 +1,64 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { TodayPanel } from "./TodayPanel";
 
 const API = "http://127.0.0.1:8000";
 
 export function DashboardPage() {
-  const [data, setData] = useState<any>(null);
-  const [status, setStatus] = useState("Lade...");
+  const [captureInput, setCaptureInput] = useState<string | null>(null);
+  const [captureText, setCaptureText] = useState("");
+  const [capturing, setCapturing] = useState(false);
 
-  async function load() {
+  async function startFocus() {
+    await fetch(`${API}/api/focus/start`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goal: "", mode: "focus" }) });
+  }
+
+  async function submitCapture() {
+    if (!captureText.trim()) return;
+    setCapturing(true);
     try {
-      const res = await fetch(`${API}/dashboard`);
-      setData(await res.json());
-      setStatus("Aktuell");
-    } catch (e) {
-      setStatus(`Fehler: ${e instanceof Error ? e.message : String(e)}`);
+      await fetch(`${API}/api/capture`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: captureText }) });
+      setCaptureInput(null);
+      setCaptureText("");
+    } finally {
+      setCapturing(false);
     }
   }
 
-  useEffect(() => { load(); }, []);
+  async function emergencyStop() {
+    await fetch(`${API}/api/emergency/stop`, { method: "POST" });
+  }
 
   return (
     <div className="aufg-root">
-      <div className="calc-title">DASHBOARD</div>
-      <div className="set-hint" style={{ marginTop: -8 }}>Arbeitsübersicht, fällige Punkte und Systemzustand.</div>
-      <button className="termin-parse-btn" onClick={load}>AKTUALISIEREN</button>
-      <div className="set-hint">Status: {status} | Version: {data?.version || "unbekannt"}</div>
+      <div className="calc-title">HEUTE</div>
 
-      {data && (
-        <>
-          <div className="aufg-section">
-            <div className="sap-label">SYSTEM</div>
-            <div className="aufg-item"><span className="mem-badge manual">S</span><span className="aufg-text">Ollama: {data.status?.ollama ? "online" : "offline"} | Modell: {data.status?.model_default}</span></div>
-          </div>
+      <TodayPanel />
 
-          <div className="aufg-section">
-            <div className="sap-label">FÄLLIG</div>
-            {(data.due || []).length === 0 && <div className="set-hint">Keine fälligen Wiedervorlagen.</div>}
-            {(data.due || []).map((d: any) => (
-              <div className="aufg-item" key={d.id}><span className="mem-badge auto">!</span><span className="aufg-text">{d.text}<br/><small>{d.when}</small></span></div>
-            ))}
+      <div className="aufg-section" style={{ marginTop: 16 }}>
+        <div className="sap-label">SCHNELLAKTIONEN</div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+          <button className="termin-parse-btn" onClick={startFocus}>Focus starten</button>
+          <button className="termin-parse-btn" onClick={() => setCaptureInput("open")}>Capture</button>
+          <button className="termin-parse-btn" style={{ color: "#ff4444" }} onClick={emergencyStop}>Notfall-Stop</button>
+        </div>
+        {captureInput === "open" && (
+          <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
+            <input
+              className="termin-parse-input"
+              style={{ flex: 1 }}
+              placeholder="Gedanke, Aufgabe oder Link..."
+              value={captureText}
+              onChange={(e) => setCaptureText(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && submitCapture()}
+              autoFocus
+            />
+            <button className="termin-parse-btn" onClick={submitCapture} disabled={capturing}>
+              {capturing ? "..." : "Speichern"}
+            </button>
+            <button className="termin-parse-btn" onClick={() => { setCaptureInput(null); setCaptureText(""); }}>X</button>
           </div>
-
-          <div className="aufg-section">
-            <div className="sap-label">AUFGABEN</div>
-            {(data.tasks || []).map((t: any) => (
-              <div className="aufg-item" key={t.id}><span className="mem-badge manual">T</span><span className="aufg-text">{t.text}</span></div>
-            ))}
-          </div>
-
-          <div className="aufg-section">
-            <div className="sap-label">LETZTE DATEIEN</div>
-            {(data.files || []).map((f: any) => (
-              <div className="aufg-item" key={f.id}><span className="mem-badge manual">F</span><span className="aufg-text">{f.name}<br/><small>{f.imported_at}</small></span></div>
-            ))}
-          </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 }
