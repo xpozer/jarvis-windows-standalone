@@ -369,12 +369,12 @@ Estimated effort: 12 person-days
 
 Estimated effort: 10 person-days
 
-- [ ] Add install path for external compatible skill sources.
-- [ ] Add checksum verification.
-- [ ] Add revoke endpoint.
-- [ ] Add rollback endpoint.
-- [ ] Add AuditLog event `SkillRevoked`.
-- [ ] Add skill health endpoint.
+- [x] Add install path for external compatible skill sources.
+- [x] Add checksum verification.
+- [x] Add revoke endpoint.
+- [x] Add rollback endpoint.
+- [x] Add AuditLog event `SkillRevoked`.
+- [x] Add skill health endpoint.
 - [ ] Add GitHub Actions skill validation workflow.
 - [ ] Add UI status card for installed skills.
 - [ ] Add compatibility notes for Hermes Agent and OpenClaw.
@@ -654,7 +654,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] Per-workspace memory scope (tag all facts with workspace_id)
 - [x] Per-workspace document collection filter for Document Chat ingest/search.
 - [ ] Workspace-specific tool permissions (read/write/full per workspace)
-- [ ] Default workspace set in first-run wizard
+- [x] Default workspace set in first-run wizard
 **Acceptance:** Switching workspace changes memory context and available documents.
 **Risk:** Memory migration for existing users.
 **Dependencies:** B7 Memory Control Center, existing workspaces route.
@@ -682,7 +682,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] Quiet hours config (no nudges 22:00–08:00)
 - [x] DND integration: suppress nudges during focus sessions
 - [x] "Nudge, don't nag" UX: max 3 nudges per day per category
-- [ ] Radar dashboard widget
+- [x] Radar dashboard widget
 - [x] Background scheduler for proactive_agent (threading, 30 min interval)
 **Acceptance:** JARVIS sends ≤3 relevant nudges per day, respects quiet hours and focus mode.
 **Risk:** Notification fatigue. Mitigate with strict limits and easy snooze.
@@ -746,7 +746,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Users can import, review, risk-level and enable/disable MCP servers and tools from a UI.
 **User value:** "I want to add a filesystem MCP server" → user pastes URL → JARVIS tests it, shows available tools, assigns risk levels → user enables.
 **Tasks:**
-- [ ] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
+- [x] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
 - [ ] MCP stdio transport (for local MCP servers, not just HTTP)
 - [ ] Tool results shown in chat
 - [ ] MCP tools auto-registered in ToolRegistry on startup
@@ -761,7 +761,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Tasks:**
 - [x] Inno Setup .exe build in CI (electron-installer.yml GitHub Actions workflow)
 - [x] First-run wizard UI (WizardModal.tsx — 4-step multi-page frontend)
-- [ ] Auto-update notification in UI
+- [x] Auto-update notification in UI
 - [x] Tray icon (JARVIS_TRAY.py — minimize to tray, mic state, status)
 - [ ] Clean-machine install test documented
 - [ ] Signed .exe (code signing certificate required)
