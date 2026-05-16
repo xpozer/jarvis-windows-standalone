@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/jarvis-hero.svg" alt="JARVIS Windows Standalone — Local-First Operator Console" width="100%" />
+  <img src="docs/assets/orb-hero.svg" alt="JARVIS orb — local-first Windows AI operator" width="100%" />
 </p>
 
 <p align="center">
@@ -17,12 +17,12 @@
 
 <p align="center">
   <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> |
+  <a href="#the-orb-is-the-interface"><b>The Orb</b></a> |
   <a href="#what-jarvis-can-already-do"><b>What It Does</b></a> |
   <a href="#product-surfaces"><b>Product Surfaces</b></a> |
   <a href="#try-jarvis-in-3-steps"><b>Try It</b></a> |
   <a href="PROJECT_STATUS.md"><b>Status</b></a> |
-  <a href="ROADMAP.md"><b>Roadmap</b></a> |
-  <a href="CHANGELOG.md"><b>Changelog</b></a>
+  <a href="ROADMAP.md"><b>Roadmap</b></a>
 </p>
 
 ---
@@ -32,6 +32,21 @@
     <img src="https://img.shields.io/badge/Download_latest_release-00ff88?style=for-the-badge&logo=windows" alt="Download latest JARVIS release" height="40">
   </a>
 </p>
+
+## The orb is the interface
+
+The orb is not decoration. It is JARVIS's visible center of gravity: the part users read first, remember first, and use to understand what the system is doing.
+
+Its states make the assistant legible at a glance:
+
+| Orb state | Meaning |
+|---|---|
+| **Idle** | ready, local, waiting |
+| **Listening** | microphone intentionally active |
+| **Thinking** | reasoning or tool work in progress |
+| **Speaking** | response or output flowing |
+
+That is why the visual identity of JARVIS leads with the orb rather than a generic dashboard screenshot.
 
 ## Why JARVIS
 
@@ -70,8 +85,6 @@ The repository already includes dedicated UI surfaces for the product's main flo
 | `jarvis-lifeos-command-center.html` | broader daily-life layer |
 
 ## See it in action
-
-[![JARVIS live dashboard preview](docs/assets/jarvis-hero.svg)](https://xpozer.github.io/jarvis-windows-standalone/)
 
 Open the [live dashboard](https://xpozer.github.io/jarvis-windows-standalone/) to inspect the current product surface before installing it.
 
