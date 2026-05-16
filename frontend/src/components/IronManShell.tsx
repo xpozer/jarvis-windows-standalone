@@ -25,6 +25,7 @@ import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { WizardModal } from "./WizardModal";
 import { useOperatorRuns } from "../hooks/useOperatorRuns";
 import { useBriefingSummary } from "../hooks/useBriefingSummary";
+import { useApprovalBadge } from "../hooks/useApprovalBadge";
 import { useHotkeyRunner } from "../hooks/useHotkeyRunner";
 import { useVoiceDispatch } from "../hooks/useVoiceDispatch";
 import "../styles/iron-man.css";
@@ -61,6 +62,7 @@ export function IronManShell({
   const ambient = useWakeWord();
 
   const briefingSummary = useBriefingSummary();
+  const approvalCount = useApprovalBadge();
   const hotkey = useHotkeyRunner();
   const operator = useOperatorRuns(modals, workspaces.active);
 
@@ -286,6 +288,12 @@ export function IronManShell({
 
       <CornerTopLeft />
       <CornerTopRight />
+
+      {approvalCount > 0 && (
+            <span style={{ background: "#ff4444", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 11, fontWeight: 700, marginRight: 6 }}>
+              {approvalCount} offen
+            </span>
+          )}
 
       {briefingSummary && (
         <div style={{ position: "fixed", top: 52, right: 12, display: "flex", flexDirection: "column" as const, alignItems: "flex-end", gap: 2, fontFamily: "'Share Tech Mono', 'Courier New', monospace", fontSize: 10, lineHeight: 1.4, pointerEvents: "none", zIndex: 10 }}>
