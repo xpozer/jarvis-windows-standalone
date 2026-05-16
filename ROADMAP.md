@@ -376,7 +376,7 @@ Estimated effort: 10 person-days
 - [x] Add AuditLog event `SkillRevoked`.
 - [x] Add skill health endpoint.
 - [x] Add GitHub Actions skill validation workflow.
-- [ ] Add UI status card for installed skills.
+- [x] Add UI status card for installed skills.
 - [x] Add compatibility notes for Hermes Agent and OpenClaw.
 - [x] Add B8 release checklist.
 
@@ -749,7 +749,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] MCP Trust Center UI page (list servers, add, ping, enable/disable, show tools + risk)
 - [ ] MCP stdio transport (for local MCP servers, not just HTTP)
 - [ ] Tool results shown in chat
-- [ ] MCP tools auto-registered in ToolRegistry on startup
+- [x] MCP tools auto-registered in ToolRegistry on startup
 - [x] Tool trust levels: trusted / sandboxed / blocked (backend, PR #150)
 **Acceptance:** A non-developer can add an MCP server from a URL and see what it can do.
 **Risk:** Malicious MCP servers. Mitigate with explicit enable step and risk review.
