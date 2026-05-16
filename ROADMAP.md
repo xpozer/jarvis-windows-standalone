@@ -722,7 +722,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Tasks:**
 - [x] QR code pairing: generate QR with IP + token on desktop
 - [x] Web Push API integration (service worker in mobile.html)
-- [ ] HTTPS with mkcert for LAN (documented setup)
+- [x] HTTPS with mkcert for LAN (documented setup)
 - [x] Offline queue: IndexedDB buffer for when backend is unreachable
 - [x] Approval on mobile: approve/reject pending actions from phone
 **Acceptance:** User scans QR on phone → connected → receives push notification → can approve actions.
@@ -763,7 +763,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [x] First-run wizard UI (WizardModal.tsx — 4-step multi-page frontend)
 - [x] Auto-update notification in UI
 - [x] Tray icon (JARVIS_TRAY.py — minimize to tray, mic state, status)
-- [ ] Clean-machine install test documented
+- [x] Clean-machine install test documented
 - [ ] Signed .exe (code signing certificate required)
 - [ ] README screenshots and demo GIF
 **Acceptance:** New user on clean Windows 11 machine: download → install → complete wizard → first successful chat. Under 5 minutes.
