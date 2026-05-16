@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="JARVIS orb hero">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#071a2a"/>
+      <stop offset="60%" stop-color="#04101b"/>
+      <stop offset="100%" stop-color="#02060c"/>
+    </radialGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="16%" stop-color="#dffbff"/>
+      <stop offset="34%" stop-color="#5fe9ff"/>
+      <stop offset="58%" stop-color="#00d4ff" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1200" height="540" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#00d4ff">
+    <path d="M0 70H1200M0 470H1200"/>
+    <path d="M90 0V540M1110 0V540"/>
+  </g>
+  <g transform="translate(600 270)">
+    <circle r="176" fill="none" stroke="#00d4ff" stroke-opacity=".22"/>
+    <circle r="150" fill="none" stroke="#00d4ff" stroke-opacity=".55" stroke-dasharray="8 12"/>
+    <circle r="118" fill="none" stroke="#ff3f67" stroke-opacity=".35" stroke-dasharray="2 10"/>
+    <circle r="88" fill="url(#core)" filter="url(#soft)"/>
+    <circle r="58" fill="url(#core)"/>
+    <g fill="#6be9ff">
+      <circle cx="-148" cy="-42" r="4"/><circle cx="-102" cy="-128" r="4"/><circle cx="-34" cy="-161" r="4"/>
+      <circle cx="69" cy="-152" r="4"/><circle cx="134" cy="-94" r="4"/><circle cx="160" cy="0" r="4"/>
+      <circle cx="138" cy="93" r="4"/><circle cx="73" cy="150" r="4"/><circle cx="-31" cy="161" r="4"/>
+      <circle cx="-113" cy="122" r="4"/><circle cx="-159" cy="35" r="4"/>
+    </g>
+    <g stroke="#6be9ff" stroke-opacity=".22">
+      <path d="M-148 -42L-102 -128L-34 -161L69 -152L134 -94L160 0L138 93L73 150L-31 161L-113 122L-159 35Z"/>
+      <path d="M-148 -42L58 0L134 -94M-113 122L58 0L73 150M-34 -161L58 0L-31 161"/>
+    </g>
+  </g>
+  <g font-family="Consolas, 'JetBrains Mono', monospace">
+    <text x="70" y="82" fill="#7fe9ff" font-size="18" letter-spacing="5">JARVIS</text>
+    <text x="70" y="118" fill="#eafcff" font-size="34" letter-spacing="2">LOCAL-FIRST WINDOWS AI OPERATOR</text>
+    <text x="70" y="155" fill="#8aa1bd" font-size="16">All-day useful. Privacy visible. Actions reviewable.</text>
+    <text x="70" y="455" fill="#8aa1bd" font-size="14">ORB STATES</text>
+    <text x="70" y="485" fill="#00d4ff" font-size="16">IDLE</text>
+    <text x="155" y="485" fill="#ffb800" font-size="16">LISTENING</text>
+    <text x="285" y="485" fill="#ff3f67" font-size="16">THINKING</text>
+    <text x="420" y="485" fill="#00ff88" font-size="16">SPEAKING</text>
+  </g>
+</svg>
