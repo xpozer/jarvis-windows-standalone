@@ -25,3 +25,27 @@ def get_workspace(workspace_id: str) -> dict:
     if not match:
         raise HTTPException(status_code=404, detail="Workspace nicht gefunden")
     return {"ok": True, "workspace": match}
+
+
+from pydantic import BaseModel
+from services import workspace_permissions
+
+
+class WorkspacePermissionsUpdate(BaseModel):
+    mode: str
+
+
+@router.get("/{workspace_id}/permissions")
+def get_permissions(workspace_id: str) -> dict:
+    mode = workspace_permissions.get_mode(workspace_id)
+    return {"ok": True, "workspace_id": workspace_id, "mode": mode}
+
+
+@router.put("/{workspace_id}/permissions")
+def set_permissions(workspace_id: str, body: WorkspacePermissionsUpdate) -> dict:
+    try:
+        result = workspace_permissions.set_mode(workspace_id, body.mode)
+    except ValueError as exc:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=422, detail=str(exc))
+    return {"ok": True, **result}
