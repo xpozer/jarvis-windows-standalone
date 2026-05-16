@@ -74,3 +74,12 @@ artifacts/
 # Windows Shortcuts und temporäre Dateien
 *.lnk
 ~$*
+
+# Lokale/private Workspace-Artefakte
+README.b64
+screenshot.js
+ruvector.db
+.swarm/memory.db
+.swarm/memory.db-shm
+.swarm/memory.db-wal
+.claude/memory.db
