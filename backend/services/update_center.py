@@ -294,3 +294,45 @@ def plan() -> dict[str, Any]:
         "message": "Update Aktionen sind vorbereitet, werden aber nicht blind ausgefuehrt.",
         "actions": actions,
     }
+
+
+def apply_action(action_id: str, confirmed: bool = False) -> dict[str, Any]:
+    plan_data = plan()
+    action = next((a for a in plan_data["actions"] if a["id"] == action_id), None)
+    if not action:
+        return {"ok": False, "error": f"Action '{action_id}' not in current plan"}
+    if action.get("requires_confirmation") and not confirmed:
+        return {
+            "ok": False,
+            "requires_confirmation": True,
+            "action": action,
+            "hint": "Set confirmed=true to execute",
+        }
+    cmd = str(action.get("command") or "")
+    if not cmd:
+        return {"ok": False, "error": "Action has no command"}
+    log("INFO", "update_center.apply", action_id=action_id, command=cmd)
+    try:
+        if "&&" in cmd or cmd.startswith("cd "):
+            proc = subprocess.run(
+                cmd, shell=True, capture_output=True, text=True,
+                timeout=180, cwd=str(BASE_DIR),
+            )
+        else:
+            proc = subprocess.run(
+                cmd.split(), capture_output=True, text=True,
+                timeout=180, cwd=str(BASE_DIR),
+            )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "action_id": action_id, "error": "Command timed out (180s)"}
+    except Exception as exc:
+        return {"ok": False, "action_id": action_id, "error": str(exc)}
+    ok = proc.returncode == 0
+    return {
+        "ok": ok,
+        "action_id": action_id,
+        "label": action.get("label"),
+        "returncode": proc.returncode,
+        "output": (proc.stdout or "").strip()[-3000:],
+        "error_output": (proc.stderr or "").strip()[-1000:],
+    }
