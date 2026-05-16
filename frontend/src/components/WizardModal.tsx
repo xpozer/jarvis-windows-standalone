@@ -5,12 +5,13 @@ export interface WizardModalProps {
   onComplete: () => void;
 }
 
-type StepId = "provider_choice" | "microphone_test" | "workspace_folder" | "privacy_summary";
+type StepId = "provider_choice" | "microphone_test" | "workspace_folder" | "workspace_choice" | "privacy_summary";
 
 const STEP_ORDER: StepId[] = [
   "provider_choice",
   "microphone_test",
   "workspace_folder",
+  "workspace_choice",
   "privacy_summary",
 ];
 
@@ -18,7 +19,8 @@ const STEP_LABELS: Record<StepId, string> = {
   provider_choice: "01 — KI-Anbieter",
   microphone_test: "02 — Lautsprecher",
   workspace_folder: "03 — Workspace",
-  privacy_summary: "04 — Datenschutz",
+  workspace_choice: "04 — Workspace",
+  privacy_summary: "05 — Datenschutz",
 };
 
 const PROVIDERS = [
@@ -393,6 +395,32 @@ export function WizardModal({ initialStep, onComplete }: WizardModalProps) {
         {currentStep === "workspace_folder" && (
           <StepWorkspaceFolder onNext={next} />
         )}
+        {currentStep === "workspace_choice" && (() => {
+          const workspaceOptions = ["Arbeit", "Privat", "Lernen", "Projekte"];
+          return (
+            <div>
+              <div className="set-hint">Wähle deinen Standard-Workspace für den Start.</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
+                {workspaceOptions.map(ws => (
+                  <button
+                    key={ws}
+                    className="termin-parse-btn"
+                    style={{ textAlign: "left", padding: "8px 14px" }}
+                    onClick={async () => {
+                      await advanceWizardStep("workspace_choice", { default_workspace: ws });
+                      next();
+                    }}
+                  >
+                    {ws}
+                  </button>
+                ))}
+              </div>
+              <button className="termin-parse-btn" style={{ marginTop: 12, opacity: 0.6 }} onClick={next}>
+                Überspringen
+              </button>
+            </div>
+          );
+        })()}
         {currentStep === "privacy_summary" && (
           <StepPrivacySummary onComplete={onComplete} />
         )}
