@@ -1,27 +1,27 @@
 # Windows Installer Candidate
 
-This document describes the B7 one-click Windows installer candidate.
+This document describes the one-click Windows installer path for the current JARVIS product line.
 
 ## Goal
 
 JARVIS should be installable like a normal Windows application.
 
-The installer candidate keeps the current architecture:
+The installer path keeps the current architecture:
 
 ```text
 JARVIS.exe desktop wrapper
 FastAPI backend inside the local app process
 HTML / TypeScript UI served locally
-B7 safety model unchanged
+local-first safety model unchanged
 ```
 
-## Added Files
+## Added files
 
 | File | Purpose |
 |---|---|
 | `installer/inno/JARVIS.iss` | Inno Setup installer definition |
 | `scripts/build/BUILD_JARVIS_INSTALLER.ps1` | build script for EXE and installer |
-| `scripts/build/SIGN_JARVIS_ARTIFACT.ps1` | code signing helper |
+| `scripts/build/SIGN_JARVIS_ARTIFACT.ps1` | code-signing helper |
 | `installer/assets/README.md` | installer asset notes |
 
 ## Requirements
@@ -36,10 +36,10 @@ B7 safety model unchanged
 ### Optional for signing
 
 - Windows SDK with `signtool.exe`
-- valid code signing certificate
+- valid code-signing certificate
 - certificate thumbprint in `JARVIS_SIGN_CERT_THUMBPRINT`
 
-## Build Desktop EXE and Installer
+## Build desktop EXE and installer
 
 From repository root:
 
@@ -47,22 +47,9 @@ From repository root:
 powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1
 ```
 
-Expected outputs:
+Expected outputs currently follow the configured build script naming.
 
-```text
-dist/JARVIS.exe
-release/JARVIS-Setup-0.7.0-b7.exe
-```
-
-## Build Without Rebuilding EXE
-
-Use this when `dist/JARVIS.exe` already exists:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1 -SkipExeBuild
-```
-
-## Build and Sign
+## Build and sign
 
 Signing requires a real certificate. This project does not include one.
 
@@ -71,34 +58,7 @@ $env:JARVIS_SIGN_CERT_THUMBPRINT = "YOUR_CERT_THUMBPRINT"
 powershell -ExecutionPolicy Bypass -File scripts/build/BUILD_JARVIS_INSTALLER.ps1 -Sign
 ```
 
-## Sign Existing Artifact
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build/SIGN_JARVIS_ARTIFACT.ps1 -Path release/JARVIS-Setup-0.7.0-b7.exe -CertificateThumbprint YOUR_CERT_THUMBPRINT
-```
-
-## Local Test Install
-
-1. Build installer.
-2. Run `release/JARVIS-Setup-0.7.0-b7.exe`.
-3. Install without admin rights where possible.
-4. Launch JARVIS from the Start Menu.
-5. Confirm first-run page opens.
-6. Confirm uninstall removes installed app files.
-
-## Installer Icon
-
-The Inno Setup script references:
-
-```text
-installer/assets/jarvis.ico
-```
-
-A real icon file should be added before public release. Local and CI builds can still run without it; the installer script only sets `SetupIconFile` when `installer/assets/jarvis.ico` exists.
-
-## Security and Trust
-
-Code signing is prepared but not automatic.
+## Security and trust
 
 A public release should not be described as signed unless:
 
@@ -106,23 +66,20 @@ A public release should not be described as signed unless:
 2. `signtool verify /pa /v` passes for the installer.
 3. The release notes mention the signing certificate owner.
 
-## B7 Safety Model Remains
-
-The installer does not change runtime behavior:
+The installer does not change the product safety model:
 
 - microphone remains default off
-- direct app insertion remains disabled
-- Approval Center remains the gate for medium-risk actions
-- clipboard executor still requires approved status
-- memory remains visible, deletable and exportable
+- sensitive actions remain approval-gated
+- auditability remains visible
+- local memory remains inspectable and controllable
 
-## Public Release Gate
+## Public release gate
 
 Before publishing the installer:
 
-- run `docs/b7-smoke-test.md`
-- run `docs/b7-release-checklist.md`
+- run the current smoke tests for the release scope
 - test install on a clean Windows machine
 - test uninstall
-- confirm no runtime data, secrets or `.venv` folders are packaged
+- confirm no runtime data, secrets, or `.venv` folders are packaged
 - confirm installer is signed if advertised as signed
+- ensure the release notes describe the current roadmap phase, not only a historical milestone
