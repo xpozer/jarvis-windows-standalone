@@ -95,3 +95,10 @@ def legacy_proactive_triggers():
 @router.post("/proactive/trigger", include_in_schema=False)
 def legacy_proactive_trigger(body: LegacyTriggerRequest):
     return proactive_triggers.emit(body.trigger_id, body.payload)
+
+
+@router.post("/api/proactive/scan")
+def api_proactive_scan():
+    """Manually trigger an open loop radar scan."""
+    from services.proactive_agent import scan_open_loops
+    return scan_open_loops()
