@@ -311,3 +311,45 @@ def get_by_category(category: str) -> list[dict]:
 
 def get_requiring_confirmation() -> list[dict]:
     return [t for t in get_all() if t.get("requires_confirmation") and t.get("enabled")]
+
+
+def register_mcp_tools(mcp_tools: list[dict]) -> int:
+    """Add or update MCP-sourced tools in the registry. Returns count of newly added tools."""
+    tools = get_all()
+    existing_ids = {t["id"] for t in tools}
+    added = 0
+    for mt in mcp_tools:
+        tid = mt.get("id") or f"mcp__{mt.get('server_id', 'unknown')}__{mt.get('name', 'unknown')}"
+        risk = mt.get("risk_level") or "medium"
+        if tid in existing_ids:
+            for t in tools:
+                if t["id"] == tid:
+                    t.update({
+                        "name": mt.get("name", tid),
+                        "description": mt.get("description", ""),
+                        "risk_level": risk,
+                        "requires_confirmation": risk in ("medium", "high"),
+                        "server_id": mt.get("server_id"),
+                        "server_url": mt.get("server_url"),
+                    })
+                    break
+        else:
+            tools.append({
+                "id": tid,
+                "name": mt.get("name", tid),
+                "description": mt.get("description", "MCP tool"),
+                "category": "mcp",
+                "risk_level": risk,
+                "requires_confirmation": risk in ("medium", "high"),
+                "input_schema": mt.get("inputSchema") or {},
+                "output_schema": {},
+                "enabled": True,
+                "last_used": None,
+                "error_count": 0,
+                "call_count": 0,
+                "server_id": mt.get("server_id"),
+                "server_url": mt.get("server_url"),
+            })
+            added += 1
+    _save(tools)
+    return added

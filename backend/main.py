@@ -204,6 +204,15 @@ async def on_startup():
         log("INFO", "Open Loop Radar gestartet")
     except Exception as e:
         log("WARN", "Open Loop Radar konnte nicht gestartet werden", error=str(e))
+    try:
+        from services import mcp_registry as _mcp_reg
+        _mcp_reg.sync_from_mcp_json()
+        mcp_tools = _mcp_reg.get_all_mcp_tools()
+        if mcp_tools:
+            registered = tool_registry.register_mcp_tools(mcp_tools)
+            log("INFO", f"MCP tools in ToolRegistry registriert", count=len(mcp_tools), new=registered)
+    except Exception as exc:
+        log("WARN", "MCP Tool Auto-Registrierung fehlgeschlagen", error=str(exc))
     log("INFO", "JARVIS Backend gestartet", version=core.app_version())
 
 
