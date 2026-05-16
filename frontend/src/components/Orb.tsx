@@ -179,18 +179,16 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    renderer.setClearColor(0x010515, 1);
+    renderer.setClearColor(0x050508, 1);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth/canvas.clientHeight, 1, 1000);
     camera.position.z = 80;
 
     // ── Nucleus (glowing core) ─────────────────────────────────
     const nucleusLayers = [
-      { r: 0.8,  op: 1.00 },
-      { r: 2.2,  op: 0.85 },
-      { r: 5.0,  op: 0.22 },
-      { r: 9.0,  op: 0.06 },
-      { r: 14.0, op: 0.02 },
+      { r: 1.4, op: 0.95 },
+      { r: 3.8, op: 0.18 },
+      { r: 8.0, op: 0.04 },
     ].map(({ r, op }) => {
       const g = new THREE.SphereGeometry(r, 20, 20);
       const m = new THREE.MeshBasicMaterial({
@@ -200,43 +198,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       const mesh = new THREE.Mesh(g, m);
       scene.add(mesh);
       return { mesh, mat: m, baseOp: op };
-    });
-
-    // ── Orbital Rings ─────────────────────────────────────────
-    type RingEntry = {
-      mesh: THREE.Mesh;
-      mat: THREE.MeshBasicMaterial;
-      baseOp: number;
-      rotSpeed: number;
-      baseColor: THREE.Color;
-    };
-    const RING_DEFS = [
-      { r:  8, tube: 0.14, baseOp: 0, rotSpeed:  0.32, col: 0x44eeff },
-      { r: 12, tube: 0.10, baseOp: 0, rotSpeed: -0.22, col: 0x00bbff },
-      { r: 16, tube: 0.08, baseOp: 0, rotSpeed:  0.15, col: 0x0099ff },
-      { r: 20, tube: 0.07, baseOp: 0, rotSpeed: -0.10, col: 0xcc44ff },
-      { r: 24, tube: 0.06, baseOp: 0, rotSpeed:  0.07, col: 0x00ccff },
-      { r: 27, tube: 0.10, baseOp: 0, rotSpeed: -0.04, col: 0x00d4ff },
-    ];
-    const RING_TILTS = [
-      { rx: 0.00, rz: 0.00 },
-      { rx: 0.00, rz: 0.00 },
-      { rx: 0.00, rz: 0.00 },
-      { rx: 0.00, rz: 0.00 },
-      { rx: 0.00, rz: 0.00 },
-      { rx: 0.00, rz: 0.00 },
-    ];
-    const orbRings: RingEntry[] = RING_DEFS.map((d, i) => {
-      const g = new THREE.TorusGeometry(d.r, d.tube, 6, 160);
-      const m = new THREE.MeshBasicMaterial({
-        color: d.col, transparent: true, opacity: d.baseOp,
-        blending: THREE.AdditiveBlending, depthWrite: false,
-      });
-      const mesh = new THREE.Mesh(g, m);
-      mesh.rotation.x = RING_TILTS[i].rx;
-      mesh.rotation.z = RING_TILTS[i].rz;
-      scene.add(mesh);
-      return { mesh, mat: m, baseOp: d.baseOp, rotSpeed: d.rotSpeed, baseColor: new THREE.Color(d.col) };
     });
 
     // ── Particles ──────────────────────────────────────────────
@@ -417,261 +378,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       return { x:(vec.x*.5+.5)*lineCanvas.width, y:(-vec.y*.5+.5)*lineCanvas.height };
     }
 
-    // ── Hero Orb V2 — 3D perspective ellipse rings ──────────────
-    const LOOP_DUR = 5.5;
-    const CAM_BASE = 0.72;
-    const CAM_AMP  = 0.055;
-    const HERO_RINGS: [number,number,number,number,number,number,number,boolean][] = [
-      [0.115,  0.85,  5, 1.8, 0.28, 0.65,  7, false],
-      [0.175, -0.72,  6, 2.0, 0.33, 0.65,  8, false],
-      [0.235,  0.61,  7, 2.1, 0.38, 0.75,  9, false],
-      [0.295, -0.52,  8, 2.2, 0.42, 0.75, 10, false],
-      [0.355,  0.45,  9, 2.4, 0.47, 0.85, 11, false],
-      [0.415, -0.39, 10, 2.4, 0.52, 0.85, 11, false],
-      [0.475,  0.34, 11, 2.7, 0.57, 0.95, 12, false],
-      [0.535, -0.29, 12, 2.8, 0.63, 0.95, 13, false],
-      [0.595,  0.25, 12, 2.9, 0.58, 1.00, 13, true ],
-      [0.655, -0.21, 13, 3.0, 0.67, 1.05, 14, false],
-      [0.715,  0.17, 14, 3.2, 0.76, 1.15, 17, false],
-      [0.790, -0.13, 16, 3.5, 0.85, 1.45, 21, false],
-      [0.870,  0.09,  0, 0.0, 1.00, 2.40, 32, false],
-      [0.930, -0.07,  0, 0.0, 1.00, 2.00, 26, true ],
-      [1.000,  0.04,  0, 0.0, 0.95, 2.80, 42, false],
-    ];
-
-    function drawPlasmaFilament(
-      ctx: CanvasRenderingContext2D,
-      x: number, y: number, angle: number, length: number,
-      depth: number, seed: number, t: number,
-      intensity: number, xScale: number,
-      glowCol: string, coreCol: string
-    ): void {
-      if (depth <= 0 || length < 4) return;
-      const jitter = Math.sin(seed * 4.1 + t * 0.35) * 0.55
-                   + Math.sin(seed * 7.8 + t * 0.52) * 0.28;
-      const ex = x + Math.cos(angle + jitter) * length * xScale;
-      const ey = y + Math.sin(angle + jitter) * length;
-      const al = (depth / 5) * 0.55 * intensity;
-      ctx.shadowBlur = depth * 3.5;
-      ctx.shadowColor = glowCol + (al * 0.9) + ')';
-      ctx.strokeStyle  = glowCol + (al * 0.7) + ')';
-      ctx.lineWidth = depth * 0.38; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = coreCol + (al * 0.9) + ')';
-      ctx.lineWidth = depth * 0.12;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
-      const nl = length * 0.60;
-      const sp = 0.38 + Math.sin(seed * 2.4) * 0.18;
-      drawPlasmaFilament(ctx, ex, ey, angle + sp,        nl,      depth-1, seed+0.41, t, intensity,      xScale, glowCol, coreCol);
-      drawPlasmaFilament(ctx, ex, ey, angle - sp * 0.85, nl*0.88, depth-1, seed+0.73, t, intensity*0.85, xScale, glowCol, coreCol);
-      if (depth >= 3 && Math.sin(seed * 5.2) > 0.25)
-        drawPlasmaFilament(ctx, ex, ey, angle + Math.PI*(0.28+Math.sin(seed*3.1)*0.12), nl*0.45, depth-2, seed+1.1, t, intensity*0.55, xScale, glowCol, coreCol);
-    }
-
-    function drawHeroCanvas(t: number, st: OrbState, pulsePower: number): void {
-      const W = lineCanvas.width, H = lineCanvas.height;
-      const cx2d = W * 0.5, cy2d = H * 0.5;
-      const R = H * 0.44;
-      const camXScale = Math.cos(CAM_BASE + CAM_AMP * Math.sin(t * Math.PI * 2 / LOOP_DUR));
-      const stBoost = st==='thinking'?1.60:st==='error'?1.70:st==='speaking'?1.30:st==='listening'?1.25:1.0;
-      const isThinking = st === 'thinking';
-      const bC = STATE_BOLT_COLORS[st];
-
-      // Atmosphere
-      const atG = lctx.createRadialGradient(cx2d, cy2d, R*0.3, cx2d, cy2d, R*2.2);
-      atG.addColorStop(0, 'rgba(0,70,130,0.14)');
-      atG.addColorStop(0.5, 'rgba(0,35,85,0.07)');
-      atG.addColorStop(1, 'transparent');
-      lctx.fillStyle = atG; lctx.fillRect(0, 0, W, H);
-
-      // HUD background
-      {
-        const ha = 0.12 + 0.04*Math.sin(t*0.8);
-        const lx = cx2d - R*1.5, rx2 = cx2d + R*1.5;
-        lctx.setLineDash([4,10]); lctx.lineWidth = 0.8;
-        const dys = [-30,-16,0,16,30], ws = [22,35,50,35,22];
-        dys.forEach((dy, i) => {
-          const a2 = ha*(i===2?1.0:0.6);
-          lctx.strokeStyle = bC.glow + a2 + ')';
-          lctx.beginPath(); lctx.moveTo(lx-ws[i], cy2d+dy); lctx.lineTo(lx+5,  cy2d+dy); lctx.stroke();
-          lctx.beginPath(); lctx.moveTo(rx2-5,    cy2d+dy); lctx.lineTo(rx2+ws[i], cy2d+dy); lctx.stroke();
-        });
-        lctx.setLineDash([]); lctx.lineWidth = 1.0;
-        lctx.strokeStyle = bC.glow + (ha*1.2) + ')';
-        lctx.beginPath(); lctx.moveTo(lx+5,  cy2d-30); lctx.lineTo(lx+5,  cy2d+30); lctx.stroke();
-        lctx.beginPath(); lctx.moveTo(rx2-5, cy2d-30); lctx.lineTo(rx2-5, cy2d+30); lctx.stroke();
-        ([[-1,-1],[1,-1],[-1,1],[1,1]] as [number,number][]).forEach(([sx,sy]) => {
-          const bx = cx2d+sx*R*0.72, by = cy2d+sy*R*0.68, len = 14;
-          lctx.strokeStyle = bC.glow+(ha*0.8)+')'; lctx.lineWidth = 1.2;
-          lctx.beginPath(); lctx.moveTo(bx-sx*len,by); lctx.lineTo(bx,by); lctx.lineTo(bx,by-sy*len); lctx.stroke();
-        });
-      }
-
-      // Rings + nodes
-      type NE = {x:number;y:number;bright:number;purple:boolean};
-      const allNodes: NE[][] = [];
-
-      for (let ri = 0; ri < HERO_RINGS.length; ri++) {
-        const [rFrac, speed, nodeCount, nodeR, bright, lw, gM, purple] = HERO_RINGS[ri];
-        const r   = rFrac * R;
-        const rrx = r * camXScale;
-        const rry = r;
-        const pulse = 0.82 + Math.sin(t*2.5 + ri*0.65)*0.18;
-        const fb = Math.min(1.0, bright * stBoost * pulse * (1 + pulsePower*0.3));
-        const col = purple ? [175, 55, 255] : [0, 215, 255];
-        const [cr, cg, cb] = col;
-        const isOuter = ri >= HERO_RINGS.length - 3;
-
-        lctx.shadowBlur = gM*2.2;
-        lctx.shadowColor = `rgba(${cr},${cg},${cb},0.8)`;
-        lctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1,fb*0.22)})`;
-        lctx.lineWidth = lw*3.5;
-        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
-
-        lctx.shadowBlur = gM;
-        lctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1,fb*0.55)})`;
-        lctx.lineWidth = lw*1.6;
-        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
-
-        lctx.shadowBlur = gM*0.3;
-        lctx.shadowColor = `rgba(255,255,255,${fb*0.6})`;
-        lctx.strokeStyle = `rgba(255,255,255,${Math.min(1,fb*(isOuter?0.92:0.72))})`;
-        lctx.lineWidth = lw*0.32;
-        lctx.beginPath(); lctx.ellipse(cx2d,cy2d,rrx,rry,0,0,Math.PI*2); lctx.stroke();
-        lctx.shadowBlur = 0;
-
-        if (nodeCount > 0) {
-          const phase = t * speed;
-          const nArr: NE[] = [];
-          for (let n = 0; n < nodeCount; n++) {
-            const theta = (n / nodeCount) * Math.PI*2 + phase;
-            const nx = cx2d + Math.cos(theta) * rrx;
-            const ny = cy2d + Math.sin(theta) * rry;
-            const np = 0.5 + 0.5*Math.abs(Math.sin(t*3.2 + n*1.7 + ri*0.5));
-            const na = Math.min(1, fb*np*0.9);
-            lctx.shadowBlur = nodeR*4*np;
-            lctx.shadowColor = `rgba(${cr},${cg},${cb},1)`;
-            lctx.fillStyle = `rgba(${cr},${cg},${cb},${na*0.65})`;
-            lctx.beginPath(); lctx.arc(nx,ny,nodeR*1.6*np,0,Math.PI*2); lctx.fill();
-            lctx.shadowBlur = 0;
-            lctx.fillStyle = `rgba(255,255,255,${na})`;
-            lctx.beginPath(); lctx.arc(nx,ny,nodeR*0.55,0,Math.PI*2); lctx.fill();
-            nArr.push({x:nx, y:ny, bright:fb, purple});
-          }
-          allNodes.push(nArr);
-        }
-      }
-
-      // Neural web
-      {
-        const la = st==='thinking'?0.18:st==='listening'?0.14:0.09;
-        const maxD = H * 0.18;
-        lctx.lineWidth = 0.5;
-        for (let ri = 1; ri < allNodes.length; ri++) {
-          const outer = allNodes[ri], inner = allNodes[ri-1];
-          outer.forEach(node => {
-            [...inner]
-              .sort((a,b) => (node.x-a.x)**2+(node.y-a.y)**2 - (node.x-b.x)**2+(node.y-b.y)**2)
-              .slice(0,2)
-              .forEach(near => {
-                const d = Math.sqrt((node.x-near.x)**2+(node.y-near.y)**2);
-                if (d > maxD) return;
-                const a2 = la*(1-d/maxD);
-                lctx.strokeStyle = (node.purple||near.purple) ? `rgba(180,80,255,${a2})` : `rgba(0,190,255,${a2})`;
-                lctx.beginPath(); lctx.moveTo(node.x,node.y); lctx.lineTo(near.x,near.y); lctx.stroke();
-              });
-          });
-          outer.forEach((nd,ni) => {
-            const nxt = outer[(ni+2)%outer.length];
-            const d = Math.sqrt((nd.x-nxt.x)**2+(nd.y-nxt.y)**2);
-            if (d > maxD*1.5) return;
-            lctx.strokeStyle = `rgba(0,160,240,${la*0.5})`;
-            lctx.beginPath(); lctx.moveTo(nd.x,nd.y); lctx.lineTo(nxt.x,nxt.y); lctx.stroke();
-          });
-        }
-      }
-
-      // Plasma filaments
-      {
-        const fi = isThinking?0.95:st==='error'?0.85:st==='speaking'?0.70:st==='listening'?0.60:0.38;
-        const fr = isThinking?0.72:0.58;
-        const nt = isThinking?10:7;
-        const drift = t*0.18;
-        for (let i = 0; i < nt; i++) {
-          const ba = (i/nt)*Math.PI*2 + drift + Math.sin(t*0.55+i*1.3)*0.25;
-          drawPlasmaFilament(lctx, cx2d, cy2d, ba, R*fr, 5, i*1.73+0.5, t, fi, camXScale, bC.glow, bC.core);
-        }
-      }
-
-      // Core + lens flare
-      {
-        const pulse = 0.85 + 0.15*Math.abs(Math.sin(t*(isThinking?5.0:2.0)));
-        const coreR = R*0.08*(1+pulsePower*0.3);
-        const ambG = lctx.createRadialGradient(cx2d,cy2d,0,cx2d,cy2d,R*0.38);
-        ambG.addColorStop(0, `rgba(0,140,255,${0.18*pulse})`);
-        ambG.addColorStop(0.5, `rgba(0,80,200,${0.08*pulse})`);
-        ambG.addColorStop(1, 'transparent');
-        lctx.fillStyle = ambG; lctx.beginPath(); lctx.arc(cx2d,cy2d,R*0.38,0,Math.PI*2); lctx.fill();
-
-        const coreG = lctx.createRadialGradient(cx2d,cy2d,0,cx2d,cy2d,coreR*2.5);
-        coreG.addColorStop(0,   `rgba(255,255,255,${0.97*pulse})`);
-        coreG.addColorStop(0.12,`rgba(180,245,255,${0.88*pulse})`);
-        coreG.addColorStop(0.35,`rgba(0,180,255,${0.50*pulse})`);
-        coreG.addColorStop(0.70,`rgba(0,80,200,${0.15*pulse})`);
-        coreG.addColorStop(1,  'transparent');
-        lctx.fillStyle = coreG; lctx.beginPath(); lctx.arc(cx2d,cy2d,coreR*2.5,0,Math.PI*2); lctx.fill();
-
-        const rl = R*0.50*pulse*(1+pulsePower*0.2);
-        for (let i = 0; i < 4; i++) {
-          const ang = i*Math.PI/2;
-          const len = rl*(0.90+0.10*Math.sin(t*3.5+i));
-          const grd = lctx.createLinearGradient(cx2d,cy2d,cx2d+Math.cos(ang)*len,cy2d+Math.sin(ang)*len);
-          grd.addColorStop(0,'rgba(255,255,255,0.92)');
-          grd.addColorStop(0.12,'rgba(120,230,255,0.65)');
-          grd.addColorStop(0.40,'rgba(0,160,255,0.25)');
-          grd.addColorStop(1,'transparent');
-          lctx.strokeStyle = grd; lctx.lineWidth = 1.8;
-          lctx.shadowBlur = 10; lctx.shadowColor = 'rgba(0,200,255,0.7)';
-          lctx.lineCap = 'round';
-          lctx.beginPath(); lctx.moveTo(cx2d,cy2d); lctx.lineTo(cx2d+Math.cos(ang)*len,cy2d+Math.sin(ang)*len); lctx.stroke();
-        }
-        lctx.shadowBlur = 5;
-        const dl = R*0.26*pulse;
-        for (let i = 0; i < 4; i++) {
-          const ang = i*Math.PI/2 + Math.PI/4;
-          const grd = lctx.createLinearGradient(cx2d,cy2d,cx2d+Math.cos(ang)*dl,cy2d+Math.sin(ang)*dl);
-          grd.addColorStop(0,'rgba(255,255,255,0.55)');
-          grd.addColorStop(0.4,'rgba(0,160,255,0.20)');
-          grd.addColorStop(1,'transparent');
-          lctx.strokeStyle = grd; lctx.lineWidth = 0.9;
-          lctx.beginPath(); lctx.moveTo(cx2d,cy2d); lctx.lineTo(cx2d+Math.cos(ang)*dl,cy2d+Math.sin(ang)*dl); lctx.stroke();
-        }
-        lctx.shadowBlur = 0;
-        lctx.fillStyle = 'rgba(255,255,255,0.99)';
-        lctx.beginPath(); lctx.arc(cx2d,cy2d,coreR*0.7,0,Math.PI*2); lctx.fill();
-      }
-
-      // Ground reflection
-      {
-        const gy = cy2d + R*0.97;
-        const ba2 = st==='thinking'?0.38:st==='idle'?0.18:0.28;
-        const pulse2 = 0.80 + 0.20*Math.sin(t*1.8);
-        for (let i = 0; i < 5; i++) {
-          const sc = 0.75 + i*0.38;
-          const grx = R*sc, gry = grx*0.14;
-          const yo = gry*i*2.2;
-          const a2 = ba2*(1-i*0.16)*pulse2;
-          lctx.shadowBlur = 14-i*2;
-          lctx.shadowColor = bC.glow+(a2*1.2)+')';
-          lctx.strokeStyle = bC.glow+a2+')';
-          lctx.lineWidth = Math.max(0.4, 1.4-i*0.22);
-          lctx.beginPath(); lctx.ellipse(cx2d, gy+yo, grx, gry+i*0.8, 0,0,Math.PI*2); lctx.stroke();
-        }
-        lctx.shadowBlur = 0;
-      }
-    }
-
     function onResize() {
       const w=canvas.clientWidth, h=canvas.clientHeight;
       renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
@@ -728,9 +434,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
       lctx.clearRect(0, 0, lineCanvas.width, lineCanvas.height);
 
-      // ── Hero canvas layer (rings + plasma tendrils + core) ───
-      drawHeroCanvas(t, st, pulsePower);
-
       // ── Typing attention ─────────────────────────────────────
       currentTypingAttention += (typing - currentTypingAttention) * 0.08;
 
@@ -771,18 +474,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
 
       if (threeRef.current) { threeRef.current.spinX=spinX; threeRef.current.spinY=spinY; threeRef.current.spinZ=spinZ; threeRef.current.cloudZ=cloudZ; }
       [points,lines,hlA,hlB,trailPoints,memPoints].forEach(o=>{o.rotation.x=spinX;o.rotation.y=spinY;o.rotation.z=spinZ;o.position.z=cloudZ;});
-      // ── Animate orbital rings ──────────────────────────────
-      {
-        const ringPulse = 0.82 + Math.sin(t * 2.5) * 0.18;
-        const stateRingMult = st === "thinking" ? 1.35 : st === "listening" ? 1.2 : st === "speaking" ? 1.25 : st === "error" ? 1.5 : 1.0;
-        const ringTarget = STATE_NUCLEUS_COLORS[st];
-        const colorLFring = 0.025 + transitionEnergy * 0.04;
-        orbRings.forEach((ring) => {
-          ring.mesh.rotation.z += ring.rotSpeed * 0.016;
-          ring.mat.opacity = ring.baseOp * ringPulse * stateRingMult * (1 + pulsePower * 0.2);
-          ring.mat.color.lerp(ringTarget, colorLFring);
-        });
-      }
 
       // ── Particle physics ─────────────────────────────────────
       const p=geo.getAttribute("position"); const a=p.array as Float32Array;
@@ -955,7 +646,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
         }
       }
 
-
       // ── Heatmap ───────────────────────────────────────────────
       if(hm){
         points.visible=false; heatPoints.visible=true;
@@ -1034,7 +724,6 @@ export function Orb({ state, heatmapActive = false, typingActivity = 0, eventSig
       [geo,lineGeo,heatGeo,hlGeoA,hlGeoB,trailGeo,memGeo].forEach(g=>g.dispose());
       [mat,lineMat,heatMat,hlMatA,hlMatB,trailMat,memMat].forEach(m=>m.dispose());
       nucleusLayers.forEach(({ mesh, mat: nm }) => { mesh.geometry.dispose(); nm.dispose(); scene.remove(mesh); });
-      orbRings.forEach(({ mesh, mat: rm }) => { mesh.geometry.dispose(); rm.dispose(); scene.remove(mesh); });
     };
   }, [handleCanvasClick, handleMouseMove]);
 
