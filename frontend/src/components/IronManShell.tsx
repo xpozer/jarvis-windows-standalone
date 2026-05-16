@@ -311,15 +311,11 @@ export function IronManShell({
             </span>
           )}
 
-<<<<<<< HEAD
       {approvalCount > 0 && (
             <span style={{ background: "#ff4444", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 11, fontWeight: 700, marginRight: 6 }}>
               {approvalCount} offen
             </span>
           )}
-
-=======
->>>>>>> 1aa7473 (feat(ui): auto-update notification banner in header (B12 M10))
       {briefingSummary && (
         <div style={{ position: "fixed", top: 52, right: 12, display: "flex", flexDirection: "column" as const, alignItems: "flex-end", gap: 2, fontFamily: "'Share Tech Mono', 'Courier New', monospace", fontSize: 10, lineHeight: 1.4, pointerEvents: "none", zIndex: 10 }}>
           <span style={{ color: "#8aa1bd" }}>
