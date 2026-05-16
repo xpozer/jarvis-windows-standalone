@@ -64,7 +64,13 @@ def ping_server(server_id: str):
     server = next((s for s in servers if s["id"] == server_id), None)
     if not server:
         raise HTTPException(status_code=404, detail="Server nicht gefunden.")
-    reachable = ping(server["url"])
+    transport = server.get("transport", "http")
+    if transport == "stdio":
+        from services import mcp_stdio_client
+        ok = mcp_stdio_client.ping(server["id"], server.get("command", ""), server.get("args") or [])
+    else:
+        ok = ping(server["url"])
+    reachable = ok
     return {"server_id": server_id, "reachable": reachable}
 
 
@@ -99,7 +105,14 @@ def execute_mcp_tool(req: CallToolRequest):
             },
         )
     try:
-        result = call_tool(server["url"], req.tool_name, req.arguments)
+        transport = server.get("transport", "http")
+        if transport == "stdio":
+            from services import mcp_stdio_client
+            result = mcp_stdio_client.call_tool(
+                req.server_id, server.get("command", ""), server.get("args") or [], req.tool_name, req.arguments
+            )
+        else:
+            result = call_tool(server["url"], req.tool_name, req.arguments)
         return {"result": result, "server_id": req.server_id, "tool": req.tool_name}
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc))

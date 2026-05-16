@@ -59,29 +59,39 @@ def discover_from_mcp_json() -> list[dict]:
         discovered = []
         for name, spec in (config.get("mcpServers") or {}).items():
             url = spec.get("url")
-            if not url:
+            command = spec.get("command")
+            args = spec.get("args") or []
+            if not url and not command:
                 continue
-            discovered.append({
+            entry: dict = {
                 "id": name,
                 "name": name,
-                "url": url,
                 "source": ".mcp.json",
                 "enabled": True,
                 "tools": [],
                 "status": "unknown",
-            })
+            }
+            if url:
+                entry["url"] = url
+                entry["transport"] = "http"
+            else:
+                entry["command"] = command
+                entry["args"] = args
+                entry["transport"] = "stdio"
+                entry["url"] = ""
+            discovered.append(entry)
         return discovered
     except Exception as exc:
         log("WARN", "mcp.json parse fehler", error=str(exc))
         return []
 
 
-def add_server(name: str, url: str) -> dict:
+def add_server(name: str, url: str = "", command: str = "", args: list[str] | None = None, transport: str = "http") -> dict:
     servers = load_registry()
-    existing = next((s for s in servers if s["id"] == name or s["url"] == url), None)
+    existing = next((s for s in servers if s["id"] == name), None)
     if existing:
         return existing
-    entry = {
+    entry: dict = {
         "id": name,
         "name": name,
         "url": url,
@@ -91,7 +101,11 @@ def add_server(name: str, url: str) -> dict:
         "tool_overrides": {},
         "tools": [],
         "status": "unknown",
+        "transport": transport,
     }
+    if transport == "stdio":
+        entry["command"] = command
+        entry["args"] = args or []
     servers.append(entry)
     save_registry(servers)
     return entry
@@ -112,10 +126,17 @@ def refresh_server(server_id: str) -> dict:
     if not server:
         raise ValueError(f"Server '{server_id}' nicht gefunden.")
 
-    url = server["url"]
     try:
-        initialize(url)
-        raw_tools = list_tools(url)
+        transport = server.get("transport", "http")
+        if transport == "stdio":
+            from services import mcp_stdio_client
+            cmd = server.get("command", "")
+            args = server.get("args") or []
+            mcp_stdio_client.initialize(server_id, cmd, args)
+            raw_tools = mcp_stdio_client.list_tools(server_id, cmd, args)
+        else:
+            initialize(server["url"])
+            raw_tools = list_tools(server["url"])
         mapped_tools = []
         for t in raw_tools:
             mapped_tools.append({

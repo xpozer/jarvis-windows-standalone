@@ -137,6 +137,12 @@ async def lifespan(app: FastAPI):
             await proactive_task
         except (asyncio.CancelledError, Exception):
             pass
+        try:
+            from services.mcp_stdio_client import shutdown_all as _mcp_stdio_shutdown
+            _mcp_stdio_shutdown()
+            log("INFO", "MCP stdio processes beendet")
+        except Exception as exc:
+            log("WARN", "MCP stdio shutdown fehler", error=str(exc))
 
 
 app = FastAPI(title="JARVIS Windows Standalone API", version=core.app_version(), lifespan=lifespan)
