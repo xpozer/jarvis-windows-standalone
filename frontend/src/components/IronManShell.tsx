@@ -28,6 +28,7 @@ import { useBriefingSummary } from "../hooks/useBriefingSummary";
 import { useApprovalBadge } from "../hooks/useApprovalBadge";
 import { useHotkeyRunner } from "../hooks/useHotkeyRunner";
 import { useVoiceDispatch } from "../hooks/useVoiceDispatch";
+import { useUpdateBanner } from "../hooks/useUpdateBanner";
 import "../styles/iron-man.css";
 
 export interface IronManShellProps {
@@ -63,6 +64,7 @@ export function IronManShell({
 
   const briefingSummary = useBriefingSummary();
   const approvalCount = useApprovalBadge();
+  const updateBanner = useUpdateBanner();
   const hotkey = useHotkeyRunner();
   const operator = useOperatorRuns(modals, workspaces.active);
 
@@ -288,6 +290,26 @@ export function IronManShell({
 
       <CornerTopLeft />
       <CornerTopRight />
+
+      {updateBanner.available && (
+            <span
+              title={`Update verfügbar: ${updateBanner.components.join(", ")}`}
+              style={{
+                background: "#1a3a1a",
+                color: "#00ff88",
+                border: "1px solid #00ff8844",
+                borderRadius: 10,
+                padding: "1px 8px",
+                fontSize: 11,
+                fontWeight: 600,
+                marginRight: 6,
+                cursor: "pointer",
+              }}
+              onClick={() => window.dispatchEvent(new CustomEvent("jarvis:navigate", { detail: "System" }))}
+            >
+              ↑ Update
+            </span>
+          )}
 
       {approvalCount > 0 && (
             <span style={{ background: "#ff4444", color: "#fff", borderRadius: 10, padding: "1px 7px", fontSize: 11, fontWeight: 700, marginRight: 6 }}>

@@ -638,10 +638,10 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Replace the current chat-first landing page with a "Today" view.
 **User value:** First screen shows: greeting, today's tasks, email count, active focus session, pending approvals, and one quick-action bar.
 **Tasks:**
-- [ ] `DailyHomePanel.tsx` — Today view component
-- [ ] Wire `GET /api/briefing/today` into frontend home
-- [ ] Quick-action bar: Start Focus, Capture, Emergency Stop
-- [ ] Pending approval badge in header
+- [x] `DailyHomePanel.tsx` — Today view component
+- [x] Wire `GET /api/briefing/today` into frontend home
+- [x] Quick-action bar: Start Focus, Capture, Emergency Stop
+- [x] Pending approval badge in header
 **Acceptance:** A new user opening JARVIS sees their day at a glance without navigating.
 **Risk:** UI churn if Today data sources are unreliable — mitigate with graceful empty states.
 **Tests:** Smoke test with empty data, populated data, and missing email config.
@@ -651,7 +651,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **User value:** Work chat stays separate from personal notes. Each workspace has its own memory, tools and document collection.
 **Tasks:**
 - [x] Workspace selector in sidebar (reuse existing `/workspaces` route)
-- [ ] Per-workspace memory scope (tag all facts with workspace_id)
+- [x] Per-workspace memory scope (tag all facts with workspace_id)
 - [x] Per-workspace document collection filter for Document Chat ingest/search.
 - [ ] Workspace-specific tool permissions (read/write/full per workspace)
 - [ ] Default workspace set in first-run wizard
@@ -663,12 +663,12 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Memory has scopes (user/workspace/session/agent/run), sources, confidence and "why was this remembered?"
 **User value:** Users trust memory because they can see where it came from and delete specific entries.
 **Tasks:**
-- [ ] Add `scope` field: user | workspace | session | agent | run
-- [ ] Add `source` field: who/what created this memory entry
-- [ ] Add `confidence` field: 0.0–1.0
-- [ ] Add `why` field: brief reason for creation
+- [x] Add `scope` field: user | workspace | session | agent | run
+- [x] Add `source` field: who/what created this memory entry
+- [x] Add `confidence` field: 0.0–1.0
+- [x] Add `why` field: brief reason for creation
 - [ ] Memory Control Center UI shows scope + source + why
-- [ ] Memory export includes all fields
+- [x] Memory export includes all fields
 - [ ] Memory-Off toggle per workspace
 **Acceptance:** Every memory entry shows: what, when, why, from which scope, with what confidence.
 **Risk:** Backward compatibility with existing memory.json entries.
@@ -678,12 +678,12 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** JARVIS surfaces things that need attention without nagging.
 **User value:** Overdue tasks, unanswered follow-ups, open loops, and time-triggered nudges appear at the right time with the right priority.
 **Tasks:**
-- [ ] Open Loop Radar service: scans tasks, reminders, contacts follow-ups, open_loops.json
-- [ ] Quiet hours config (no nudges 22:00–08:00)
-- [ ] DND integration: suppress nudges during focus sessions
-- [ ] "Nudge, don't nag" UX: max 3 nudges per day per category
+- [x] Open Loop Radar service: scans tasks, reminders, contacts follow-ups, open_loops.json
+- [x] Quiet hours config (no nudges 22:00–08:00)
+- [x] DND integration: suppress nudges during focus sessions
+- [x] "Nudge, don't nag" UX: max 3 nudges per day per category
 - [ ] Radar dashboard widget
-- [ ] Background scheduler for proactive_agent (APScheduler or asyncio)
+- [x] Background scheduler for proactive_agent (threading, 30 min interval)
 **Acceptance:** JARVIS sends ≤3 relevant nudges per day, respects quiet hours and focus mode.
 **Risk:** Notification fatigue. Mitigate with strict limits and easy snooze.
 **Dependencies:** B11.5 Focus Mode (DND flag), B11.4 Capture, B10.6 Proactive triggers.
@@ -692,12 +692,12 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Voice works globally via push-to-talk hotkey, with TTS responses, clear status indicators and no always-on mic.
 **User value:** Users can talk to JARVIS from any Windows app without switching windows.
 **Tasks:**
-- [ ] Implement real OS-level global hotkey (replace skeleton with pywin32 or keyboard lib)
-- [ ] Tray icon shows mic state: idle / listening / processing
-- [ ] TTS response optional (toggle in settings)
-- [ ] Voice status in main UI header
-- [ ] Microphone permission requested only on first use
-- [ ] Voice session logged to audit log
+- [x] Implement real OS-level global hotkey (Win32 RegisterHotKey via ctypes, started on backend launch)
+- [x] Tray icon shows mic state: idle / listening / processing
+- [x] TTS response optional (toggle in settings)
+- [x] Voice status in main UI header
+- [x] Microphone permission requested only on first use
+- [x] Voice session logged to audit log
 **Acceptance:** User presses hotkey in any app → JARVIS listens → responds → tray icon returns to idle.
 **Risk:** Global hotkey conflicts. Mitigate with configurable key binding.
 **Dependencies:** B7 dictation foundation, existing voice route, TTS service.
@@ -706,12 +706,12 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** JARVIS drafts emails and calendar events, shows them for review, and sends only after explicit approval.
 **User value:** "Draft a reply to the last email from Müller" → JARVIS composes → user approves → sent.
 **Tasks:**
-- [ ] Email draft agent: uses email_service + LLM to compose replies
-- [ ] Calendar event draft (ICS format, no auto-send)
-- [ ] Draft review UI in Approval Center
-- [ ] Email send only after approval (risk: medium)
-- [ ] Calendar create only after approval (risk: medium)
-- [ ] Contact memory integration: draft uses contact notes
+- [x] Email draft agent: uses email_service + LLM to compose replies
+- [x] Calendar event draft (ICS format, no auto-send)
+- [x] Draft review UI in Approval Center
+- [x] Email send only after approval (risk: medium)
+- [x] Calendar create only after approval (risk: medium)
+- [x] Contact memory integration: draft uses contact notes
 **Acceptance:** No email or calendar event is sent without explicit user approval in the Approval Center.
 **Risk:** LLM-generated drafts sent incorrectly. Mitigate with mandatory approval gate.
 **Dependencies:** B11.1 Email, B11.3 Contacts, B7 Approval Center.
@@ -720,11 +720,11 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Mobile companion works with push notifications, QR pairing and HTTPS on LAN.
 **User value:** User gets a push notification on their phone when a focus session ends or a briefing is ready.
 **Tasks:**
-- [ ] QR code pairing: generate QR with IP + token on desktop
+- [x] QR code pairing: generate QR with IP + token on desktop
 - [ ] Web Push API integration (service worker in mobile.html)
 - [ ] HTTPS with mkcert for LAN (documented setup)
-- [ ] Offline queue: IndexedDB buffer for when backend is unreachable
-- [ ] Approval on mobile: approve/reject pending actions from phone
+- [x] Offline queue: IndexedDB buffer for when backend is unreachable
+- [x] Approval on mobile: approve/reject pending actions from phone
 **Acceptance:** User scans QR on phone → connected → receives push notification → can approve actions.
 **Risk:** LAN HTTPS setup is still a developer task for most users.
 **Dependencies:** B10.7 Mobile foundation, B7 Approval Center.
@@ -733,11 +733,11 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** Computer Use is safe enough for power users with clear confirmation UI.
 **User value:** "Click the Save button in Excel" works, but JARVIS shows exactly what it will do before acting.
 **Tasks:**
-- [ ] WindowsAllowlist for Computer Use: only allowed windows can receive clicks
-- [ ] Per-action ConfirmationFlow UI (show screenshot + planned action before executing)
-- [ ] ComputerAgent: plan multi-step sequences (click, type, verify)
-- [ ] pyautogui added to optional deps in pyproject.toml
-- [ ] Computer Use log visible in Audit Log
+- [x] WindowsAllowlist for Computer Use: only allowed windows can receive clicks
+- [x] Per-action ConfirmationFlow UI (show screenshot + planned action before executing)
+- [x] ComputerAgent: plan multi-step sequences (click, type, verify)
+- [x] pyautogui added to optional deps in pyproject.toml
+- [x] Computer Use log visible in Audit Log
 **Acceptance:** Every click/type/hotkey shows a preview dialog before executing.
 **Risk:** ConfirmationFlow adds friction — acceptable tradeoff for safety.
 **Dependencies:** B10.4 Computer Use foundation, B2 ConfirmationFlow.
@@ -750,7 +750,7 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 - [ ] MCP stdio transport (for local MCP servers, not just HTTP)
 - [ ] Tool results shown in chat
 - [ ] MCP tools auto-registered in ToolRegistry on startup
-- [ ] Tool trust levels: trusted / untrusted / blocked
+- [x] Tool trust levels: trusted / sandboxed / blocked (backend, PR #150)
 **Acceptance:** A non-developer can add an MCP server from a URL and see what it can do.
 **Risk:** Malicious MCP servers. Mitigate with explicit enable step and risk review.
 **Dependencies:** B10.3 MCP foundation.
@@ -759,10 +759,10 @@ B10 delivered platform breadth. B11 delivered daily-life APIs. B12 focuses on de
 **Goal:** A real Windows user downloads JARVIS.exe, runs it, completes first-run, and is productive in 5 minutes.
 **User value:** Zero-friction first impression that builds trust.
 **Tasks:**
-- [ ] Inno Setup .exe build in CI (Windows runner)
-- [ ] First-run wizard UI (multi-step frontend using first_run API)
+- [x] Inno Setup .exe build in CI (electron-installer.yml GitHub Actions workflow)
+- [x] First-run wizard UI (WizardModal.tsx — 4-step multi-page frontend)
 - [ ] Auto-update notification in UI
-- [ ] Tray icon (minimize to tray, show status)
+- [x] Tray icon (JARVIS_TRAY.py — minimize to tray, mic state, status)
 - [ ] Clean-machine install test documented
 - [ ] Signed .exe (code signing certificate required)
 - [ ] README screenshots and demo GIF
