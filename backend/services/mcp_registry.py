@@ -87,6 +87,8 @@ def add_server(name: str, url: str) -> dict:
         "url": url,
         "source": "manual",
         "enabled": True,
+        "trust_level": "sandboxed",
+        "tool_overrides": {},
         "tools": [],
         "status": "unknown",
     }
@@ -166,3 +168,43 @@ def sync_from_mcp_json() -> dict:
             added.append(s["id"])
     save_registry(existing)
     return {"added": added, "total": len(existing)}
+
+
+TRUST_LEVELS = ("trusted", "sandboxed", "blocked")
+
+
+def set_server_trust(
+    server_id: str,
+    trust_level: str,
+    tool_overrides: dict[str, str] | None = None,
+) -> dict:
+    if trust_level not in TRUST_LEVELS:
+        raise ValueError(f"trust_level must be one of {TRUST_LEVELS}")
+    servers = load_registry()
+    server = next((s for s in servers if s["id"] == server_id), None)
+    if not server:
+        raise ValueError(f"Server '{server_id}' not found")
+    server["trust_level"] = trust_level
+    if tool_overrides is not None:
+        server["tool_overrides"] = {
+            k: v for k, v in tool_overrides.items() if v in ("allow", "deny")
+        }
+    save_registry(servers)
+    return server
+
+
+def get_tool_permission(server: dict, tool_name: str) -> str:
+    """Return 'allow', 'deny', or 'confirm' for a tool on a server."""
+    trust = server.get("trust_level") or "sandboxed"
+    if trust == "blocked":
+        return "deny"
+    overrides = server.get("tool_overrides") or {}
+    if tool_name in overrides:
+        return overrides[tool_name]
+    if trust == "trusted":
+        return "allow"
+    tool = next((t for t in server.get("tools", []) if t.get("name") == tool_name), None)
+    risk = (tool or {}).get("risk_level") or "medium"
+    if risk == "low":
+        return "allow"
+    return "confirm"

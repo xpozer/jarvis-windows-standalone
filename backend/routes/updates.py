@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel
 
 from services import update_center
 
@@ -20,3 +21,18 @@ def api_updates_check():
 @router.get("/plan")
 def api_updates_plan():
     return update_center.plan()
+
+
+class ApplyRequest(BaseModel):
+    action_id: str
+    confirmed: bool = False
+
+
+@router.post("/apply")
+def api_updates_apply(req: ApplyRequest):
+    result = update_center.apply_action(req.action_id, confirmed=req.confirmed)
+    if not result.get("ok") and result.get("requires_confirmation"):
+        raise HTTPException(status_code=409, detail=result)
+    if not result.get("ok") and "error" in result:
+        raise HTTPException(status_code=400, detail=result.get("error"))
+    return result

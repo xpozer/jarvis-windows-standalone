@@ -127,3 +127,31 @@ class TriggerTestRequest(BaseModel):
 @router.post("/skills/{skill_id}/test-trigger")
 def test_trigger(skill_id: str, body: TriggerTestRequest):
     return skill_manager.test_trigger(skill_id, body.trigger)
+
+
+@router.post("/skills/compat/{skill_id}/revoke")
+def skill_compat_revoke(skill_id: str):
+    result = skill_compat.revoke_skill(skill_id)
+    if not result.get("ok"):
+        code = (result.get("error") or {}).get("code", "")
+        status_code = 404 if code == "not_found" else 409
+        raise HTTPException(status_code=status_code, detail=result["error"])
+    return result
+
+
+@router.post("/skills/compat/{skill_id}/rollback")
+def skill_compat_rollback(skill_id: str):
+    result = skill_compat.rollback_skill(skill_id)
+    if not result.get("ok"):
+        code = (result.get("error") or {}).get("code", "")
+        status_code = 404 if code == "not_found" else 409
+        raise HTTPException(status_code=status_code, detail=result["error"])
+    return result
+
+
+@router.get("/skills/compat/{skill_id}/health")
+def skill_compat_health(skill_id: str):
+    result = skill_compat.get_skill_health(skill_id)
+    if not result.get("ok"):
+        raise HTTPException(status_code=404, detail=result.get("error"))
+    return result

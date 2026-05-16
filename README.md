@@ -14,43 +14,65 @@
 
 <p align="center">
   <b>Local-first Windows AI operator for everyday PC work.</b><br/>
-  Dictation · Local Documents · Research · Safe Actions · Memory Control · Friendly Diagnostics
+  Dictate, search your own documents, research with sources, and approve safe actions - with industrial-grade safety built in.
 </p>
 
 <p align="center">
-  <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> ·
-  <a href="#quick-install"><b>Quick Install</b></a> ·
-  <a href="#desktop-app-wrapper"><b>Desktop App</b></a> ·
-  <a href="#windows-installer-candidate"><b>Installer</b></a> ·
-  <a href="#b7-everyday-operator-foundation"><b>B7 Complete</b></a> ·
-  <a href="#roadmap-priority"><b>Roadmap</b></a> ·
-  <a href="ROADMAP.md"><b>Full Roadmap</b></a>
+  <a href="https://xpozer.github.io/jarvis-windows-standalone/"><b>Live Dashboard</b></a> |
+  <a href="#quick-install"><b>Quick Install</b></a> |
+  <a href="#what-jarvis-can-already-do"><b>What It Does</b></a> |
+  <a href="#desktop-app-wrapper"><b>Desktop App</b></a> |
+  <a href="#windows-installer-candidate"><b>Installer</b></a> |
+  <a href="#roadmap-priority"><b>Roadmap</b></a> |
+  <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
 ---
 
 <p align="center">
   <a href="https://github.com/xpozer/jarvis-windows-standalone/releases/latest">
-    <img src="https://img.shields.io/badge/⬇_Download_JARVIS-Windows_Installer-00ff88?style=for-the-badge&logo=windows" alt="Download JARVIS" height="40">
+    <img src="https://img.shields.io/badge/Download_JARVIS-Windows_Installer-00ff88?style=for-the-badge&logo=windows" alt="Download JARVIS" height="40">
   </a>
 </p>
 
-## What is JARVIS?
+## Why JARVIS
 
-JARVIS is a local-first Windows AI operator that helps you talk to your PC, dictate, understand your documents, research with sources, draft everyday text, approve safe actions and keep your data private.
+Most AI assistants optimize for convenience first. JARVIS is built for convenience **and** control.
 
-JARVIS started with strong industrial workflow capabilities. The current product direction is broader: make the local Windows assistant useful for normal people first, then expand it through skills and specialist plugins.
+- **Local-first** - your data stays on your machine
+- **Mic off by default** - voice starts only when you choose it
+- **Risk-aware tools** - actions are classified before they run
+- **Approval before side effects** - sensitive actions stay reviewable
+- **Visible memory controls** - inspect, edit, export, or delete stored facts
+- **Auditability** - understand what happened, when, and why
 
-The differentiator is industrial-grade safety for everyday use:
+## What JARVIS can already do
 
-- RiskLevels for tools and actions
-- ConfirmationFlow before side effects
-- Approval Center for reviewable actions
-- AuditLog for traceability
-- DiagCenter 2.0 for self-healing diagnostics
-- WindowsAllowlist for local filesystem boundaries
-- microphone default off
-- visible memory controls
+- Turn speech into editable drafts
+- Answer questions over local documents with source-linked responses
+- Run browser research with captured sources
+- Prepare actions and send them through an approval flow
+- Expose diagnostics in plain language instead of hiding system state
+
+## See it in action
+
+[![JARVIS live dashboard preview](docs/assets/jarvis-hero.svg)](https://xpozer.github.io/jarvis-windows-standalone/)
+
+Open the [live dashboard](https://xpozer.github.io/jarvis-windows-standalone/) to inspect the product surface before installing it. The repository also includes dedicated product views for dictation, local documents, research, approvals, memory, and diagnostics under `frontend/public/`.
+
+## Try JARVIS in 3 steps
+
+1. Download the latest Windows installer from [Releases](https://github.com/xpozer/jarvis-windows-standalone/releases/latest).
+2. Install and launch JARVIS on Windows 10 or Windows 11.
+3. Start with dictation, local document Q&A, or source-backed research.
+
+> JARVIS is still in active product hardening. The current build is useful today, while packaging and release polish continue.
+
+## Product direction
+
+JARVIS started with strong industrial workflow capabilities. The current direction is broader: build a private Windows operator that normal people can use every day, then extend it through specialist skills and plugins.
+
+The bet is simple: everyday AI becomes far more useful when it is also inspectable, bounded, and safe by design.
 
 ## Desktop App Wrapper
 

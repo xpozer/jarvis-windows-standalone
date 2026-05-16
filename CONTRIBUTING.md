@@ -1,8 +1,15 @@
-# CONTRIBUTING.md
-
 # Contributing to JARVIS Windows Standalone
 
-Thank you for contributing to JARVIS. The project is a local-first Windows standalone assistant with industrial workflow focus. Contributions must preserve the core product identity: AgentRegistry, ToolRegistry with RiskLevels, ConfirmationFlow, AuditLog, DiagCenter 2.0 and WindowsAllowlist.
+Thank you for contributing to JARVIS. The project is a local-first Windows AI operator for everyday PC work, with a safety model designed to keep actions inspectable, bounded, and reviewable.
+
+Contributions should preserve the core product identity:
+
+- local-first by default
+- microphone off until the user enables it
+- explicit RiskLevels for tools and actions
+- ConfirmationFlow before side effects
+- AuditLog coverage for important actions
+- WindowsAllowlist boundaries for local filesystem access
 
 ## Branch Strategy
 
@@ -10,8 +17,9 @@ Thank you for contributing to JARVIS. The project is a local-first Windows stand
 |---|---|
 | `main` | Stable branch. Only reviewed changes and releases. |
 | `develop` | Integration branch for upcoming releases. |
-| `feature/B7-*` | SkillCompat work. |
-| `feature/B8-*` | IndustrialPlugin work. |
+| `feature/B7-*` | Everyday Operator work. |
+| `feature/B8-*` | Skill compatibility work. |
+| `feature/B9-*` | Industrial plugin work. |
 | `feature/*` | General features. |
 | `fix/*` | Bug fixes. |
 | `docs/*` | Documentation changes. |
@@ -22,7 +30,7 @@ Recommended flow:
 ```powershell
 git checkout develop
 git pull
-git checkout -b feature/B7-skill-manifest-validator
+git checkout -b feature/B8-skill-manifest-validator
 ```
 
 ## Commit Convention
@@ -34,7 +42,7 @@ Examples:
 ```text
 feat: add skill manifest validator
 fix: repair Windows installer path detection
-docs: expand B8 industrial plugin architecture
+docs: expand B9 industrial plugin architecture
 test: add sandbox timeout coverage
 security: enforce WindowsAllowlist for skill execution
 ```
@@ -88,18 +96,15 @@ Use the frontend tooling:
 
 ```powershell
 cd frontend
-npm run lint
 npm run typecheck
 npm run build
 ```
-
-If ESLint or Prettier configuration changes, document the reason in the PR.
 
 ## Test Requirements
 
 New backend modules require Pytest coverage.
 
-Minimum expectation for new B7/B8 modules:
+Minimum expectation for newly added modules:
 
 - unit tests for validation logic
 - failure-path tests
@@ -117,7 +122,7 @@ pytest --cov=jarvis --cov=backend --cov-report=term-missing
 Pull requests should include:
 
 - clear summary
-- block assignment B1 to B8
+- roadmap block assignment where relevant
 - executed tests
 - risk level
 - AuditLog changes, if applicable
@@ -127,22 +132,22 @@ Pull requests should include:
 
 Use `.github/pull_request_template.md`.
 
-## B7 SkillCompat Contributions
+## Skill and Plugin Contributions
 
-B7 contributions must not weaken the JARVIS safety model.
+Skill and plugin contributions must not weaken the JARVIS safety model.
 
-Required for B7 PRs:
+Required for related PRs:
 
 - every skill permission maps to a JARVIS RiskLevel
-- medium/high-risk execution requires ConfirmationFlow
+- medium and high-risk execution requires ConfirmationFlow
 - untrusted skill code is never executed in-process
 - filesystem access goes through WindowsAllowlist
 - skill lifecycle actions write AuditLog events
 - DiagCenter receives actionable failure details
 
-Do not copy code from OpenJarvis, Hermes Agent, OpenClaw or other projects without explicit license review.
+Do not copy code from OpenJarvis, Hermes Agent, OpenClaw, or other projects without explicit license review.
 
-## B8 Industrial Skill Submission Guide
+## Industrial Skill Submission Guide
 
 External contributors may submit industrial skills for the planned `jarvis-industrial-de` plugin line.
 
@@ -159,14 +164,14 @@ A skill submission must include:
 
 Industrial skill rules:
 
-- no protected VDE, DIN, Beuth or paid standard text
+- no protected VDE, DIN, Beuth, or paid standard text
 - no real customer data
 - no live SAP order data
 - no direct SAP write action without explicit high-risk approval design
 - no automatic LNW signing or submission
 - no cloud lock-in
 
-Recommended initial B8 skills:
+Recommended initial industrial skills:
 
 - `vde-lookup`
 - `sap-offer-builder`
@@ -184,8 +189,6 @@ Check these files where relevant:
 - `ROADMAP.md`
 - `CHANGELOG.md`
 - `PROJECT_STATUS.md`
-- `docs/architecture/B7_SKILLCOMPAT.md`
-- `docs/architecture/B8_INDUSTRIAL_PLUGIN.md`
 - `SECURITY.md`
 - `NOTICE.md`
 
@@ -210,4 +213,4 @@ data/
 
 Voice-related contributions must keep microphone default off.
 
-Skill and plugin contributions must preserve RiskLevels, ConfirmationFlow, AuditLog and WindowsAllowlist.
+Skill and plugin contributions must preserve RiskLevels, ConfirmationFlow, AuditLog, and WindowsAllowlist.

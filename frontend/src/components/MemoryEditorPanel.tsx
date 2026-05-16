@@ -31,6 +31,8 @@ type MemoryFact = {
   id: string;
   fact_text: string;
   workspace_id?: string;
+  scope?: string;
+  why?: string;
   source_type?: string;
   source_ref?: string;
   confidence?: number;
@@ -110,6 +112,7 @@ export function MemoryEditorPanel({ onSend }: Props) {
   const [totalMessages, setTotalMessages] = useState(0);
   const [status, setStatus] = useState("Bereit");
   const [loading, setLoading] = useState(false);
+  const [memoryOff, setMemoryOff] = useState(false);
   const workspaceId = activeWorkspaceId();
 
   const selected = useMemo(
@@ -162,10 +165,26 @@ export function MemoryEditorPanel({ onSend }: Props) {
       setSelectedEntityId((current) => nextEntities.find((entity: MemoryEntity) => entity.id === current)?.id || nextEntities[0]?.id || "");
       setTitleDraft(nextSelected?.title || "");
       setStatus(`${nextSessions.length} Sitzungen, ${data.total_messages || 0} Nachrichten`);
+      fetch(`/memory/toggle-workspace-memory/status?workspace_id=${encodeURIComponent(workspaceId)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d?.memory_off !== undefined) setMemoryOff(d.memory_off); })
+        .catch(() => {});
     } catch (error) {
       setStatus(error instanceof Error ? error.message : String(error));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function toggleMemory() {
+    const res = await fetch("/memory/toggle-workspace-memory", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workspace_id: workspaceId }),
+    });
+    if (res.ok) {
+      const d = await res.json();
+      setMemoryOff(d.memory_off ?? !memoryOff);
     }
   }
 
@@ -363,6 +382,15 @@ export function MemoryEditorPanel({ onSend }: Props) {
 
       {facts.length > 0 && (
         <div className="memory-fact-list">
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 6 }}>
+            <button
+              className="termin-parse-btn"
+              style={{ fontSize: 11, opacity: 0.85, background: memoryOff ? "#3a1a1a" : undefined }}
+              onClick={() => void toggleMemory()}
+            >
+              {memoryOff ? "Gedächtnis: AUS" : "Gedächtnis: AN"}
+            </button>
+          </div>
           {facts.map((fact) => {
             const confidence = fact.confidence ?? 0;
             const importance = fact.importance ?? 0;
@@ -373,6 +401,11 @@ export function MemoryEditorPanel({ onSend }: Props) {
                   <span className="memory-fact-text">{fact.fact_text}</span>
                   {fact.workspace_id && (
                     <span className="memory-fact-scope-badge">{fact.workspace_id}</span>
+                  )}
+                  {fact.scope && fact.scope !== "general" && (
+                    <span className="memory-fact-scope-badge" style={{ background: "#1a2a3a", color: "#7ecfff" }}>
+                      {fact.scope}
+                    </span>
                   )}
                   <button
                     type="button"
@@ -385,6 +418,11 @@ export function MemoryEditorPanel({ onSend }: Props) {
                 {(fact.source_type || fact.source_ref) && (
                   <div className="memory-fact-source">
                     {fact.source_type}{fact.source_ref ? ` · ${fact.source_ref}` : ""}
+                  </div>
+                )}
+                {fact.why && (
+                  <div style={{ fontSize: 11, color: "#8aa1bd", fontStyle: "italic", marginTop: 2 }}>
+                    Grund: {fact.why}
                   </div>
                 )}
                 <div className="memory-fact-meta">
