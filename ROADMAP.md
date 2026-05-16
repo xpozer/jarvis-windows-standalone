@@ -375,10 +375,10 @@ Estimated effort: 10 person-days
 - [x] Add rollback endpoint.
 - [x] Add AuditLog event `SkillRevoked`.
 - [x] Add skill health endpoint.
-- [ ] Add GitHub Actions skill validation workflow.
+- [x] Add GitHub Actions skill validation workflow.
 - [ ] Add UI status card for installed skills.
-- [ ] Add compatibility notes for Hermes Agent and OpenClaw.
-- [ ] Add B8 release checklist.
+- [x] Add compatibility notes for Hermes Agent and OpenClaw.
+- [x] Add B8 release checklist.
 
 ## KPIs after Release
 
