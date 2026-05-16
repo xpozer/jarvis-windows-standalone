@@ -31,6 +31,7 @@ import { SystemCenterPage } from "./SystemCenterPage";
 import { DeepControlPage } from "./DeepControlPage";
 import { McpTrustCenterPage } from "./McpTrustCenterPage";
 import { SkillCompatPage } from "./SkillCompatPage";
+import { WorkspacePermissionsPanel } from "./WorkspacePermissionsPanel";
 import { JarvisSettings } from "../hooks/useSettings";
 import { MemoryFact } from "../hooks/useMemory";
 
@@ -84,6 +85,7 @@ export function ContentRouter({ activeItem, settings, onUpdate, onReset, memory 
   if (activeItem === "Diag Center")      return <div className="jv-content-panel"><DiagCenterPage /></div>;
   if (activeItem === "MCP Trust Center") return <div className="jv-content-panel"><McpTrustCenterPage /></div>;
   if (activeItem === "Skill Catalog") return <div className="jv-content-panel"><SkillCompatPage /></div>;
+  if (activeItem === "Workspace Permissions") return <div className="jv-content-panel"><WorkspacePermissionsPanel /></div>;
   if (activeItem !== "Dialog") return (
     <div className="jv-content-panel jv-content-placeholder">
       <div className="jv-placeholder-label">{activeItem.toUpperCase()}</div>

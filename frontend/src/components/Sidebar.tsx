@@ -10,7 +10,7 @@ import {
   Wrench, ShieldCheck, Calculator,
   Monitor, Cpu, SlidersHorizontal, Server, Mic, Headphones,
   FlaskConical, Palette, Activity, ClipboardCheck,
-  Stethoscope, Database, Package, ScrollText, Settings, Shield, Puzzle,
+  Stethoscope, Database, Package, ScrollText, Settings, Shield, Puzzle, Lock,
 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 
@@ -69,6 +69,7 @@ const SYSTEM_ITEMS: NavItem[] = [
   { label: "Tool Registry",   Icon: Package },
   { label: "Audit Log",       Icon: ScrollText },
   { label: "Skill Catalog",    Icon: Puzzle },
+  { label: "Workspace Permissions", Icon: Lock },
   { label: "MCP Trust Center", Icon: Shield },
   { label: "Einstellungen",   Icon: Settings },
 ];
