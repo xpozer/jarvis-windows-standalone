@@ -85,6 +85,7 @@ from routes.focus import router as focus_router
 from routes.briefing import router as briefing_router
 from routes.daily_review import router as daily_review_router
 from routes.user_profile import router as user_profile_router
+from api.knowledge_graph import router as knowledge_graph_router
 
 from services import _runtime as core
 from services import usejarvis_runtime
@@ -304,6 +305,7 @@ app.include_router(focus_router)
 app.include_router(briefing_router)
 app.include_router(daily_review_router)
 app.include_router(user_profile_router)
+app.include_router(knowledge_graph_router)
 
 
 @app.get("/", include_in_schema=False)
