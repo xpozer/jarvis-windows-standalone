@@ -1,0 +1,2 @@
+{"event": "node_added", "id": "leitungsschutzschalter-grundlagen", "label": "Leitungsschutzschalter Grundlagen", "cluster": "vde-dguv", "links": ["din-vde-0641", "kurzschlussschutz", "selektivitaet"], "timestamp": "2026-05-17T15:59:41.775297+00:00"}
+{"event": "node_added", "id": "selektivitaet-praxis", "label": "Selektivit\u00e4t in der Praxis", "cluster": "vde-dguv", "links": ["leitungsschutzschalter-grundlagen"], "timestamp": "2026-05-17T16:15:53.875113+00:00"}

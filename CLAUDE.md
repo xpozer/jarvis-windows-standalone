@@ -141,6 +141,22 @@ npx @claude-flow/cli@latest hooks worker dispatch --trigger audit
 
 Any string works as a custom agent type.
 
+## B3.2 Knowledge Brain
+
+Knowledge vault lives at `backend/knowledge/`. It grows automatically.
+
+**Adding knowledge:** drop any file into `backend/knowledge/raw/` or use the panel drop zone. The watcher processes it within seconds. A new neuron appears in the orb.
+
+**Querying:** `POST /api/knowledge/query` with `{"question": "..."}`. Claude navigates the index hierarchy and synthesizes from actual wiki articles only — never from memory alone.
+
+Never edit `wiki/` files manually unless fixing a factual error.
+
+The five clusters are not fixed. If a topic genuinely doesn't fit, Claude creates a new cluster and the orb gains a new zone automatically on the next graph fetch.
+
+The markdown files are the database. No separate graph DB, no embeddings, no vector store.
+
+**Requires:** `ANTHROPIC_API_KEY` set in `.env` at repo root for the watcher and RAG query to work.
+
 ## Build & Test
 
 - ALWAYS run tests after code changes
