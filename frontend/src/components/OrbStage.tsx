@@ -3,7 +3,7 @@ import { InputBar } from "./InputBar";
 import { useChatStream } from "../hooks/useChatStream";
 import { useReplyTts } from "../hooks/useReplyTts";
 import { useState } from "react";
-import { PAGE_REGISTRY, lookupPage, type PageEntry } from "../data/pageRegistry";
+import { PAGE_REGISTRY, PAGE_GROUPS, lookupPage, type PageEntry } from "../data/pageRegistry";
 import "../orb-stage.css";
 
 export function OrbStage() {
@@ -38,17 +38,26 @@ export function OrbStage() {
       </button>
       {launcherOpen && (
         <nav className="orb-stage__launcher" aria-label="Module">
-          {Object.values(PAGE_REGISTRY).map((page) => (
-            <button
-              key={page.id}
-              type="button"
-              onClick={() => {
-                setActivePage(page);
-                setLauncherOpen(false);
-              }}
-            >
-              {page.title}
-            </button>
+          {PAGE_GROUPS.map((group) => (
+            <div key={group.label} className="orb-stage__launcher-group">
+              <span className="orb-stage__launcher-group-label">{group.label}</span>
+              {group.ids.map((id) => {
+                const page = PAGE_REGISTRY[id];
+                if (!page) return null;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setActivePage(page);
+                      setLauncherOpen(false);
+                    }}
+                  >
+                    {page.title}
+                  </button>
+                );
+              })}
+            </div>
           ))}
         </nav>
       )}

@@ -144,3 +144,12 @@ export function lookupPage(target: string | undefined | null): PageEntry | null 
   if (!target) return null;
   return PAGE_REGISTRY[target] ?? null;
 }
+
+export const PAGE_GROUPS: Array<{ label: string; ids: string[] }> = [
+  { label: "Core", ids: ["heute", "Aufgaben", "Notizen", "Email", "Termine", "Rechner"] },
+  { label: "Gedächtnis", ids: ["Wissen", "Arbeitswissen", "Wissensbasis", "Dateien"] },
+  { label: "Agenten", ids: ["Agenten", "Agentennetz", "Aufgaben & Automationen", "Automationen", "Arbeitsmodus"] },
+  { label: "System", ids: ["Systemstatus", "System Center", "Tech Core", "Self Check", "Diagnose", "AuditLog", "Code-Werkzeuge", "Windows"] },
+  { label: "Einstellungen", ids: ["Optionen / Updates", "Voice Core", "Voice Interface", "Deep Control", "MCP Trust Center", "Skill Catalog", "Workspace Permissions", "Mobile"] },
+  { label: "Fachmodule", ids: ["SAP Werkzeuge", "VDE"] },
+];
