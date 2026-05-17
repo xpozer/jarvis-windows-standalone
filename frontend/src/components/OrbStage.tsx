@@ -1,0 +1,84 @@
+import { Orb, type OrbState } from "./Orb";
+import { InputBar } from "./InputBar";
+import { useChatStream } from "../hooks/useChatStream";
+import { useReplyTts } from "../hooks/useReplyTts";
+import { useState } from "react";
+import { PAGE_REGISTRY, lookupPage, type PageEntry } from "../data/pageRegistry";
+import "../orb-stage.css";
+
+export function OrbStage() {
+  const { orbState, thinking, conversation, sendMessage } = useChatStream();
+  const tts = useReplyTts(conversation);
+  const [listening, setListening] = useState(false);
+  const [activePage, setActivePage] = useState<PageEntry | null>(null);
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const effectiveState: OrbState = tts.speaking
+    ? "speaking"
+    : listening
+      ? "listening"
+      : orbState;
+  const statusLabel = effectiveState === "idle"
+    ? "bereit"
+    : effectiveState === "listening"
+      ? "hoert zu"
+      : effectiveState === "thinking"
+        ? "denkt"
+        : effectiveState === "speaking"
+          ? "spricht"
+          : "fehler";
+  const visibleMessages = conversation.slice(-4);
+
+  return (
+    <main className="orb-stage">
+      <Orb state={effectiveState} />
+      <div className={`orb-stage__status orb-stage__status--${effectiveState}`}>{statusLabel}</div>
+      <div className="orb-stage__label">JARVIS</div>
+      <button type="button" className="orb-stage__launcher-toggle" onClick={() => setLauncherOpen((open) => !open)}>
+        module
+      </button>
+      {launcherOpen && (
+        <nav className="orb-stage__launcher" aria-label="Module">
+          {Object.values(PAGE_REGISTRY).map((page) => (
+            <button
+              key={page.id}
+              type="button"
+              onClick={() => {
+                setActivePage(page);
+                setLauncherOpen(false);
+              }}
+            >
+              {page.title}
+            </button>
+          ))}
+        </nav>
+      )}
+      {visibleMessages.length > 0 && (
+        <section className="orb-stage__conversation" aria-label="Gespräch">
+          {visibleMessages.map((message, index) => (
+            <div key={`${message.role}-${index}-${message.text.length}`} className={`orb-stage__message orb-stage__message--${message.role}`}>
+              <span>{message.role === "user" ? "DU" : message.role === "jarvis" ? "JARVIS" : message.role.toUpperCase()}</span>
+              <p>{message.text || (message.streaming ? "..." : "")}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      {activePage && (
+        <aside className="orb-stage__module" aria-label={activePage.title}>
+          <header>
+            <span>{activePage.title}</span>
+            <button type="button" onClick={() => setActivePage(null)}>schliessen</button>
+          </header>
+          <div>{activePage.render()}</div>
+        </aside>
+      )}
+      <div className="orb-stage__dock">
+        <InputBar
+          onSend={sendMessage}
+          onListening={setListening}
+          onNavigate={(target) => setActivePage(lookupPage(target))}
+          disabled={thinking}
+        />
+      </div>
+    </main>
+  );
+}

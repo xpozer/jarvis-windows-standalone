@@ -78,7 +78,7 @@ function statusBadge(status: string): React.CSSProperties {
   return { color: "#ffaa33", fontWeight: "bold", fontSize: "11px" };
 }
 
-function healthIndicator(health?: SkillHealth): JSX.Element {
+function healthIndicator(health?: SkillHealth): React.ReactElement {
   if (!health) return <span style={{ color: "#666", fontSize: "12px" }}>—</span>;
   if (health.health === "ok") return <span style={{ color: "#00ff88", fontSize: "13px" }} title="Healthy">✓</span>;
   return <span style={{ color: "#ff4444", fontSize: "13px" }} title={health.health}>✗</span>;

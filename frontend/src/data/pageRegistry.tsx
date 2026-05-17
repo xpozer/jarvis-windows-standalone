@@ -8,6 +8,32 @@ import { VDEPage } from "../components/VDEPage";
 import { KnowledgePage } from "../components/KnowledgePage";
 import { WorkAgentPage } from "../components/WorkAgentPage";
 import { TodayPanel } from "../components/TodayPanel";
+import { TerminePage } from "../components/TerminePage";
+import { RechnerPage } from "../components/RechnerPage";
+import { EmailPage } from "../components/EmailPage";
+import { EinstellungenPage } from "../components/EinstellungenPage";
+import { useSettings } from "../hooks/useSettings";
+import { AufgabenPage } from "../components/AufgabenPage";
+import { GedaechtnisPage } from "../components/GedaechtnisPage";
+import { AgentSystemPage } from "../components/AgentSystemPage";
+import { NotizenPage } from "../components/NotizenPage";
+import { WindowsPage } from "../components/WindowsPage";
+import { SystemPage } from "../components/SystemPage";
+import { WorkModePage } from "../components/WorkModePage";
+import { FilesPage } from "../components/FilesPage";
+import { WorkMemoryPage } from "../components/WorkMemoryPage";
+import { SelfCheckPage } from "../components/SelfCheckPage";
+import { TechCorePage } from "../components/TechCorePage";
+import { AutomationPage } from "../components/AutomationPage";
+import { VoiceCorePage } from "../components/VoiceCorePage";
+import { VoiceInterfacePage } from "../components/VoiceInterfacePage";
+import { MobilePairPanel } from "../components/MobilePairPanel";
+import { SystemCenterPage } from "../components/SystemCenterPage";
+import { DeepControlPage } from "../components/DeepControlPage";
+import { McpTrustCenterPage } from "../components/McpTrustCenterPage";
+import { SkillCompatPage } from "../components/SkillCompatPage";
+import { WorkspacePermissionsPanel } from "../components/WorkspacePermissionsPanel";
+import { useMemory } from "../hooks/useMemory";
 
 export interface PageEntry {
   id: string;
@@ -15,7 +41,58 @@ export interface PageEntry {
   render: () => ReactNode;
 }
 
+function SettingsRegistryPage() {
+  const { settings, update, reset } = useSettings();
+  return <EinstellungenPage settings={settings} onUpdate={update} onReset={reset} />;
+}
+
+function MemoryRegistryPage() {
+  const { settings } = useSettings();
+  const memory = useMemory(settings.apiUrl, settings.model);
+  return <GedaechtnisPage facts={memory.facts} onAdd={memory.addFact} onRemove={memory.removeFact} onClear={memory.clearFacts} />;
+}
+
 export const PAGE_REGISTRY: Record<string, PageEntry> = {
+  Termine: {
+    id: "Termine",
+    title: "Termine",
+    render: () => <TerminePage />,
+  },
+  Rechner: {
+    id: "Rechner",
+    title: "Rechner",
+    render: () => <RechnerPage />,
+  },
+  Email: {
+    id: "Email",
+    title: "Email",
+    render: () => <EmailPage />,
+  },
+  "Optionen / Updates": {
+    id: "Optionen / Updates",
+    title: "Optionen / Updates",
+    render: () => <SettingsRegistryPage />,
+  },
+  Aufgaben: { id: "Aufgaben", title: "Aufgaben", render: () => <AufgabenPage /> },
+  Wissen: { id: "Wissen", title: "Langzeitgedächtnis", render: () => <MemoryRegistryPage /> },
+  Agenten: { id: "Agenten", title: "Agentensystem", render: () => <AgentSystemPage /> },
+  Notizen: { id: "Notizen", title: "Notizen", render: () => <NotizenPage /> },
+  Windows: { id: "Windows", title: "Windows", render: () => <WindowsPage /> },
+  Systemstatus: { id: "Systemstatus", title: "Systemstatus", render: () => <SystemPage /> },
+  Arbeitsmodus: { id: "Arbeitsmodus", title: "Arbeitsmodus", render: () => <WorkModePage /> },
+  Dateien: { id: "Dateien", title: "Dateien", render: () => <FilesPage /> },
+  Arbeitswissen: { id: "Arbeitswissen", title: "Arbeitswissen", render: () => <WorkMemoryPage /> },
+  "Self Check": { id: "Self Check", title: "Self Check", render: () => <SelfCheckPage /> },
+  "Tech Core": { id: "Tech Core", title: "Tech Core", render: () => <TechCorePage /> },
+  Automationen: { id: "Automationen", title: "Automationen", render: () => <AutomationPage /> },
+  "Voice Core": { id: "Voice Core", title: "Voice Core", render: () => <VoiceCorePage /> },
+  "Voice Interface": { id: "Voice Interface", title: "Voice Interface", render: () => <VoiceInterfacePage /> },
+  Mobile: { id: "Mobile", title: "Mobile", render: () => <MobilePairPanel /> },
+  "System Center": { id: "System Center", title: "System Center", render: () => <SystemCenterPage /> },
+  "Deep Control": { id: "Deep Control", title: "Deep Control", render: () => <DeepControlPage /> },
+  "MCP Trust Center": { id: "MCP Trust Center", title: "MCP Trust Center", render: () => <McpTrustCenterPage /> },
+  "Skill Catalog": { id: "Skill Catalog", title: "Skill Catalog", render: () => <SkillCompatPage /> },
+  "Workspace Permissions": { id: "Workspace Permissions", title: "Workspace Permissions", render: () => <WorkspacePermissionsPanel /> },
   Agentennetz: {
     id: "Agentennetz",
     title: "Agenten-Registry",

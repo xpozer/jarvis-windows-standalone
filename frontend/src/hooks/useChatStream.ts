@@ -4,7 +4,7 @@ import type { StreamMessage } from "../components/ConversationStream";
 import type { BusCommand } from "./useCommandBus";
 import { jarvisSound } from "../sound-engine";
 
-type Role = "operator" | "jarvis";
+type Role = "operator" | "jarvis" | "tool";
 
 type PlanStep = {
   id?: string;
@@ -75,14 +75,7 @@ type ChatStreamEvent = {
 
 const WORKSPACE_STORAGE_KEY = "jarvis.activeWorkspace";
 
-const initialMessages: Message[] = [
-  { role: "operator", time: "11:42", text: "Fasse mir die heutige Systemleistung\nund wichtige Hinweise kurz zusammen." },
-  { role: "jarvis", time: "11:42", text: "Alle Systeme arbeiten im normalen Bereich.\nCPU-Auslastung liegt bei 18%, Arbeitsspeicher bei 52%.\nKeine kritischen Hinweise. 2 reine Informationsmeldungen.", link: "DETAILS ANZEIGEN" },
-  { role: "operator", time: "11:43", text: "Zeig mir die letzten Daten aus dem Agentennetz\nund moegliche Auffaelligkeiten." },
-  { role: "jarvis", time: "11:43", text: "Das Agentennetz arbeitet stabil. Letzte Modellgenauigkeit: 97,3%.\nKeine Auffaelligkeiten erkannt. Alle Werte liegen im erwarteten Bereich.", link: "AGENTEN-DASHBOARD OEFFNEN" },
-  { role: "operator", time: "11:44", text: "Erstelle einen Bericht zu Optimierungsmoeglichkeiten\nauf Basis der aktuellen Diagnose." },
-  { role: "jarvis", time: "11:44", text: "Bericht erstellt. Es wurden 3 Optimierungsmoeglichkeiten erkannt,\ndie die Effizienz um bis zu 12% verbessern koennten.", file: true },
-];
+const initialMessages: Message[] = [];
 
 function parseSseBlock(block: string): ChatStreamEvent | null {
   const lines = block.split(/\r?\n/);
