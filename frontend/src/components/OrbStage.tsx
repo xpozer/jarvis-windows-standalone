@@ -2,10 +2,18 @@ import { Orb, type OrbState } from "./Orb";
 import { InputBar } from "./InputBar";
 import { useChatStream } from "../hooks/useChatStream";
 import { useReplyTts } from "../hooks/useReplyTts";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PAGE_REGISTRY, PAGE_GROUPS, lookupPage, type PageEntry } from "../data/pageRegistry";
 import { useNeuralBrain } from "./NeuralBrain";
 import "../orb-stage.css";
+
+function relativeTimeStats(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 60000) return "gerade eben";
+  if (diff < 3600000) return `vor ${Math.floor(diff / 60000)} Min`;
+  if (diff < 86400000) return `vor ${Math.floor(diff / 3600000)} Std`;
+  return `vor ${Math.floor(diff / 86400000)} Tagen`;
+}
 
 export function OrbStage() {
   const { orbState, thinking, conversation, sendMessage } = useChatStream();
@@ -13,7 +21,22 @@ export function OrbStage() {
   const [listening, setListening] = useState(false);
   const [activePage, setActivePage] = useState<PageEntry | null>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
-  const onSceneReady = useNeuralBrain();
+  const [stats, setStats] = useState<{ totalNodes: number; totalEdges: number; lastUpdated: string | null } | null>(null);
+
+  const fetchStats = useCallback(() => {
+    fetch("/api/knowledge/stats")
+      .then(r => r.json())
+      .then(d => setStats(d))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetchStats();
+    const id = setInterval(fetchStats, 30000);
+    return () => clearInterval(id);
+  }, [fetchStats]);
+
+  const onSceneReady = useNeuralBrain(fetchStats);
   const effectiveState: OrbState = tts.speaking
     ? "speaking"
     : listening
@@ -32,6 +55,13 @@ export function OrbStage() {
 
   return (
     <main className="orb-stage">
+      {stats && (
+        <div className="orb-stage__stats-bar">
+          <span>Neurons: {stats.totalNodes}</span>
+          <span>Synapses: {stats.totalEdges}</span>
+          <span>Last growth: {stats.lastUpdated ? relativeTimeStats(stats.lastUpdated) : "—"}</span>
+        </div>
+      )}
       <Orb state={effectiveState} onSceneReady={onSceneReady} />
       <div className={`orb-stage__status orb-stage__status--${effectiveState}`}>{statusLabel}</div>
       <div className="orb-stage__label">JARVIS</div>

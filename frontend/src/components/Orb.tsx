@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type OrbSceneAPI = { scene: THREE.Scene; clock: THREE.Clock };
+export type OrbSceneAPI = { scene: THREE.Scene; clock: THREE.Clock; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer };
 export type OrbState = "idle" | "listening" | "thinking" | "speaking" | "error";
 export type OrbEventSignal = {
   kind: string;
@@ -345,7 +345,7 @@ export function Orb({ state, onSceneReady }: OrbProps) {
 
     let brainCleanup: (() => void) | undefined;
     if (onSceneReady) {
-      brainCleanup = onSceneReady({ scene, clock });
+      brainCleanup = onSceneReady({ scene, clock, camera, renderer });
     }
 
     window.addEventListener("resize", onResize);
