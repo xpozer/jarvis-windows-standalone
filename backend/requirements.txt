@@ -14,3 +14,6 @@ edge-tts>=6.1.0
 #   pip install openwakeword sounddevice
 # Optional: pywebpush>=2.0.0 — Web Push notifications (install manually if needed)
 # pip install pywebpush
+watchdog>=3.0.0
+pdfplumber>=0.11.0
+anthropic>=0.57.0
