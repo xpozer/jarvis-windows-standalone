@@ -4,6 +4,13 @@ import type { OrbSceneAPI } from "./Orb";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
+export interface NodeInfo {
+  id: string;
+  label: string;
+  cluster: string;
+  linkedNodes: string[];
+}
+
 interface BrainNode { id: string; label: string; cluster: string; size: number }
 interface BrainEdge { source: string; target: string; weight: number }
 interface GraphData { nodes: BrainNode[]; edges: BrainEdge[] }
@@ -159,7 +166,11 @@ function hideTooltip(el: HTMLDivElement): void {
 
 // ── Core mount ─────────────────────────────────────────────────────────────
 
-export type BrainMountOptions = { onStatsUpdate?: () => void };
+export type BrainMountOptions = {
+  onStatsUpdate?: () => void;
+  onNodeClick?: (node: NodeInfo) => void;
+  focusNodeRef?: { current: ((label: string) => void) | null };
+};
 
 export function mountBrainInScene(
   { scene, clock, camera, renderer }: OrbSceneAPI,
@@ -177,6 +188,13 @@ export function mountBrainInScene(
   const brainGroup = new THREE.Group();
   scene.add(brainGroup);
 
+  // Focus rotation lerp state
+  let brainRotOffset = 0;
+  let focusLerpActive = false;
+  let focusLerpFrom = 0;
+  let focusLerpTo = 0;
+  let focusLerpStart = 0;
+
   // Live state
   const nodeDataById = new Map<string, BrainNode>();
   const positionById = new Map<string, THREE.Vector3>();
@@ -184,6 +202,7 @@ export function mountBrainInScene(
   const nodeMeshList: THREE.Mesh[] = [];
   const nodePhasesMap = new Map<string, number>();
   const edgeMeshList: THREE.Mesh[] = [];
+  const edgeDataList: BrainEdge[] = [];
   const edgeByNodeId = new Map<string, number[]>(); // nodeId → edge indices
 
   // Raycaster
@@ -196,19 +215,59 @@ export function mountBrainInScene(
   // Tooltip
   const tooltipEl = createTooltipEl();
 
-  // Drift animation
+  // Focus a node: rotate brainGroup to face it + flash
+  const doFocusNode = (label: string) => {
+    const entry = [...nodeDataById.entries()].find(([, n]) => n.label === label);
+    if (!entry) return;
+    const [nodeId] = entry;
+    const pos = positionById.get(nodeId);
+    const mesh = meshById.get(nodeId);
+    if (!pos || !mesh) return;
+
+    // Flash the node
+    const mat = mesh.material as THREE.MeshStandardMaterial;
+    const origIntensity = mat.emissiveIntensity;
+    mat.emissiveIntensity = 3.0;
+    mesh.scale.setScalar(1.8);
+    setTimeout(() => { mat.emissiveIntensity = origIntensity; mesh.scale.setScalar(1.0); }, 1500);
+
+    // Rotate brainGroup so node faces camera (+z direction)
+    const currentT = clock.getElapsedTime();
+    const currentAbsRotY = currentT * 0.11 + brainRotOffset;
+    const nodeAngleXZ = Math.atan2(pos.x, pos.z);
+    const targetAbsRotY = -nodeAngleXZ;
+    let delta = targetAbsRotY - currentAbsRotY;
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta < -Math.PI) delta += 2 * Math.PI;
+    focusLerpFrom = brainRotOffset;
+    focusLerpTo = brainRotOffset + delta;
+    focusLerpStart = performance.now();
+    focusLerpActive = true;
+  };
+
+  if (opts.focusNodeRef) opts.focusNodeRef.current = doFocusNode;
+
+  // Drift animation tick
   let animId: number;
   const tick = () => {
     if (destroyed) return;
     animId = requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
-    brainGroup.rotation.y = t * 0.11;
+
+    // Focus rotation lerp
+    if (focusLerpActive) {
+      const td = Math.min(1, (performance.now() - focusLerpStart) / 900);
+      const ease = 1 - Math.pow(1 - td, 3);
+      brainRotOffset = focusLerpFrom + (focusLerpTo - focusLerpFrom) * ease;
+      if (td >= 1) { focusLerpActive = false; brainRotOffset = focusLerpTo; }
+    }
+
+    brainGroup.rotation.y = t * 0.11 + brainRotOffset;
     brainGroup.rotation.x = Math.sin(t * 0.07) * 0.06;
 
     // Node drift
-    nodeMeshList.forEach((mesh, i) => {
-      const node = nodeMeshList[i];
-      const id = [...meshById.entries()].find(([, m]) => m === node)?.[0];
+    nodeMeshList.forEach((mesh) => {
+      const id = [...meshById.entries()].find(([, m]) => m === mesh)?.[0];
       if (!id) return;
       const base = positionById.get(id);
       if (!base) return;
@@ -223,7 +282,6 @@ export function mountBrainInScene(
     const hit = (hits[0]?.object as THREE.Mesh | undefined) ?? null;
 
     if (hit !== hoveredMeshRef) {
-      // un-hover previous
       if (hoveredMeshRef) {
         hoveredMeshRef.scale.setScalar(1);
         const prevId = [...meshById.entries()].find(([, m]) => m === hoveredMeshRef)?.[0];
@@ -262,7 +320,6 @@ export function mountBrainInScene(
         }
       }
     } else if (hoveredMeshRef && hoveredNodeRef) {
-      // Update tooltip position as node drifts
       const worldPos = new THREE.Vector3();
       hoveredMeshRef.getWorldPosition(worldPos);
       const sp = worldToScreen(worldPos, camera, renderer);
@@ -298,7 +355,6 @@ export function mountBrainInScene(
     springScale(mesh, delay);
 
     if (pulse) {
-      // Decay emissive from 2.0 → 0.6 over 1s
       const start = performance.now() + delay + 200;
       const decay = () => {
         const t = Math.min(1, (performance.now() - start) / 1000);
@@ -319,8 +375,8 @@ export function mountBrainInScene(
     brainGroup.add(mesh);
     const idx = edgeMeshList.length;
     edgeMeshList.push(mesh);
+    edgeDataList.push(edge);
 
-    // Edge connectivity map
     [edge.source, edge.target].forEach(id => {
       if (!edgeByNodeId.has(id)) edgeByNodeId.set(id, []);
       edgeByNodeId.get(id)!.push(idx);
@@ -336,7 +392,6 @@ export function mountBrainInScene(
   function buildGraph(data: GraphData): void {
     const edges = cappedEdges(data.edges);
     data.nodes.forEach((n, i) => addNode(n, i * 30));
-    // Edges after all node positions are known
     setTimeout(() => {
       edges.forEach(e => addEdge(e, false));
       tick();
@@ -351,7 +406,6 @@ export function mountBrainInScene(
       if (!destroyed) buildGraph(data);
     })
     .catch(() => {
-      // Backend not running — render nothing, SSE will populate
       if (!destroyed) tick();
     });
 
@@ -375,7 +429,6 @@ export function mountBrainInScene(
       };
       addNode(newNode, 0, true);
 
-      // Draw edges to linked nodes after node materializes
       setTimeout(() => {
         (event.links ?? []).forEach(targetId => {
           if (positionById.has(targetId)) {
@@ -396,14 +449,40 @@ export function mountBrainInScene(
   // ── Mouse listeners ────────────────────────────────────────────────────
 
   const canvas = renderer.domElement;
+
   const onMouseMove = (e: MouseEvent) => {
     const rect = canvas.getBoundingClientRect();
     mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   };
+
   const onMouseLeave = () => { mouse.set(-999, -999); };
+
+  const onClick = (e: MouseEvent) => {
+    if (!opts.onNodeClick) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const my = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    const clickMouse = new THREE.Vector2(mx, my);
+    raycaster.setFromCamera(clickMouse, camera);
+    const hits = raycaster.intersectObjects(nodeMeshList, false);
+    if (hits.length === 0) return;
+    const clickedMesh = hits[0].object as THREE.Mesh;
+    const nodeId = [...meshById.entries()].find(([, m]) => m === clickedMesh)?.[0];
+    if (!nodeId) return;
+    const node = nodeDataById.get(nodeId);
+    if (!node) return;
+    const connectedIds = (edgeByNodeId.get(nodeId) ?? []).flatMap(i => {
+      const edge = edgeDataList[i];
+      return [edge.source, edge.target].filter(id => id !== nodeId);
+    });
+    const linkedNodes = connectedIds.map(id => nodeDataById.get(id)?.label ?? id);
+    opts.onNodeClick({ id: node.id, label: node.label, cluster: node.cluster, linkedNodes });
+  };
+
   canvas.addEventListener("mousemove", onMouseMove);
   canvas.addEventListener("mouseleave", onMouseLeave);
+  canvas.addEventListener("click", onClick);
 
   // ── Cleanup ────────────────────────────────────────────────────────────
 
@@ -413,17 +492,33 @@ export function mountBrainInScene(
     sse?.close();
     canvas.removeEventListener("mousemove", onMouseMove);
     canvas.removeEventListener("mouseleave", onMouseLeave);
+    canvas.removeEventListener("click", onClick);
     tooltipEl.remove();
     scene.remove(ambient, fill, brainGroup);
     nodeMeshList.forEach(m => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
     edgeMeshList.forEach(m => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
+    if (opts.focusNodeRef) opts.focusNodeRef.current = null;
   };
 }
 
 // ── Hook ──────────────────────────────────────────────────────────────────
 
-export function useNeuralBrain(onStatsUpdate?: () => void): (api: OrbSceneAPI) => () => void {
+export function useNeuralBrain(
+  onStatsUpdate?: () => void,
+  onNodeClick?: (node: NodeInfo) => void,
+): { onSceneReady: (api: OrbSceneAPI) => () => void; focusNode: (label: string) => void } {
   const cbRef = useRef(onStatsUpdate);
-  useEffect(() => { cbRef.current = onStatsUpdate; }, [onStatsUpdate]);
-  return useCallback((api: OrbSceneAPI) => mountBrainInScene(api, { onStatsUpdate: () => cbRef.current?.() }), []);
+  const nodeClickRef = useRef(onNodeClick);
+  useEffect(() => { cbRef.current = onStatsUpdate; nodeClickRef.current = onNodeClick; });
+  const focusNodeRef = useRef<((label: string) => void) | null>(null);
+
+  const onSceneReady = useCallback((api: OrbSceneAPI) => mountBrainInScene(api, {
+    onStatsUpdate: () => cbRef.current?.(),
+    onNodeClick: (node) => nodeClickRef.current?.(node),
+    focusNodeRef,
+  }), []);
+
+  const focusNode = useCallback((label: string) => { focusNodeRef.current?.(label); }, []);
+
+  return { onSceneReady, focusNode };
 }

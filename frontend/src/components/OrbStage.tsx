@@ -4,7 +4,8 @@ import { useChatStream } from "../hooks/useChatStream";
 import { useReplyTts } from "../hooks/useReplyTts";
 import { useCallback, useEffect, useState } from "react";
 import { PAGE_REGISTRY, PAGE_GROUPS, lookupPage, type PageEntry } from "../data/pageRegistry";
-import { useNeuralBrain } from "./NeuralBrain";
+import { useNeuralBrain, type NodeInfo } from "./NeuralBrain";
+import { KnowledgePanel } from "./KnowledgePanel";
 import "../orb-stage.css";
 
 function relativeTimeStats(iso: string): string {
@@ -22,6 +23,7 @@ export function OrbStage() {
   const [activePage, setActivePage] = useState<PageEntry | null>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [stats, setStats] = useState<{ totalNodes: number; totalEdges: number; lastUpdated: string | null } | null>(null);
+  const [activeNode, setActiveNode] = useState<NodeInfo | null>(null);
 
   const fetchStats = useCallback(() => {
     fetch("/api/knowledge/stats")
@@ -36,12 +38,14 @@ export function OrbStage() {
     return () => clearInterval(id);
   }, [fetchStats]);
 
-  const onSceneReady = useNeuralBrain(fetchStats);
+  const { onSceneReady, focusNode } = useNeuralBrain(fetchStats, setActiveNode);
+
   const effectiveState: OrbState = tts.speaking
     ? "speaking"
     : listening
       ? "listening"
       : orbState;
+
   const statusLabel = effectiveState === "idle"
     ? "bereit"
     : effectiveState === "listening"
@@ -51,6 +55,7 @@ export function OrbStage() {
         : effectiveState === "speaking"
           ? "spricht"
           : "fehler";
+
   const visibleMessages = conversation.slice(-4);
 
   return (
@@ -103,7 +108,7 @@ export function OrbStage() {
           ))}
         </section>
       )}
-      {activePage && (
+      {activePage && !activeNode && (
         <aside className="orb-stage__module" aria-label={activePage.title}>
           <header>
             <span>{activePage.title}</span>
@@ -111,6 +116,13 @@ export function OrbStage() {
           </header>
           <div>{activePage.render()}</div>
         </aside>
+      )}
+      {activeNode && (
+        <KnowledgePanel
+          node={activeNode}
+          onClose={() => setActiveNode(null)}
+          onFocusNode={focusNode}
+        />
       )}
       <div className="orb-stage__dock">
         <InputBar

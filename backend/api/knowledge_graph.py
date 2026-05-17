@@ -8,15 +8,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import AsyncGenerator
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+import shutil
 
 from config import BASE_DIR, ANTHROPIC_API_KEY
 
 router = APIRouter(prefix="/api/knowledge", tags=["knowledge-graph"])
 
 WIKI_DIR = BASE_DIR / "wiki"
+RAW_DIR = BASE_DIR / "backend" / "knowledge" / "raw"
 GRAPH_EVENTS_FILE = BASE_DIR / "backend" / "knowledge" / "output" / "graph-events.jsonl"
 MODEL = "claude-sonnet-4-6"
 CLUSTERS = ["sap-fsm", "vde-dguv", "im-lernen", "projekte", "persoenlich"]
@@ -196,3 +198,39 @@ async def _stream_answer(question: str) -> AsyncGenerator[str, None]:
 @router.post("/query")
 async def knowledge_query(body: QueryRequest):
     return StreamingResponse(_stream_answer(body.question), media_type="text/plain")
+
+
+# ── GET /article/{label} ───────────────────────────────────────────────────
+
+@router.get("/article/{label}")
+def get_article(label: str):
+    if not WIKI_DIR.exists():
+        return {"label": label, "cluster": "unknown", "content": "", "linkedNodes": []}
+    slug = label.lower().replace(" ", "-")
+    for md_file in WIKI_DIR.rglob("*.md"):
+        if md_file.name.startswith("_"):
+            continue
+        if md_file.stem.lower() == slug or md_file.stem == label:
+            rel = md_file.relative_to(WIKI_DIR)
+            cluster = rel.parts[0] if len(rel.parts) > 1 else "uncategorized"
+            content = md_file.read_text(encoding="utf-8", errors="replace")
+            links = re.findall(r"\[\[([^\]]+)\]\]", content)
+            return {"label": label, "cluster": cluster, "content": content, "linkedNodes": links}
+    return {
+        "label": label,
+        "cluster": "unknown",
+        "content": f"# {label}\n\nKein Artikel gefunden.",
+        "linkedNodes": [],
+    }
+
+
+# ── POST /upload ────────────────────────────────────────────────────────────
+
+@router.post("/upload")
+async def upload_knowledge(file: UploadFile = File(...)):
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    filename = file.filename or "upload"
+    dest = RAW_DIR / filename
+    with dest.open("wb") as f:
+        shutil.copyfileobj(file.file, f)
+    return {"status": "queued", "filename": filename}
