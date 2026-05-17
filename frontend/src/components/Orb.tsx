@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
+export type OrbSceneAPI = { scene: THREE.Scene; clock: THREE.Clock };
 export type OrbState = "idle" | "listening" | "thinking" | "speaking" | "error";
 export type OrbEventSignal = {
   kind: string;
@@ -16,9 +17,10 @@ interface OrbProps {
   typingActivity?: number;
   eventSignal?: OrbEventSignal | null;
   onNodeClick?: (nodeId: number, state: OrbState) => void;
+  onSceneReady?: (api: OrbSceneAPI) => () => void;
 }
 
-export function Orb({ state }: OrbProps) {
+export function Orb({ state, onSceneReady }: OrbProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef<OrbState>(state);
 
@@ -341,11 +343,17 @@ export function Orb({ state }: OrbProps) {
       renderer.setSize(window.innerWidth, window.innerHeight);
     }
 
+    let brainCleanup: (() => void) | undefined;
+    if (onSceneReady) {
+      brainCleanup = onSceneReady({ scene, clock });
+    }
+
     window.addEventListener("resize", onResize);
     animate();
 
     return () => {
       destroyed = true;
+      brainCleanup?.();
       window.removeEventListener("resize", onResize);
       particleGeometry.dispose();
       particleMaterial.dispose();

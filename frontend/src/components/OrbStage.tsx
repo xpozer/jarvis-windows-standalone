@@ -4,6 +4,7 @@ import { useChatStream } from "../hooks/useChatStream";
 import { useReplyTts } from "../hooks/useReplyTts";
 import { useState } from "react";
 import { PAGE_REGISTRY, PAGE_GROUPS, lookupPage, type PageEntry } from "../data/pageRegistry";
+import { useNeuralBrain } from "./NeuralBrain";
 import "../orb-stage.css";
 
 export function OrbStage() {
@@ -12,6 +13,7 @@ export function OrbStage() {
   const [listening, setListening] = useState(false);
   const [activePage, setActivePage] = useState<PageEntry | null>(null);
   const [launcherOpen, setLauncherOpen] = useState(false);
+  const onSceneReady = useNeuralBrain();
   const effectiveState: OrbState = tts.speaking
     ? "speaking"
     : listening
@@ -30,7 +32,7 @@ export function OrbStage() {
 
   return (
     <main className="orb-stage">
-      <Orb state={effectiveState} />
+      <Orb state={effectiveState} onSceneReady={onSceneReady} />
       <div className={`orb-stage__status orb-stage__status--${effectiveState}`}>{statusLabel}</div>
       <div className="orb-stage__label">JARVIS</div>
       <button type="button" className="orb-stage__launcher-toggle" onClick={() => setLauncherOpen((open) => !open)}>
