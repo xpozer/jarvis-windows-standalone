@@ -46,7 +46,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "black==24.10.0",
+  "black==26.5.0",
   "ruff==0.15.12",
   "pytest==9.0.3",
   "pytest-cov==7.1.0",
